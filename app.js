@@ -57,36 +57,44 @@ function stop(){playing=false;cancelAnimationFrame(raf);if(video)video.pause();$
 function openCreate(type){$("createForm").reset();if(type)$("projectTypeInput").value=type;$("createDialog").showModal();$("projectNameInput").focus()}
 function closeCreate(){$("createDialog").close()}
 
-function labMode(){return document.querySelector('input[name="labMode"]:checked')?.value||"image-video"}
+function labMode(){return document.querySelector('input[name="labMode"]:checked')?.value||"image-create"}
 function labBuild(){
  const mode=labMode(),prompt=$("labPrompt").value.trim(),style=$("labStyle").value,camera=$("labCamera").value,duration=$("labDuration").value,aspect=$("labAspect").value,character=$("labCharacter").value.trim();
- if(!prompt)return toast("Add a scene direction first.");
- if(mode!=="text-video"&&!labFile)return toast("Choose a starting image for this workflow.");
- const label=mode==="image-video"?"IMAGE TO VIDEO":mode==="animation"?"IMAGE ANIMATION":"TEXT TO VIDEO";
- const parts=[label+".", "Visual style: "+style+".", "Scene action: "+prompt, "Camera: "+camera+".", "Target length: "+duration+".", "Frame: "+aspect+".", character?"Character continuity: "+character:""];
- labBrief=parts.filter(Boolean).join("\n\n");
+ if(!prompt)return toast("Describe what you want to create or change first.");
+ const needsImage=mode==="image-edit"||mode==="image-video"||mode==="animation";
+ if(needsImage&&!labFile)return toast("Choose an image for this workflow first.");
+ const labels={"image-create":"IMAGE CREATION","image-edit":"IMAGE EDITING","image-video":"IMAGE TO VIDEO","animation":"IMAGE ANIMATION","text-video":"TEXT TO VIDEO"};
+ const label=labels[mode]||"IMAGE CREATION";
+ const stillMode=mode==="image-create"||mode==="image-edit";
+ const parts=[label+".", "Visual style: "+style+".", stillMode?(mode==="image-create"?"Create an original still image: ":"Edit the supplied image according to this direction: ")+prompt:"Scene action: "+prompt, "Aspect ratio: "+aspect+"."];
+ if(!stillMode)parts.push("Camera: "+camera+".","Target length: "+duration+".");
+ if(mode==="image-edit")parts.push("Preserve the important subject identity and composition unless the direction explicitly changes them.");
+ if(character)parts.push("Character / visual continuity: "+character);
+ labBrief=parts.join("\\n\\n");
  $("labBriefTitle").textContent=label+" · "+style;
  $("labBriefText").textContent=labBrief;
- $("labBriefTags").innerHTML="<span>"+label+"</span><span>"+duration.toUpperCase()+"</span><span>"+aspect.split(" · ")[0]+"</span>";
- toast("Scene brief prepared. No AI generation has been started.");
+ $("labBriefTags").innerHTML="<span>"+label+"</span><span>"+(stillMode?"STILL IMAGE":duration.toUpperCase())+"</span><span>"+aspect.split(" · ")[0]+"</span>";
+ toast("Creative brief prepared. No AI generation or editing has been started.");
 }
 function labReset(){
  $("labPrompt").value="";$("labCharacter").value="";$("labStyle").selectedIndex=0;$("labCamera").selectedIndex=0;$("labDuration").selectedIndex=0;$("labAspect").selectedIndex=0;
- document.querySelector('input[name="labMode"][value="image-video"]').checked=true;
+ document.querySelector('input[name="labMode"][value="image-create"]').checked=true;
  labFile=null;labBrief="";if(labUrl){URL.revokeObjectURL(labUrl);labUrl=null}
- $("labImagePreview").hidden=true;$("labImagePreview").removeAttribute("src");$("labUploadTitle").textContent="Add a starting image";$("labUploadHint").textContent="Choose a photo, illustration, character, or concept frame";$("labMonitor").innerHTML='<div class="lab-monitor-mark">∞</div><span>YOUR NEXT SCENE</span><small>ADD AN IMAGE OR WRITE YOUR IDEA</small>';$("labBriefTitle").textContent="Your direction will appear here.";$("labBriefText").textContent="Choose a workflow and describe the scene. We'll assemble a production-ready brief for the generation stage.";$("labBriefTags").innerHTML="<span>IMAGE / TEXT INPUT</span><span>DIRECTOR CONTROL</span>";
+ $("labImagePreview").hidden=true;$("labImagePreview").removeAttribute("src");$("labUploadTitle").textContent="Optional visual reference";$("labUploadHint").textContent="Upload an image when editing or animating an existing visual";$("labMonitor").innerHTML='<div class="lab-monitor-mark">∞</div><span>YOUR NEXT CREATION</span><small>WRITE A PROMPT OR ADD A REFERENCE IMAGE</small>';$("labBriefTitle").textContent="Your direction will appear here.";$("labBriefText").textContent="Choose an image or motion workflow and describe the result you want. We'll assemble a production-ready creative brief.";$("labBriefTags").innerHTML="<span>IMAGE / TEXT INPUT</span><span>DIRECTOR CONTROL</span>";
+ document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));
+ $("labUpload").classList.remove("lab-upload-disabled");
 }
 function labAddShot(){
- if(!labBrief)return toast("Build your scene brief first.");
+ if(!labBrief)return toast("Build your creative brief first.");
  const p=currentProject();if(!p)return toast("Create or open a production first.");
- const scene=p.scenes[0];const sh=makeShot(scene.shots.length+1);sh.name="AI Scene Brief "+String(scene.shots.length+1).padStart(2,"0");sh.kind=labMode()==="animation"?"Animation":"Wide";sh.duration=Number.parseFloat($("labDuration").value)||5;sh.description=labBrief;scene.shots.push(sh);activeShot=sh.id;persist();openStudio();
+ const scene=p.scenes[0];const sh=makeShot(scene.shots.length+1);sh.name="Creative Brief "+String(scene.shots.length+1).padStart(2,"0");sh.kind=labMode()==="animation"?"Animation":labMode()==="image-create"||labMode()==="image-edit"?"Image":"Wide";sh.duration=labMode()==="image-create"||labMode()==="image-edit"?5:Number.parseFloat($("labDuration").value)||5;sh.description=labBrief;scene.shots.push(sh);activeShot=sh.id;persist();openStudio();
  if(labFile)handleFiles([labFile]);
- toast("Scene brief added to your production timeline.");
+ toast("Creative brief added to your production timeline.");
 }
-\nfunction renderBtn(){toast("Rendering is not implemented yet. This build is focused on production planning and shot organization.")}
+function renderBtn(){toast("Rendering is not implemented yet. This build is focused on production planning and shot organization.")}
 function saveProject(){persist();toast("Production structure and shot notes saved on this device. Imported media must be re-added after a refresh.")}
 document.querySelectorAll(".rail-link").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));["newProduction","startProduction","emptyCreate","libraryNew","storyboardNew"].forEach(id=>{const el=$(id);if(el)el.onclick=()=>openCreate()});document.querySelectorAll("[data-create]").forEach(b=>b.onclick=()=>openCreate(b.dataset.create));$("closeDialog").onclick=closeCreate;$("cancelDialog").onclick=closeCreate;$("createForm").onsubmit=e=>{e.preventDefault();const name=$("projectNameInput").value.trim();if(!name)return;makeProject(name,$("projectTypeInput").value);closeCreate()};$("backHome").onclick=()=>{stop();showView("productions")};$("addScene").onclick=addScene;$("addShot").onclick=()=>{const f=findShot(activeShot);addShot(f?.scene.id)};$("removeShot").onclick=removeShot;$("importBtn").onclick=importMedia;$("vaultImport").onclick=importMedia;$("mediaInput").onchange=e=>{handleFiles(e.target.files);e.target.value=""};$("saveBtn").onclick=saveProject;$("renderBtn").onclick=renderBtn;$("playPause").onclick=()=>playing?stop():play();$("jumpStart").onclick=()=>{playTime=0;updateClock()};$("jumpEnd").onclick=()=>{const p=currentProject();playTime=p.scenes.flatMap(s=>s.shots).reduce((a,x)=>a+x.duration,0);updateClock()};$("fullscreen").onclick=()=>{const el=$("cinemaStage");if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast("Fullscreen unavailable."))};$("timelineZoom").oninput=e=>{zoom=Number(e.target.value);renderTimeline()};$("zoomLess").onclick=()=>{$("timelineZoom").value=Math.max(30,zoom-5);$("timelineZoom").dispatchEvent(new Event("input"))};$("zoomMore").onclick=()=>{$("timelineZoom").value=Math.min(120,zoom+5);$("timelineZoom").dispatchEvent(new Event("input"))};$("storyboardOpen").onclick=()=>current?openStudio():showView("productions");$("assetsOpen").onclick=()=>current?openStudio():showView("productions");$("helpBtn").onclick=()=>toast("Create a production, add scenes and shots, then import media to preview your footage.");$("brandHome").onclick=e=>{e.preventDefault();stop();showView("home")};
-document.querySelectorAll('input[name="labMode"]').forEach(el=>el.addEventListener("change",()=>{document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));const imageMode=labMode()!=="text-video";$("labUpload").classList.toggle("lab-upload-disabled",!imageMode);$("labUploadTitle").textContent=imageMode?(labFile?labFile.name:"Add a starting image"):"Optional visual reference";$("labUploadHint").textContent=imageMode?"Choose a photo, illustration, character, or concept frame":"You can create this scene from text alone, or add a reference image";}));
+document.querySelectorAll('input[name="labMode"]').forEach(el=>el.addEventListener("change",()=>{const mode=labMode();document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));const needsImage=mode==="image-edit"||mode==="image-video"||mode==="animation";$("labUpload").classList.toggle("lab-upload-disabled",mode==="image-create"||mode==="text-video");$("labUploadTitle").textContent=labFile?labFile.name:mode==="image-edit"?"Upload an image to edit":mode==="image-create"||mode==="text-video"?"Optional visual reference":"Add a starting image";$("labUploadHint").textContent=needsImage?"An image is required for this workflow": "Start from a text prompt, with an optional visual reference";$("labPrompt").placeholder=mode==="image-edit"?"Describe exactly what to change, remove, add, or restyle...":mode==="image-create"?"Describe the image you want to create, including subject, setting, lighting, and mood...":"Describe the action, atmosphere, and camera direction for your scene...";}));
 $("labImageInput").onchange=e=>{const file=e.target.files?.[0];if(!file)return;labFile=file;if(labUrl)URL.revokeObjectURL(labUrl);labUrl=URL.createObjectURL(file);$("labImagePreview").src=labUrl;$("labImagePreview").hidden=false;$("labUploadTitle").textContent=file.name;$("labUploadHint").textContent="Reference image selected · "+Math.round(file.size/1024)+" KB";$("labMonitor").innerHTML='<img src="'+labUrl+'" alt="Selected visual reference"><span>REFERENCE FRAME LOADED</span>'};
 $("labPrepare").onclick=labBuild;$("labReset").onclick=labReset;$("labAddShot").onclick=labAddShot;
 \nvideo.addEventListener("ended",stop);window.addEventListener("beforeunload",()=>media.forEach(m=>URL.revokeObjectURL(m.url)));
