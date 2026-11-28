@@ -58,3 +58,12 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Avatar performances can now be recorded separately as WebM clips from the live articulated 2D avatar canvas and downloaded locally. Recording is browser-side; it does not upload camera footage.
 
 - Added an experimental photo-puppet workshop: MediaPipe detects a pose in an uploaded full-body image, creates polygon-masked 2D cutout sprites for the head, torso and limb segments, and retargets those parts to live camera pose landmarks. It is an early 2D cutout technique, not 3D reconstruction; success depends on a clear front-facing full-body source image and visible joints.
+
+
+## Voice-Over Studio — first audio prototype
+- Added a dedicated Voice-Over Studio page linked from the main workspace
+- Records microphone audio in-browser with permission requested only after the user presses Start recording; recordings can be previewed and downloaded as WebM when supported
+- Imports and previews audio files locally in the browser session
+- Provides text-to-speech previews using voices available through the device/browser Speech Synthesis engine, with selectable voice, speed, pitch, and basic delivery presets
+- Saves character voice identity notes locally in the browser for creative continuity planning
+- This is not yet a connected generative AI voice service: browser voices vary by device and are not exported as generated audio files. A paid/connected AI provider, voice cloning with explicit speaker consent, timeline placement, and advanced audio editing remain future milestones
