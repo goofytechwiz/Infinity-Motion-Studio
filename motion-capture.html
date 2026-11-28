@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080a12">
+<title>Live Motion Studio | Infinity Motion Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=live-motion-studio-20261128"><link rel="stylesheet" href="motion-capture.css?v=1">
+</head>
+<body class="motion-page">
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-symbol">∞</span><span class="brand-words"><b>INFINITY</b><small>MOTION STUDIO</small></span></a><div class="top-divider"></div><div class="workspace-label"><span class="eyebrow">PERFORMANCE CAPTURE</span><strong>Live Motion Studio</strong></div><div class="top-right"><span class="cloud-status"><i></i> CAMERA-BASED PROTOTYPE</span></div></header>
+<main class="motion-shell">
+<div class="motion-heading"><div><div class="eyebrow">YOUR MOVEMENT. YOUR CHARACTER. YOUR MOVIE.</div><h1>Live Motion <em>Studio.</em></h1><p>Use your camera to track your body movement, preview a live motion skeleton, and record a performance clip.</p></div><a class="back-link" href="index.html">← Back to production studio</a></div>
+<div class="motion-grid">
+<section class="motion-main">
+<div class="motion-toolbar"><div><span class="eyebrow">CAPTURE STAGE</span><strong id="motionStatus">READY WHEN YOU ARE</strong></div><span class="capture-indicator" id="captureIndicator">● STANDBY</span></div>
+<div class="motion-stage" id="motionStage"><video id="cameraVideo" playsinline muted></video><canvas id="motionCanvas" aria-label="Live pose tracking preview"></canvas><div class="motion-placeholder" id="motionPlaceholder"><div class="motion-orbit">∞</div><b>YOUR PERFORMANCE STARTS HERE</b><span>Start the camera to see your movements tracked.</span></div><div class="stage-corners"><i></i><i></i><i></i><i></i></div><div class="motion-time" id="motionTime">00:00</div></div>
+<div class="motion-controls"><button class="primary-cta" id="startCamera">◎ Start camera</button><button class="outline-cta" id="stopCamera" disabled>Stop camera</button><button class="record-cta" id="recordButton" disabled>● Record performance</button><button class="outline-cta" id="stopRecord" disabled>Stop recording</button></div>
+<div class="motion-feedback" id="motionFeedback" role="status" aria-live="polite">Camera is off. Your video stays in this browser session; no camera feed is uploaded.</div>
+</section>
+<aside class="motion-side">
+<div class="motion-card"><div class="eyebrow">CHARACTER REFERENCE</div><h2>Choose your picture</h2><p>Upload a portrait or character image to keep beside your captured performance as a visual reference.</p><label class="portrait-drop" for="portraitInput"><input id="portraitInput" type="file" accept="image/*"><span>＋</span><b id="portraitLabel">Add a character picture</b><img id="portraitPreview" alt="Character reference preview" hidden></label><button class="outline-cta full-width" id="clearPortrait" disabled>Remove picture</button><p class="fine-print">In this first prototype, the picture is a reference only. The live tracker does not yet deform or animate the uploaded picture.</p></div>
+<div class="motion-card"><div class="eyebrow">WHAT'S CAPTURED</div><ul class="capture-list"><li>Head and shoulder movement</li><li>Arms, hands and torso pose</li><li>Hip, leg and foot landmarks</li><li>Recorded skeleton performance video</li></ul></div>
+<div class="motion-card"><div class="eyebrow">NEXT CHARACTER MILESTONE</div><h2>Bring the picture to life</h2><p>The next stage is a rigged 2D/3D character that follows these tracked movements. That requires a character rig and motion retargeting; it is not included in this camera-tracking prototype yet.</p></div>
+</aside>
+</div>
+<div class="recording-result" id="recordingResult" hidden><div><div class="eyebrow">PERFORMANCE CAPTURED</div><h2>Your motion clip is ready.</h2><p id="recordingInfo">Preview or save the recorded capture.</p></div><video id="recordedVideo" controls playsinline></video><a class="primary-cta" id="downloadRecording" download="infinity-motion-capture.webm">↓ Download recording</a></div>
+<p class="motion-privacy">Privacy: camera permission is requested only when you press Start camera. Pose tracking runs in your browser. The camera feed is not sent to Infinity Motion Studio servers.</p>
+</main>
+<script type="module" src="motion-capture.js?v=1"></script>
+</body></html>
