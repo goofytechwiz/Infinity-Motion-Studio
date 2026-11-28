@@ -1,22 +1,21 @@
 # Infinity Motion Studio
 
-**A Kaevoryn Studios creative workspace.**
+A cinematic production workspace for developing films, animations, trailers, motion design, and visual-effects projects.
 
-> Imagine it. Shape it. Bring it to motion.
+## Current experience
+- Production home screen and project library
+- Create and organize productions
+- Scene and shot management
+- Shot types, duration, and director's notes
+- Sequence timeline for shot planning
+- Import video, audio, and image references into the current browser session
+- Preview imported video clips in the cinema viewport
+- Responsive layout for desktop and mobile
 
-A browser-based creative workspace for planning films, animation, motion graphics, cinematic sequences, and visual effects.
+## Current limitations
+This is an evolving production-suite prototype, not yet a finished non-linear video editor or renderer. Imported media is held in the current browser session and must be re-imported after a refresh. Production structure and shot notes are saved in browser local storage on the device. Rendering, transitions, effects, multi-clip playback, and persistent media storage are future milestones.
 
-## First milestone
-- Responsive cinematic studio dashboard
-- Project creation with project types
-- Project list saved in the browser
-- Overview, My Projects, Storyboard, and Asset Library navigation
-- Mobile navigation and reduced-motion support
+## Run
+The project is a static web app. It can be hosted with GitHub Pages from the main branch and repository root.
 
-## Run locally
-Open `index.html` in a modern browser. No build tools or paid services are required for this first milestone.
-
-## Current scope
-This is the foundation, not a full video editor or renderer yet. Timeline editing, media importing, scene/shot management, preview, and export will be developed in later milestones and tested as they are added.
-
-**CREATE THE IMPOSSIBLE.**
+**Create the impossible.**
