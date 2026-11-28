@@ -1,4 +1,4 @@
-(()=>{const $=id=>document.getElementById(id);const STORE="infinity-motion-studio-productions-v3";let projects=[],current=null,activeShot=null,view="home",media=[],playing=false,raf=0,lastTick=0,zoom=65,playTime=0,labFile=null,labUrl=null,labBrief="";const video=$("filmVideo"),image=$("filmImage");
+(()=>{const $=id=>document.getElementById(id);const STORE="infinity-motion-studio-productions-v3";let projects=[],current=null,activeShot=null,view="home",media=[],playing=false,raf=0,lastTick=0,zoom=65,playTime=0,labFile=null,labUrl=null,labBrief="",imageAuthClient=null,imageAuthSession=null,imageGenerating=false;const video=$("filmVideo"),image=$("filmImage");
 const uid=()=>crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.classList.remove("show"),2500)}
@@ -91,11 +91,69 @@ function labAddShot(){
  if(labFile)handleFiles([labFile]);
  toast("Creative brief added to your production timeline.");
 }
+const IMAGE_SUPABASE_URL="https://ceutalekgoeysdjnwnbp.supabase.co";
+const IMAGE_SUPABASE_KEY="sb_publishable_JXVsHdbzyRQmR7cA6gFICg_xtHBZzX4";
+const IMAGE_OWNER_EMAIL="contact.kaevorynstudios@gmail.com";
+function updateImageAuthUI(){
+ const user=imageAuthSession?.user||null;
+ const email=String(user?.email||"").toLowerCase();
+ const owner=email===IMAGE_OWNER_EMAIL;
+ $("labAuthStatus").textContent=!user?"Sign in with the approved studio owner email to unlock private generation.":owner?"Signed in as the studio owner. Private generation access is available.":"Signed in as "+(user.email||"another account")+". This account is not approved for generation.";
+ $("labSignIn").hidden=!!user;
+ $("labSignOut").hidden=!user;
+ const supported=labMode()==="image-create";
+ $("labGenerate").disabled=!owner||!supported||imageGenerating;
+ $("labGenerate").textContent=imageGenerating?"Generating image…":supported?"✧ Generate image":"This workflow is not connected yet";
+}
+function initImageAuth(){
+ if(!window.supabase?.createClient){$("labAuthStatus").textContent="Secure sign-in could not load. Refresh the page and try again.";return}
+ imageAuthClient=window.supabase.createClient(IMAGE_SUPABASE_URL,IMAGE_SUPABASE_KEY);
+ imageAuthClient.auth.onAuthStateChange((_event,session)=>{imageAuthSession=session;updateImageAuthUI()});
+ imageAuthClient.auth.getSession().then(({data,error})=>{if(error){$("labAuthStatus").textContent="Could not read the sign-in session. Please refresh.";return}imageAuthSession=data.session;updateImageAuthUI()});
+ $("labSignIn").onclick=async()=>{
+  const email=$("labOwnerEmail").value.trim().toLowerCase();
+  if(email!==IMAGE_OWNER_EMAIL){$("labAuthStatus").textContent="Use the approved studio owner email address.";return}
+  $("labSignIn").disabled=true;$("labAuthStatus").textContent="Sending a secure sign-in link…";
+  const {error}=await imageAuthClient.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+  $("labSignIn").disabled=false;
+  $("labAuthStatus").textContent=error?"Sign-in link could not be sent: "+error.message:"Check the owner inbox for the secure sign-in link, then open it on this device.";
+ };
+ $("labSignOut").onclick=async()=>{await imageAuthClient.auth.signOut();imageAuthSession=null;updateImageAuthUI();};
+ updateImageAuthUI();
+}
+async function generateLabImage(){
+ if(!imageAuthSession?.user||String(imageAuthSession.user.email||"").toLowerCase()!==IMAGE_OWNER_EMAIL)return toast("Sign in with the approved owner email first.");
+ if(labMode()!=="image-create")return toast("The live image generator is currently connected to Image Creator only.");
+ const raw=$("labPrompt").value.trim();if(raw.length<3)return toast("Describe the image you want to create first.");
+ const style=$("labStyle").value;
+ const prompt="Create one polished still image for a cinematic creative studio. Subject and scene: "+raw+". Visual style: "+style+". Use a deliberate composition, coherent lighting, detailed materials, and a professional finished image. Do not add captions, watermarks, or interface elements.";
+ const aspect=$("labAspect").value.split(" · ")[0];
+ if(!window.confirm("This will submit ONE image-generation request to Fal. It may incur a usage charge on the connected account. Continue?"))return;
+ imageGenerating=true;updateImageAuthUI();$("labGenerateStatus").textContent="Submitting your image request securely…";
+ try{
+  const {data,error}=await imageAuthClient.functions.invoke("generate-image",{body:{prompt,aspect_ratio:aspect}});
+  if(error)throw new Error(error.message||"Secure image request failed.");
+  if(!data?.ok||!Array.isArray(data.images)||!data.images[0]?.url)throw new Error(data?.error||"The image service did not return an image.");
+  const url=data.images[0].url;
+  $("labMonitor").replaceChildren();
+  const img=document.createElement("img");img.src=url;img.alt="Generated image result";img.className="lab-generated-image";
+  const caption=document.createElement("span");caption.textContent="IMAGE CREATED · "+(data.model||"FAL");
+  $("labMonitor").append(img,caption);
+  $("labBriefTitle").textContent="Generated image · "+style;
+  $("labBriefText").textContent=raw;
+  $("labBriefTags").innerHTML="<span>GENERATED IMAGE</span><span>1K</span><span>"+aspect+"</span>";
+  $("labGenerateStatus").textContent="Image created. Preview it above; use your browser's image save option to keep a copy.";
+  toast("Your image has been generated.");
+ }catch(error){
+  $("labGenerateStatus").textContent="Generation didn't complete: "+(error?.message||"Unknown error")+". No automatic retry was made.";
+  toast("Image generation did not complete.");
+ }finally{imageGenerating=false;updateImageAuthUI();}
+}
 function renderBtn(){toast("Rendering is not implemented yet. This build is focused on production planning and shot organization.")}
 function saveProject(){persist();toast("Production structure and shot notes saved on this device. Imported media must be re-added after a refresh.")}
 document.querySelectorAll(".rail-link").forEach(b=>b.onclick=()=>showView(b.dataset.view));document.querySelectorAll("[data-view]").forEach(b=>b.onclick=()=>showView(b.dataset.view));["newProduction","startProduction","emptyCreate","libraryNew","storyboardNew"].forEach(id=>{const el=$(id);if(el)el.onclick=()=>openCreate()});document.querySelectorAll("[data-create]").forEach(b=>b.onclick=()=>openCreate(b.dataset.create));$("closeDialog").onclick=closeCreate;$("cancelDialog").onclick=closeCreate;$("createForm").onsubmit=e=>{e.preventDefault();const name=$("projectNameInput").value.trim();if(!name)return;makeProject(name,$("projectTypeInput").value);closeCreate()};$("backHome").onclick=()=>{stop();showView("productions")};$("addScene").onclick=addScene;$("addShot").onclick=()=>{const f=findShot(activeShot);addShot(f?.scene.id)};$("removeShot").onclick=removeShot;$("importBtn").onclick=importMedia;$("vaultImport").onclick=importMedia;$("mediaInput").onchange=e=>{handleFiles(e.target.files);e.target.value=""};$("saveBtn").onclick=saveProject;$("renderBtn").onclick=renderBtn;$("playPause").onclick=()=>playing?stop():play();$("jumpStart").onclick=()=>{playTime=0;updateClock()};$("jumpEnd").onclick=()=>{const p=currentProject();playTime=p.scenes.flatMap(s=>s.shots).reduce((a,x)=>a+x.duration,0);updateClock()};$("fullscreen").onclick=()=>{const el=$("cinemaStage");if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast("Fullscreen unavailable."))};$("timelineZoom").oninput=e=>{zoom=Number(e.target.value);renderTimeline()};$("zoomLess").onclick=()=>{$("timelineZoom").value=Math.max(30,zoom-5);$("timelineZoom").dispatchEvent(new Event("input"))};$("zoomMore").onclick=()=>{$("timelineZoom").value=Math.min(120,zoom+5);$("timelineZoom").dispatchEvent(new Event("input"))};$("storyboardOpen").onclick=()=>current?openStudio():showView("productions");$("assetsOpen").onclick=()=>current?openStudio():showView("productions");$("helpBtn").onclick=()=>toast("Create a production, add scenes and shots, then import media to preview your footage.");$("brandHome").onclick=e=>{e.preventDefault();stop();showView("home")};
-document.querySelectorAll('input[name="labMode"]').forEach(el=>el.addEventListener("change",()=>{const mode=labMode();document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));const needsImage=mode==="image-edit"||mode==="image-video"||mode==="animation";$("labUpload").classList.toggle("lab-upload-disabled",mode==="image-create"||mode==="text-video");$("labUploadTitle").textContent=labFile?labFile.name:mode==="image-edit"?"Upload an image to edit":mode==="image-create"||mode==="text-video"?"Optional visual reference":"Add a starting image";$("labUploadHint").textContent=needsImage?"An image is required for this workflow": "Start from a text prompt, with an optional visual reference";$("labPrompt").placeholder=mode==="image-edit"?"Describe exactly what to change, remove, add, or restyle...":mode==="image-create"?"Describe the image you want to create, including subject, setting, lighting, and mood...":"Describe the action, atmosphere, and camera direction for your scene...";}));
+document.querySelectorAll('input[name="labMode"]').forEach(el=>el.addEventListener("change",()=>{const mode=labMode();document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));const needsImage=mode==="image-edit"||mode==="image-video"||mode==="animation";$("labUpload").classList.toggle("lab-upload-disabled",mode==="image-create"||mode==="text-video");$("labUploadTitle").textContent=labFile?labFile.name:mode==="image-edit"?"Upload an image to edit":mode==="image-create"||mode==="text-video"?"Optional visual reference":"Add a starting image";$("labUploadHint").textContent=needsImage?"An image is required for this workflow": "Start from a text prompt, with an optional visual reference";$("labPrompt").placeholder=mode==="image-edit"?"Describe exactly what to change, remove, add, or restyle...":mode==="image-create"?"Describe the image you want to create, including subject, setting, lighting, and mood...":"Describe the action, atmosphere, and camera direction for your scene...";updateImageAuthUI();}));
 $("labImageInput").onchange=e=>{const file=e.target.files?.[0];if(!file)return;labFile=file;if(labUrl)URL.revokeObjectURL(labUrl);labUrl=URL.createObjectURL(file);$("labImagePreview").src=labUrl;$("labImagePreview").hidden=false;$("labUploadTitle").textContent=file.name;$("labUploadHint").textContent="Reference image selected · "+Math.round(file.size/1024)+" KB";$("labMonitor").innerHTML='<img src="'+labUrl+'" alt="Selected visual reference"><span>REFERENCE FRAME LOADED</span>'};
-$("labPrepare").onclick=labBuild;$("labReset").onclick=labReset;$("labAddShot").onclick=labAddShot;
+$("labPrepare").onclick=labBuild;$("labReset").onclick=labReset;$("labAddShot").onclick=labAddShot;$("labGenerate").onclick=generateLabImage;
 \nvideo.addEventListener("ended",stop);window.addEventListener("beforeunload",()=>media.forEach(m=>URL.revokeObjectURL(m.url)));
-try{projects=JSON.parse(localStorage.getItem(STORE)||"[]");if(!Array.isArray(projects))projects=[]}catch{projects=[]}renderProjects();showView("home");})();
+initImageAuth();\ntry{projects=JSON.parse(localStorage.getItem(STORE)||"[]");if(!Array.isArray(projects))projects=[]}catch{projects=[]}renderProjects();showView("home");})();
