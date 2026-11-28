@@ -72,3 +72,14 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Character voice identity notes are stored locally in the browser; they are planning notes, not trained or cloned voice models
 - Voice cloning is not enabled. Any future cloning feature must require speaker consent
 - No automatic timeline insertion or full multitrack audio editor yet; imported/generated audio must be downloaded and then imported into a production manually until the timeline audio workflow is implemented
+
+
+## Character Voice Acting — first performance prototype
+- Added a dedicated Character Voice Acting page linked from the main workspace
+- Build a cast of up to eight characters, upload a portrait for each, and select a distinct voice available from the current browser/device
+- Write dialogue lines, assign each line to a speaker, preview one line, or play the full scene in sequence
+- Character portrait is shown on the performance stage with a mouth overlay animated while that character's spoken line plays; mouth position can be adjusted to fit the portrait
+- Uses browser/device speech synthesis. Voice availability and sound vary by browser, operating system, and installed voices
+- Mouth movement is timed to speech activity, not phoneme analysis; it is an expressive approximation rather than accurate lip-sync
+- This milestone does not yet produce a finished audiovisual movie file, capture the synthesized speech into the timeline, animate full facial expressions, or provide AI voice cloning. The Voice-Over Studio remains the place to record or generate audio.
+- Portraits and cast/dialogue state are held in the current page session; reload to reset the scene.
