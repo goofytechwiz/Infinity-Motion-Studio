@@ -265,3 +265,14 @@ body:before{opacity:.5!important;background-size:140px 130px,190px 170px,230px 2
 @media(max-width:900px){.creation-layout{grid-template-columns:1fr}.creation-preview{position:static}.lab-monitor{min-height:190px}}
 @media(max-width:560px){.creation-form,.creation-preview{padding:13px}.lab-modes{grid-template-columns:1fr}.lab-mode{padding:10px}.lab-two{grid-template-columns:1fr}.lab-actions{flex-direction:column}.lab-actions button{width:100%}.lab-status{font-size:7px}.lab-monitor{min-height:160px}}
 @media(prefers-reduced-motion:reduce){.lab-monitor-mark,.lab-monitor:before{animation:none}}
+
+/* IMAGE + MOTION CREATION MODES */
+.lab-modes{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lab-mode{position:relative;min-height:82px;overflow:hidden;background:linear-gradient(140deg,#122a40,#201b3c)}
+.lab-mode:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(115deg,#45e6ec18,#8e6cff22,#ff77c918);transition:opacity .25s}
+.lab-mode:hover:after,.lab-mode.active:after{opacity:1}
+.lab-mode.active{border-color:#8debf1;box-shadow:0 0 0 1px #67dce533,0 0 22px #6b8cff2a}
+.lab-mode b{font-size:12px}
+.lab-mode small{font-size:10px}
+.lab-upload-disabled{opacity:.72}
+@media(max-width:560px){.lab-modes{grid-template-columns:1fr 1fr}.lab-mode{min-height:74px}.lab-mode b{font-size:11px}}
