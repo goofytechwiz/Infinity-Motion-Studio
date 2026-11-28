@@ -1,13 +1,70 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#080b14"><meta name="description" content="Infinity Motion Studio — imagine it, shape it, bring it to motion."><title>Infinity Motion Studio</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css"></head>
-<body><div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><div class="app-shell">
-<aside class="sidebar" id="sidebar"><a class="brand" href="#"><span class="brand-mark">∞</span><span class="brand-copy"><strong>INFINITY</strong><small>MOTION STUDIO</small></span></a><div class="workspace-label">WORKSPACE</div><nav class="main-nav" aria-label="Main navigation"><button class="nav-link active" data-view="home"><span>⌂</span>Overview</button><button class="nav-link" data-view="projects"><span>▧</span>My Projects</button><button class="nav-link" data-view="storyboard"><span>▤</span>Storyboard</button><button class="nav-link" data-view="assets"><span>◈</span>Asset Library</button></nav><div class="sidebar-bottom"><div class="sidebar-note"><span class="live-dot"></span><div><strong>Your creative space</strong><small>Ready when you are.</small></div></div><div class="sidebar-footer">A KAEVORYN STUDIOS EXPERIENCE</div></div></aside>
-<main class="main-area"><header class="topbar"><button class="mobile-menu" id="menuToggle" aria-label="Open navigation">☰</button><div class="breadcrumb">Workspace <span>/</span> <strong id="currentSection">Overview</strong></div><div class="top-actions"><span class="status-pill"><i></i>Studio ready</span><div class="avatar">K</div></div></header>
-<section class="view active" id="view-home"><div class="welcome-row"><div><div class="eyebrow"><span class="eyebrow-line"></span>YOUR CREATIVE UNIVERSE</div><h1>Make the impossible<br><em>move.</em></h1><p class="hero-copy">Every great visual begins with an idea. This is where yours takes shape.</p></div><button class="primary-button" id="newProjectBtn"><span>＋</span>Create a project</button></div>
-<div class="hero-panel"><div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div><div class="hero-core"><span>∞</span></div><div class="hero-panel-copy"><span class="mini-label">INFINITY MOTION STUDIO</span><h2>From first spark<br>to final frame.</h2><p>Plan scenes. Shape stories. Build visual worlds.</p></div><div class="hero-panel-index">01 <span>/</span> CREATE WITHOUT LIMITS</div></div>
-<div class="section-heading"><div><div class="eyebrow">YOUR WORK</div><h2>Continue creating</h2></div><button class="text-button" data-goto="projects">View all projects <span>→</span></button></div><div class="project-grid" id="homeProjects"></div>
-<div class="bottom-grid"><div class="info-panel"><div class="panel-icon">✦</div><div><span class="mini-label">THE CREATIVE PROCESS</span><h3>Dream it. Design it. Direct it.</h3><p>Build your idea one scene at a time. Your studio grows with every project.</p></div></div><div class="quick-panel"><span class="mini-label">QUICK START</span><button data-goto="storyboard">▤ <span>Open storyboard</span><b>→</b></button><button data-goto="assets">◈ <span>Explore asset library</span><b>→</b></button></div></div></section>
-<section class="view" id="view-projects"><div class="page-heading"><div><div class="eyebrow">YOUR PRODUCTIONS</div><h1>My Projects</h1><p>All the worlds you're bringing to life, in one place.</p></div><button class="primary-button" id="newProjectBtn2">＋ New project</button></div><div class="project-grid all-projects" id="allProjects"></div></section>
-<section class="view" id="view-storyboard"><div class="page-heading"><div><div class="eyebrow">PLAN THE MOMENT</div><h1>Storyboard</h1><p>Shape the flow of your film, animation, or visual sequence.</p></div></div><div class="empty-workspace"><div class="empty-symbol">▤</div><span class="mini-label">YOUR NEXT SCENE STARTS HERE</span><h2>A story is waiting to unfold.</h2><p>Create a project first, then start mapping out scenes and shots. The storyboard workspace will grow from this foundation.</p><button class="primary-button" id="storyboardCreate">＋ Create your first project</button></div></section>
-<section class="view" id="view-assets"><div class="page-heading"><div><div class="eyebrow">YOUR CREATIVE TOOLKIT</div><h1>Asset Library</h1><p>Keep the visual ingredients of your productions organized.</p></div></div><div class="asset-grid"><div class="asset-card"><span>▧</span><h3>Images & references</h3><p>Visual inspiration, frames, and reference material.</p><small>COLLECTION SPACE</small></div><div class="asset-card"><span>♫</span><h3>Audio & sound</h3><p>Music, ambience, voice, and sound effects.</p><small>COLLECTION SPACE</small></div><div class="asset-card"><span>◈</span><h3>Motion & graphics</h3><p>Titles, overlays, motion elements, and designs.</p><small>COLLECTION SPACE</small></div><div class="asset-card"><span>✧</span><h3>3D & visual effects</h3><p>Models, environments, effects, and experiments.</p><small>COLLECTION SPACE</small></div></div><div class="notice"><span>✦</span><p><strong>Coming into focus.</strong> The asset library is mapped out. Uploading, tagging, and project-linked asset management are planned for a future build stage.</p></div></section></main></div>
-<dialog id="projectDialog"><form method="dialog" id="projectForm"><button class="dialog-close" value="cancel" aria-label="Close">×</button><div class="eyebrow">A NEW CREATION</div><h2>Start a project</h2><p class="dialog-intro">Give your next idea a name. You can shape the details as it grows.</p><label for="projectName">Project name</label><input id="projectName" name="projectName" maxlength="60" placeholder="e.g. Beyond the Horizon" required><label for="projectType">Project type</label><select id="projectType" name="projectType"><option>Film / Cinematic</option><option>Animation</option><option>Motion Graphics</option><option>Visual Effects</option><option>Trailer / Promo</option><option>Other</option></select><div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="createProject" value="default">Create project <span>→</span></button></div></form></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div><script src="app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090d15"><meta name="description" content="Infinity Motion Studio — a cinematic editing workspace.">
+<title>Infinity Motion Studio — Edit Suite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+ <a class="brand" href="#" aria-label="Infinity Motion Studio"><span class="brand-icon">∞</span><span><b>INFINITY</b><small>MOTION STUDIO</small></span></a>
+ <div class="project-title"><span class="crumb">PROJECT</span><strong id="projectName">Untitled Film</strong><span class="save-state" id="saveState">● Saved locally</span></div>
+ <div class="top-actions"><button class="top-btn" id="newProject">＋ New</button><button class="top-btn" id="saveProject">Save</button><button class="export-btn" title="Export will be added in a later editing milestone" disabled>Export <span>↗</span></button></div>
+ <button class="mobile-menu" id="mobileMenu" aria-label="Show panels">☰</button>
+</header>
+<nav class="toolstrip" aria-label="Editing tools">
+ <div class="tool-group"><button class="tool active" data-tool="select" title="Select">↖ <span>Select</span></button><button class="tool" data-tool="razor" title="Split at playhead">✂ <span>Razor</span></button><button class="tool" data-tool="hand" title="Timeline navigation">✋ <span>Hand</span></button></div>
+ <div class="tool-divider"></div><button class="tool" id="undoBtn" title="Undo last timeline change">↶ <span>Undo</span></button><button class="tool" id="redoBtn" title="Redo">↷ <span>Redo</span></button>
+ <div class="tool-spacer"></div><span class="workspace-tag"><i></i> EDIT WORKSPACE</span>
+</nav>
+<main class="workspace">
+ <aside class="panel media-panel">
+  <div class="panel-head"><div><span class="panel-kicker">PROJECT</span><h2>Media Pool</h2></div><button class="icon-btn" id="importBtn" title="Import media">＋</button></div>
+  <div class="media-tabs"><button class="tab active">All Media <span id="mediaCount">0</span></button><button class="tab">Bins</button></div>
+  <div class="media-actions"><button id="importMedia">＋ Import media</button><span>VIDEO · AUDIO · IMAGE</span></div>
+  <input id="fileInput" type="file" accept="video/*,audio/*,image/*" multiple hidden>
+  <div class="media-list" id="mediaList"><div class="media-empty"><div class="empty-glyph">▧</div><b>Your footage goes here</b><p>Import video, audio, and images to start building your film.</p><button class="outline-btn" id="emptyImport">Import files</button></div></div>
+  <div class="panel-foot"><span class="storage-dot"></span> MEDIA FOR THIS SESSION</div>
+ </aside>
+ <section class="center-stage">
+  <div class="viewer-header"><div><span class="panel-kicker">SOURCE / TIMELINE VIEWER</span><strong>Program Monitor</strong></div><div class="viewer-tools"><span id="viewerResolution">FIT</span><button class="icon-btn" id="fullscreenBtn" title="Fullscreen preview">⛶</button></div></div>
+  <div class="monitor-wrap">
+   <div class="monitor" id="monitor">
+    <video id="previewVideo" playsinline></video>
+    <div class="monitor-empty" id="monitorEmpty"><div class="monitor-mark">∞</div><span>YOUR FILM STARTS HERE</span><p>Import footage, then add a clip to the timeline.</p></div>
+    <div class="monitor-overlay"><span id="previewLabel">NO CLIP LOADED</span><span>INFINITY · 01</span></div>
+   </div>
+  </div>
+  <div class="transport">
+   <div class="timecode" id="timecode">00:00:00:00</div>
+   <div class="transport-buttons"><button id="toStart" title="Go to start">|◀</button><button id="stepBack" title="Step back">◂</button><button class="play-btn" id="playBtn" title="Play">▶</button><button id="stepForward" title="Step forward">▸</button><button id="toEnd" title="Go to end">▶|</button></div>
+   <div class="transport-right"><span>25 FPS</span><span id="durationLabel">00:00</span></div>
+  </div>
+  <section class="timeline-panel">
+   <div class="timeline-top"><div><span class="panel-kicker">SEQUENCE 01</span><strong>Timeline</strong></div><div class="timeline-actions"><button id="addTrack" title="Add video track">＋ Track</button><button id="splitBtn" title="Split selected clip at playhead">✂ Split</button><button id="deleteClip" title="Delete selected clip">⌫ Delete</button><span class="vertical-rule"></span><button id="zoomOut">−</button><input id="zoomRange" type="range" min="35" max="150" value="80" aria-label="Timeline zoom"><button id="zoomIn">＋</button></div></div>
+   <div class="timeline-scroll" id="timelineScroll">
+    <div class="ruler-row"><div class="track-label ruler-label">TIME</div><div class="ruler" id="ruler"><span>00:00</span><span>00:05</span><span>00:10</span><span>00:15</span><span>00:20</span><span>00:25</span><span>00:30</span></div></div>
+    <div class="tracks-area" id="tracksArea"><div class="playhead" id="playhead"><div class="playhead-cap"></div><div class="playhead-line"></div></div>
+     <div class="track-row" data-track="V1"><div class="track-label"><b>V1</b><span>▣</span></div><div class="track-lane" data-lane="V1"><div class="lane-hint">Drop video or image clips here</div></div></div>
+     <div class="track-row" data-track="A1"><div class="track-label"><b>A1</b><span>♫</span></div><div class="track-lane" data-lane="A1"><div class="lane-hint">Drop audio clips here</div></div></div>
+    </div>
+   </div>
+   <div class="timeline-status"><span id="timelineMessage">Drag media from the pool into a track, or double-tap a media item.</span><span id="clipCount">0 CLIPS</span></div>
+  </section>
+ </section>
+ <aside class="panel inspector-panel">
+  <div class="panel-head"><div><span class="panel-kicker">CLIP CONTROLS</span><h2>Inspector</h2></div><span class="inspector-dots">•••</span></div>
+  <div class="inspector-content" id="inspectorContent"><div class="inspector-empty"><div>◈</div><b>Nothing selected</b><p>Select a clip in your timeline to view its properties.</p></div></div>
+  <div class="inspector-note"><span>✦</span><p><b>Build the frame.</b><br>Clip controls will expand as editing tools are added.</p></div>
+ </aside>
+</main>
+<footer class="statusbar"><span><i></i> ALL CHANGES STAY IN THIS BROWSER</span><span>INFINITY MOTION STUDIO <b>·</b> EDIT SUITE PREVIEW</span></footer>
+</div>
+<dialog id="projectDialog"><form method="dialog" id="projectForm"><button class="dialog-close" value="cancel">×</button><span class="panel-kicker">NEW PRODUCTION</span><h2>Name your film</h2><p>Start a fresh editing workspace.</p><label for="projectInput">Project name</label><input id="projectInput" maxlength="60" placeholder="Untitled Film" required><div class="dialog-actions"><button class="top-btn" value="cancel">Cancel</button><button class="export-btn" id="createProject" value="default">Create project</button></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body></html>
