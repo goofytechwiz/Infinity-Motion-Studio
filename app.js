@@ -64,7 +64,7 @@ function labBuild(){
  if(mode!=="text-video"&&!labFile)return toast("Choose a starting image for this workflow.");
  const label=mode==="image-video"?"IMAGE TO VIDEO":mode==="animation"?"IMAGE ANIMATION":"TEXT TO VIDEO";
  const parts=[label+".", "Visual style: "+style+".", "Scene action: "+prompt, "Camera: "+camera+".", "Target length: "+duration+".", "Frame: "+aspect+".", character?"Character continuity: "+character:""];
- labBrief=parts.filter(Boolean).join("\\n\\n");
+ labBrief=parts.filter(Boolean).join("\n\n");
  $("labBriefTitle").textContent=label+" · "+style;
  $("labBriefText").textContent=labBrief;
  $("labBriefTags").innerHTML="<span>"+label+"</span><span>"+duration.toUpperCase()+"</span><span>"+aspect.split(" · ")[0]+"</span>";
