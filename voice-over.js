@@ -12,3 +12,51 @@ function renderCharacters(){const host=$("characterLibrary"),items=getCharacters
 $("saveCharacter").addEventListener("click",()=>{const name=$("characterName").value.trim(),notes=$("characterNotes").value.trim();if(!name){$("characterName").focus();return}const items=getCharacters();items.push({name,notes:notes||"No voice direction notes added."});saveCharacters(items);$("characterName").value="";$("characterNotes").value="";renderCharacters()});renderCharacters();
 window.addEventListener("beforeunload",()=>{stream?.getTracks().forEach(t=>t.stop());if(recordUrl)URL.revokeObjectURL(recordUrl);importedUrls.forEach(URL.revokeObjectURL);synth?.cancel()});
 })();
+(()=> {
+ const $=id=>document.getElementById(id);
+ const SUPABASE_URL="https://ceutalekgoeysdjnwnbp.supabase.co";
+ const SUPABASE_KEY="sb_publishable_JXVsHdbzyRQmR7cA6gFICg_xtHBZzX4";
+ const OWNER="contact.kaevorynstudios@gmail.com";
+ let client=null,session=null,generating=false,audioUrl=null;
+ const status=$("aiAuthStatus"),button=$("generateAiVoice");
+ function authUI(){
+  const user=session?.user||null,owner=String(user?.email||"").toLowerCase()===OWNER;
+  status.textContent=!user?"Sign in with the approved studio owner email to unlock private AI generation.":owner?"Signed in as the studio owner. AI voice generation is available.": "Signed in as "+(user.email||"another account")+". This account is not approved for generation.";
+  $("aiSignIn").hidden=!!user;$("aiSignOut").hidden=!user;
+  $("aiOwnerEmail").hidden=!!user;
+  button.disabled=!owner||generating;
+  button.textContent=generating?"Generating voice audio…":"✧ Generate AI voice audio";
+ }
+ function estimate(){const n=$("aiScript").value.length;$("aiCharCount").textContent=n.toLocaleString()+" / 5,000 characters";$("aiEstimate").textContent="Rate estimate: $"+(n*.08/1000).toFixed(4)+" at $0.08 / 1,000 characters. Actual charge may vary."}
+ $("aiScript").addEventListener("input",estimate);estimate();
+ if(!window.supabase?.createClient){status.textContent="Secure sign-in could not load. Refresh this page and try again.";return}
+ client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ client.auth.onAuthStateChange((_event,next)=>{session=next;authUI()});
+ client.auth.getSession().then(({data,error})=>{if(error){status.textContent="Could not read your secure sign-in session. Refresh the page.";return}session=data.session;authUI()});
+ $("aiSignIn").addEventListener("click",async()=>{
+  const email=$("aiOwnerEmail").value.trim().toLowerCase();
+  if(email!==OWNER){status.textContent="Use the approved studio owner email address.";return}
+  $("aiSignIn").disabled=true;status.textContent="Sending a secure sign-in link…";
+  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
+  $("aiSignIn").disabled=false;status.textContent=error?"Sign-in link could not be sent: "+error.message:"Check the owner inbox for the secure sign-in link, then open it on this device.";
+ });
+ $("aiSignOut").addEventListener("click",async()=>{await client.auth.signOut();session=null;authUI()});
+ button.addEventListener("click",async()=>{
+  if(!session?.user||String(session.user.email||"").toLowerCase()!==OWNER){$("aiGenerateStatus").textContent="Sign in with the approved studio owner account first.";return}
+  const raw=$("aiScript").value.trim();if(!raw){$("aiGenerateStatus").textContent="Write a script before generating audio.";return}
+  const estimated=raw.length*.08/1000;
+  const voice=$("aiVoice").value,delivery=$("aiDelivery").value;
+  const confirmText="Generate one AI voice-over with "+voice+"?\n\nScript: "+raw.length+" characters\nPublished rate: $0.08 per 1,000 characters\nSimple rate estimate: $"+estimated.toFixed(4)+"\n\nActual billing may vary. This request may incur a charge to the connected Fal account. Continue?";
+  if(!window.confirm(confirmText))return;
+  generating=true;authUI();$("aiGenerateStatus").textContent="Submitting your voice request securely…";
+  try{
+   const {data,error}=await client.functions.invoke("generate-voice",{body:{text:raw,voice,delivery,stability:Number($("aiStability").value),language_code:$("aiLanguage").value||null}});
+   if(error)throw new Error(error.message||"Secure voice request failed.");
+   if(!data?.ok||typeof data.audio?.url!=="string")throw new Error(data?.error||"The voice service did not return an audio file.");
+   audioUrl=data.audio.url;$("aiAudio").src=audioUrl;$("aiDownload").href=audioUrl;
+   if(data.audio.file_name)$("aiDownload").download=data.audio.file_name;
+   $("aiResult").hidden=false;$("aiGenerateStatus").textContent="AI voice generated. Preview it below or download the MP3. Generated audio is hosted by the provider; download it to keep your own copy.";
+  }catch(e){$("aiGenerateStatus").textContent="Could not generate voice: "+(e.message||"Unknown error");}
+  finally{generating=false;authUI()}
+ });
+})();
