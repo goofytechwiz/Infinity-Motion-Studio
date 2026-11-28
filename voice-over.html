@@ -29,12 +29,12 @@
 <p class="voice-status" id="speechStatus" role="status">Voice availability depends on your browser and device. Some voices may require an internet connection.</p>
 </section>
 <section class="voice-card voice-wide">
-<div class="voice-card-head"><div><span class="eyebrow">03 · SOUND LIBRARY</span><h2>Bring in existing audio</h2><p>Import narration, dialogue, music or sound effects to preview in this session.</p></div><span class="voice-card-icon gold">♫</span></div>
+<div class="voice-card-head"><div><span class="eyebrow">04 · SOUND LIBRARY</span><h2>Bring in existing audio</h2><p>Import narration, dialogue, music or sound effects to preview in this session.</p></div><span class="voice-card-icon gold">♫</span></div>
 <label class="audio-drop" for="audioImport"><input id="audioImport" type="file" accept="audio/*" multiple><span>＋</span><b>Choose audio files</b><small>MP3, WAV, M4A, OGG and browser-supported audio</small></label>
 <div id="audioLibrary" class="audio-library"><div class="audio-empty">Your imported audio will appear here.</div></div>
 </section>
 <section class="voice-card voice-wide character-card">
-<div class="voice-card-head"><div><span class="eyebrow">04 · CHARACTER VOICE IDENTITIES</span><h2>Give a character a signature sound</h2><p>Save a voice direction for consistent performance planning across scenes.</p></div><span class="voice-card-icon">∞</span></div>
+<div class="voice-card-head"><div><span class="eyebrow">05 · CHARACTER VOICE IDENTITIES</span><h2>Give a character a signature sound</h2><p>Save a voice direction for consistent performance planning across scenes.</p></div><span class="voice-card-icon">∞</span></div>
 <div class="character-form"><div><label class="voice-label" for="characterName">CHARACTER NAME</label><input id="characterName" type="text" placeholder="e.g. The Night Guardian"></div><div><label class="voice-label" for="characterNotes">VOICE IDENTITY NOTES</label><input id="characterNotes" type="text" placeholder="Deep, calm, mysterious, measured pace…"></div><button class="outline-cta" id="saveCharacter">＋ Save voice identity</button></div>
 <div id="characterLibrary" class="character-library"><div class="audio-empty">No character voice identities saved on this device yet.</div></div>
 </section>
@@ -42,5 +42,5 @@
 <div class="voice-notice"><b>Prototype boundaries:</b> Recording and imported audio can be played and downloaded locally. Text-to-speech uses available device/browser voices; it does not yet create a downloadable AI voice file. Saved character identities are stored only in this browser. A connected AI voice provider, voice cloning with speaker consent, timeline placement and advanced audio editing are future milestones.</div>
 <p class="voice-privacy">Privacy: microphone access is requested only after you press Start recording. Recordings and imported audio remain in this browser session unless you choose to download them.</p>
 </main>
-<script src="voice-over.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="voice-over.js?v=2"></script>
 </body></html>
