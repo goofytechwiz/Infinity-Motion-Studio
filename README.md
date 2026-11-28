@@ -83,3 +83,10 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Mouth movement is timed to speech activity, not phoneme analysis; it is an expressive approximation rather than accurate lip-sync
 - This milestone does not yet produce a finished audiovisual movie file, capture the synthesized speech into the timeline, animate full facial expressions, or provide AI voice cloning. The Voice-Over Studio remains the place to record or generate audio.
 - Portraits and cast/dialogue state are held in the current page session; reload to reset the scene.
+
+
+## Workspace navigation refresh
+- Reorganized the main navigation into Start Here, Plan & Create, and Perform & Record groups
+- Replaced the crowded quick-launch strip with a searchable Studio Directory covering productions, storyboards, Creation Lab, Media Library, Motion Studio, Audio & Voice, and Character Studio
+- Added responsive directory cards and mobile-friendly grouped navigation
+- Fixed the Creation Lab view switch so its sidebar and directory links reveal the actual Creation Lab screen
