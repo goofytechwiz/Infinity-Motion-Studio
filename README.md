@@ -52,3 +52,5 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Optional uploaded portrait is displayed as a visual reference only; it is not yet animated or retargeted to a 2D/3D character
 - Camera access is requested only after the user presses Start camera; pose processing runs client-side and the camera feed is not uploaded
 - Requires a secure HTTPS page, camera permission, and network access to load the pose model from its CDN
+
+- Added a first image-follow preview: the uploaded portrait tracks the detected body's center, apparent scale and shoulder tilt in real time. This is a whole-image 2D transform, not limb rigging or a generated 3D character.
