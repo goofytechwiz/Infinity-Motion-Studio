@@ -83,6 +83,7 @@ function labReset(){
  $("labImagePreview").hidden=true;$("labImagePreview").removeAttribute("src");$("labUploadTitle").textContent="Optional visual reference";$("labUploadHint").textContent="Upload an image when editing or animating an existing visual";$("labMonitor").innerHTML='<div class="lab-monitor-mark">∞</div><span>YOUR NEXT CREATION</span><small>WRITE A PROMPT OR ADD A REFERENCE IMAGE</small>';$("labBriefTitle").textContent="Your direction will appear here.";$("labBriefText").textContent="Choose an image or motion workflow and describe the result you want. We'll assemble a production-ready creative brief.";$("labBriefTags").innerHTML="<span>IMAGE / TEXT INPUT</span><span>DIRECTOR CONTROL</span>";
  document.querySelectorAll(".lab-mode").forEach(x=>x.classList.toggle("active",x.contains(document.querySelector('input[name="labMode"]:checked'))));
  $("labUpload").classList.remove("lab-upload-disabled");
+ updateImageAuthUI();
 }
 function labAddShot(){
  if(!labBrief)return toast("Build your creative brief first.");
