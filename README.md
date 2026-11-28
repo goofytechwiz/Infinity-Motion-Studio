@@ -19,3 +19,11 @@ This is an evolving production-suite prototype, not yet a finished non-linear vi
 The project is a static web app. It can be hosted with GitHub Pages from the main branch and repository root.
 
 **Create the impossible.**
+
+
+## Creation Lab — first milestone
+- Image-to-video, image-animation, and text-to-video scene brief workflows
+- Local image reference preview and director-controlled style/camera/duration/aspect settings
+- Character continuity notes for multi-scene planning
+- Prepared scene briefs can be added to a production's shot list and timeline
+- AI generation is not yet connected to the public static site; no generation is falsely represented as complete
