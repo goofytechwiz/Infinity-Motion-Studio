@@ -54,3 +54,4 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Requires a secure HTTPS page, camera permission, and network access to load the pose model from its CDN
 
 - Added a first image-follow preview: the uploaded portrait tracks the detected body's center, apparent scale and shoulder tilt in real time. This is a whole-image 2D transform, not limb rigging or a generated 3D character.
+\n- Added a procedural articulated 2D avatar preview driven by pose landmarks, with independently animated head, torso, arms, and legs. It is a stylized rig preview, not a 3D model and not yet an automatic cutout/rig of the uploaded photo.\n
