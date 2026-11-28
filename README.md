@@ -27,3 +27,10 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Character continuity notes for multi-scene planning
 - Prepared scene briefs can be added to a production's shot list and timeline
 - AI generation is not yet connected to the public static site; no generation is falsely represented as complete
+
+
+## Image & Motion Studio — next milestone
+- Added Image Creator and Image Editor brief workflows alongside Image-to-Video, Image Animation, and Text-to-Video
+- Image editing requires an uploaded reference; image creation can start from a text prompt
+- Prepared image and motion briefs can be attached to a production shot list
+- This is a workflow/interface milestone only: live image generation and editing are not yet connected, and no paid generation is triggered
