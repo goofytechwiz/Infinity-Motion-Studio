@@ -56,3 +56,5 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Added a first image-follow preview: the uploaded portrait tracks the detected body's center, apparent scale and shoulder tilt in real time. This is a whole-image 2D transform, not limb rigging or a generated 3D character.
 \n- Added a procedural articulated 2D avatar preview driven by pose landmarks, with independently animated head, torso, arms, and legs. It is a stylized rig preview, not a 3D model and not yet an automatic cutout/rig of the uploaded photo.\n
 - Avatar performances can now be recorded separately as WebM clips from the live articulated 2D avatar canvas and downloaded locally. Recording is browser-side; it does not upload camera footage.
+
+- Added an experimental photo-puppet workshop: MediaPipe detects a pose in an uploaded full-body image, creates polygon-masked 2D cutout sprites for the head, torso and limb segments, and retargets those parts to live camera pose landmarks. It is an early 2D cutout technique, not 3D reconstruction; success depends on a clear front-facing full-body source image and visible joints.
