@@ -16,6 +16,23 @@ function renderProjects(){
  const sceneTotal=projects.reduce((n,p)=>n+(p.scenes||[]).length,0);
  const shotTotal=projects.reduce((n,p)=>n+(p.scenes||[]).reduce((m,x)=>m+(x.shots||[]).length,0),0);
  $("homeProjectCount").textContent=projects.length; $("homeSceneCount").textContent=sceneTotal; $("homeShotCount").textContent=shotTotal;
+ const featured=projects[0],art=$("featuredArt"),action=$("featuredAction");
+ if(featured){
+  const scenes=featured.scenes||[],shots=scenes.reduce((n,x)=>n+(x.shots||[]).length,0);
+  $("featuredEyebrow").textContent="LATEST PRODUCTION · "+String(featured.type||"FILM").toUpperCase();
+  $("featuredTitle").textContent=featured.name;
+  $("featuredDescription").textContent="Your latest production is ready to continue. Pick up with your scenes, shot list and visual references.";
+  $("featuredFacts").innerHTML="<span>"+String(scenes.length).padStart(2,"0")+" · SCENES PLANNED</span><span>"+String(shots).padStart(2,"0")+" · SHOTS IN YOUR STORY</span>";
+  art.classList.toggle("has-cover",!!featured.coverImage);
+  art.innerHTML=featured.coverImage?'<img src="'+featured.coverImage+'" alt="Production cover artwork">':'<span class="featured-orbit"></span><span class="featured-infinity">∞</span><small>'+esc(String(featured.type||"FILM").toUpperCase())+' · YOUR CREATIVE UNIVERSE</small>';
+  action.innerHTML="Continue this production <span>↗</span>"; action.onclick=()=>openProject(featured.id);
+ }else{
+  $("featuredEyebrow").textContent="READY WHEN YOU ARE"; $("featuredTitle").textContent="Every great film starts with an idea.";
+  $("featuredDescription").textContent="Create your first production, then bring its scenes, shots, artwork, sound and performances together.";
+  $("featuredFacts").innerHTML="<span>01 · CREATE A PROJECT</span><span>02 · BUILD YOUR FIRST SCENE</span>";
+  art.classList.remove("has-cover"); art.innerHTML='<span class="featured-orbit"></span><span class="featured-infinity">∞</span><small>YOUR NEXT WORLD BEGINS HERE</small>';
+  action.innerHTML="＋ Start your first production <span>↗</span>"; action.onclick=openCreate;
+ }
  if(!projects.length){grid.innerHTML='<div class="empty-production"><span>✧</span><b>Your first production is waiting.</b><p>Your projects, scenes and shots will appear here as you create them.</p><button class="outline-cta" id="emptyCreate">＋ Create production</button></div>';$("emptyCreate").onclick=openCreate;return;}
  grid.innerHTML=projects.slice(0,3).map((p,i)=>{const scenes=(p.scenes||[]).length;const shots=(p.scenes||[]).reduce((n,x)=>n+(x.shots||[]).length,0);const type=String(p.type||"Film").toLowerCase().replace(/[^a-z0-9]+/g,"-");const updated=p.updated?new Date(p.updated).toLocaleDateString():"Recently";
  return '<article class="production-card production-card-'+(i+1)+'"><div class="production-art art-'+type+'">'+(p.coverImage?'<img class="production-cover" src="'+p.coverImage+'" alt="Project cover image">':'<span class="art-orbit orbit-one"></span><span class="art-orbit orbit-two"></span><span class="art-mark">∞</span><small class="art-label">'+esc(String(p.type||"FILM").toUpperCase())+' · PROJECT '+String(i+1).padStart(2,"0")+'</small><span class="art-frame">FRAME / 001</span>')+'</div><div class="production-info"><div class="production-title-row"><b>'+esc(p.name)+'</b><span class="project-status">IN PROGRESS</span></div><p>'+scenes+' SCENES <i>·</i> '+shots+' SHOTS <i>·</i> UPDATED '+esc(updated.toUpperCase())+'</p><button class="continue-project" type="button" data-project="'+esc(p.id)+'">Continue production <span>↗</span></button></div></article>';}).join("");
