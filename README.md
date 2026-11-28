@@ -61,9 +61,14 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 
 
 ## Voice-Over Studio — first audio prototype
-- Added a dedicated Voice-Over Studio page linked from the main workspace
-- Records microphone audio in-browser with permission requested only after the user presses Start recording; recordings can be previewed and downloaded as WebM when supported
-- Imports and previews audio files locally in the browser session
-- Provides text-to-speech previews using voices available through the device/browser Speech Synthesis engine, with selectable voice, speed, pitch, and basic delivery presets
-- Saves character voice identity notes locally in the browser for creative continuity planning
-- This is not yet a connected generative AI voice service: browser voices vary by device and are not exported as generated audio files. A paid/connected AI provider, voice cloning with explicit speaker consent, timeline placement, and advanced audio editing remain future milestones
+- Dedicated Voice-Over Studio page linked from the main workspace
+- Browser microphone recording with replay and local WebM download where supported; microphone permission is requested only after the user starts recording
+- Local audio import and playback for narration, dialogue, music and effects
+- Browser/device text-to-speech preview with selectable available voice, speed, pitch and basic delivery direction
+- Secure AI text-to-speech generation through a Supabase Edge Function and Fal's ElevenLabs v4 endpoint, restricted to the approved studio owner account; the Fal key remains server-side
+- AI generation requires an explicit confirmation for each request. The interface shows the published $0.08 per 1,000 character rate and a simple estimate, while warning that actual charges may vary
+- AI output can be previewed and downloaded/opened from the generated provider audio URL; provider retention and availability are not permanent, so users should save a local copy
+- Supports a curated set of voice IDs, language selection, expressive delivery tags, and a stability control; exact accent, gender, emotion and language performance depend on the selected provider voice
+- Character voice identity notes are stored locally in the browser; they are planning notes, not trained or cloned voice models
+- Voice cloning is not enabled. Any future cloning feature must require speaker consent
+- No automatic timeline insertion or full multitrack audio editor yet; imported/generated audio must be downloaded and then imported into a production manually until the timeline audio workflow is implemented
