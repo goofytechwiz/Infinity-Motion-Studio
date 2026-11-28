@@ -43,3 +43,12 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - The browser uses a Supabase publishable key only; generation is limited to one 1K image per confirmed request
 - The Creation Lab includes email magic-link sign-in and an explicit charge confirmation before generation
 - Image Creator is connected first; image editing and video workflows remain future integrations
+
+
+## Live Motion Studio — first motion-capture prototype
+- Added a dedicated camera-based pose tracking workspace using MediaPipe Pose Landmarker in the browser
+- Tracks a single visible person and draws a live 33-landmark body skeleton over the camera preview
+- Records the tracked skeleton performance to a downloadable WebM clip when supported by the browser
+- Optional uploaded portrait is displayed as a visual reference only; it is not yet animated or retargeted to a 2D/3D character
+- Camera access is requested only after the user presses Start camera; pose processing runs client-side and the camera feed is not uploaded
+- Requires a secure HTTPS page, camera permission, and network access to load the pose model from its CDN
