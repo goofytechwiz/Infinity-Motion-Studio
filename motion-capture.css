@@ -12,3 +12,8 @@
 .rig-stage #avatarEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#91a8bd;font-size:10px;line-height:1.7;pointer-events:none}
 .rig-stage #avatarEmpty[hidden]{display:none}
 .rig-card h2{margin-bottom:12px}
+
+.avatar-record-controls{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.avatar-record-controls button,.avatar-record-controls a{font-size:9px;padding:9px 11px;text-decoration:none}
+.avatar-record-controls a[hidden]{display:none}
+#avatarRecordStatus{margin-top:8px}
