@@ -12,11 +12,22 @@
 <aside class="rail"><div class="rail-section"><span class="rail-caption">WORKSPACE</span><button class="rail-link active" data-view="home"><span>⌂</span> Home</button><button class="rail-link" data-view="productions"><span>▣</span> Productions</button><button class="rail-link" data-view="storyboards"><span>▤</span> Storyboards</button><button class="rail-link" data-view="assets"><span>◈</span> Asset Vault</button></div><div class="rail-bottom"><div class="rail-mark">∞</div><span>CREATE THE<br>IMPOSSIBLE</span></div></aside>
 <main class="main" id="main">
 <section class="home-view" id="homeView">
-<div class="welcome-row"><div><div class="eyebrow">THE CREATIVE FLOOR · 01</div><h1>Make something<br><em>cinematic.</em></h1><p class="intro">From the first spark of an idea to the final frame. This is where your films take shape.</p></div><button class="primary-cta" id="newProduction"><span>＋</span> New Production</button></div>
-<div class="feature-grid"><article class="feature-card feature-main"><div class="feature-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="art-core">∞</div><div class="art-label">IMAGINATION IN MOTION</div></div><div class="feature-copy"><div class="eyebrow">YOUR CREATIVE UNIVERSE</div><h2>Every great film<br>starts with a vision.</h2><p>Build a production, shape your scenes, organize your shots, and bring the story to life.</p><button class="text-cta" id="startProduction">Start creating <span>↗</span></button></div></article>
-<div class="quick-stack"><button class="quick-card" data-create="Film"><span class="quick-icon">▰</span><span><b>Film & Cinema</b><small>Feature films · short films · trailers</small></span><span class="quick-arrow">↗</span></button><button class="quick-card" data-create="Animation"><span class="quick-icon violet">✧</span><span><b>Animation</b><small>Worlds · characters · sequences</small></span><span class="quick-arrow">↗</span></button><button class="quick-card" data-create="Motion Design"><span class="quick-icon gold">◌</span><span><b>Motion & Visual Effects</b><small>Motion graphics · VFX · title design</small></span><span class="quick-arrow">↗</span></button></div></div>
-<div class="section-heading"><div><div class="eyebrow">YOUR WORK</div><h2>Recent productions</h2></div><button class="subtle-link" data-view="productions">View all <span>→</span></button></div><div class="production-grid" id="recentGrid"><div class="empty-production"><span>✧</span><b>Your first production is waiting.</b><p>Create a project and it will appear here.</p><button class="outline-cta" id="emptyCreate">＋ Create production</button></div></div>
-<div class="home-footer"><span>INFINITY MOTION STUDIO</span><span>IMAGINATION MADE POSSIBLE <b>·</b> 01 / 04</span></div>
+<div class="home-command">
+ <div class="home-heading"><div class="eyebrow">INFINITY MOTION STUDIO <span class="live-dot"></span> WORKSPACE READY</div><h1>Your creative<br><em>workbench.</em></h1><p>Build the film. Shape every frame. Bring your vision to life.</p></div>
+ <button class="primary-cta home-create" id="newProduction"><span>＋</span> New Production</button>
+</div>
+<div class="launch-strip">
+ <button class="launch-tile launch-primary" id="startProduction"><span class="launch-symbol">＋</span><span><b>Start a production</b><small>Create a film, animation or trailer</small></span><i>↗</i></button>
+ <button class="launch-tile" data-view="productions"><span class="launch-symbol">▣</span><span><b>Open productions</b><small>Continue a project in progress</small></span><i>↗</i></button>
+ <button class="launch-tile" data-view="storyboards"><span class="launch-symbol">▤</span><span><b>Build a storyboard</b><small>Plan scenes and camera shots</small></span><i>↗</i></button>
+</div>
+<div class="workbench-banner">
+ <div class="banner-copy"><div class="eyebrow">THE PRODUCTION FLOOR</div><h2>From first idea<br>to final frame.</h2><p>Your scenes, footage, sound and storyboards belong in one connected production workspace.</p><div class="banner-tags"><span>FILM</span><span>ANIMATION</span><span>VFX</span><span>MOTION DESIGN</span></div></div>
+ <div class="timeline-art" aria-hidden="true"><div class="monitor-art"><span>∞</span><small>FRAME 001 · 24 FPS</small></div><div class="mini-tracks"><i></i><i></i><i></i><i></i></div><div class="art-playhead"></div></div>
+</div>
+<div class="section-heading"><div><div class="eyebrow">YOUR PROJECTS</div><h2>Recent productions</h2></div><button class="subtle-link" data-view="productions">All productions <span>→</span></button></div>
+<div class="production-grid" id="recentGrid"><div class="empty-production"><span>✧</span><b>Your first production is waiting.</b><p>Create a project and it will appear here.</p><button class="outline-cta" id="emptyCreate">＋ Create production</button></div></div>
+<div class="home-footer"><span>INFINITY MOTION STUDIO</span><span>IMAGINATION MADE POSSIBLE <b>·</b> CREATE THE IMPOSSIBLE</span></div>
 </section>
 <section class="library-view hidden" id="libraryView"><div class="page-heading"><div><div class="eyebrow" id="libraryEyebrow">YOUR WORKSPACE</div><h1 id="libraryTitle">Productions</h1><p id="libraryDesc">Every story, all in one place.</p></div><button class="primary-cta" id="libraryNew">＋ New Production</button></div><div class="library-grid" id="libraryGrid"></div></section>
 <section class="studio-view hidden" id="studioView">
