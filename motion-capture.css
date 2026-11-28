@@ -6,3 +6,9 @@
 .puppet-crosshair{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center;color:#75e5ed55;font-size:30px}
 .puppet-stage #puppetEmpty{max-width:190px;line-height:1.7;padding:12px}
 .puppet-card h2{margin-bottom:12px}
+
+.rig-stage{height:270px;position:relative;border:1px solid #344b63;border-radius:6px;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#1d344a,#080e18 78%)}
+.rig-stage canvas{width:100%;height:100%;display:block}
+.rig-stage #avatarEmpty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:#91a8bd;font-size:10px;line-height:1.7;pointer-events:none}
+.rig-stage #avatarEmpty[hidden]{display:none}
+.rig-card h2{margin-bottom:12px}
