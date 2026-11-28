@@ -34,3 +34,12 @@ The project is a static web app. It can be hosted with GitHub Pages from the mai
 - Image editing requires an uploaded reference; image creation can start from a text prompt
 - Prepared image and motion briefs can be attached to a production shot list
 - This is a workflow/interface milestone only: live image generation and editing are not yet connected, and no paid generation is triggered
+
+
+## Secure image generation connection
+- Deployed the owner-authenticated Supabase Edge Function `generate-image` for the fal.ai Nano Banana 2.1 text-to-image endpoint
+- The Fal API key is read only from the server-side `FAL_KEY` secret; it is never shipped to GitHub Pages
+- The function requires a valid Supabase user JWT and checks the approved studio owner email before calling Fal
+- The browser uses a Supabase publishable key only; generation is limited to one 1K image per confirmed request
+- The Creation Lab includes email magic-link sign-in and an explicit charge confirmation before generation
+- Image Creator is connected first; image editing and video workflows remain future integrations
