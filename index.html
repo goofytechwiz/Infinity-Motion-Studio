@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=model-specific-controls-20261129">
-  <script src="app.js?v=fractional-model-settings-20261129" defer></script>
+  <link rel="stylesheet" href="styles.css?v=cost-preview-20261129">
+  <script src="app.js?v=cost-preview-20261129" defer></script>
   <script src="generator-hub.js?v=model-specific-controls-20261129" defer></script>
   <script src="integration.js?v=save-and-verify-catalog-20261129" defer></script>
 </head>
@@ -138,6 +138,14 @@
               <label>Exclude / avoid<textarea id="imageAvoid" rows="2" placeholder="Unwanted details, visual errors, artifacts…"></textarea></label>
               <button class="primary-btn full-btn" type="submit">Build image direction <span>↗</span></button>
             </form>
+            <section class="cost-preview" id="imageCostPreview" aria-live="polite">
+              <div class="cost-preview-top"><div><span class="panel-kicker">PRE-GENERATION COST CHECK</span><h3>Image cost estimate</h3></div><span class="cost-state">Estimate only</span></div>
+              <div class="cost-total" id="imageCostValue">Select FLUX to calculate</div>
+              <p id="imageCostDetails">A reference estimate will appear when a priced model is selected.</p>
+              <small>Reference rate last checked 29 Nov 2026. Approximate preset dimensions; not a live quote or guaranteed charge.</small>
+              <button class="secondary-btn full-btn" type="button" disabled>Confirm & generate · unavailable</button>
+              <small>Live quote verification and secure generation are not connected. No request can be submitted from this screen.</small>
+            </section>
           </div>
           <aside class="side-note"><div class="note-art">◈</div><span class="panel-kicker">DIRECTOR'S VIEWFINDER</span><h3>Consistency creates believability.</h3><p>Keep lens, lighting, wardrobe, set dressing and character details consistent from frame to frame.</p><div class="note-rule"></div><small>BRIEF BUILDER · NOT AN IMAGE RENDERER</small></aside>
         </div>
@@ -163,6 +171,14 @@
               <label>Continuity & avoid<textarea id="videoContinuity" rows="2" placeholder="Keep character appearance, props, screen direction and environment consistent. Avoid…"></textarea></label>
               <button class="primary-btn full-btn" type="submit">Build video direction <span>↗</span></button>
             </form>
+            <section class="cost-preview" id="videoCostPreview" aria-live="polite">
+              <div class="cost-preview-top"><div><span class="panel-kicker">PRE-GENERATION COST CHECK</span><h3>Video cost estimate</h3></div><span class="cost-state">Estimate only</span></div>
+              <div class="cost-total" id="videoCostValue">Select MiniMax to calculate</div>
+              <p id="videoCostDetails">A reference estimate will appear when a priced model is selected.</p>
+              <small>Reference rate last checked 29 Nov 2026. Estimated from requested duration; final billing may differ.</small>
+              <button class="secondary-btn full-btn" type="button" disabled>Confirm & generate · unavailable</button>
+              <small>Live quote verification and secure generation are not connected. No request can be submitted from this screen.</small>
+            </section>
           </div>
           <aside class="side-note"><div class="note-art">◉</div><span class="panel-kicker">ON-SET PRINCIPLE</span><h3>Every movement has a reason.</h3><p>Specify a single clear camera move, believable physical motion, motivated lighting and a consistent screen direction. Avoid asking for several conflicting camera moves in one shot.</p><div class="note-rule"></div><small>SHOT PLANNER · NOT A VIDEO RENDERER</small></aside>
         </div>
