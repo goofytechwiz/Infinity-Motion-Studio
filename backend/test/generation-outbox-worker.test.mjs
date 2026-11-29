@@ -21,7 +21,8 @@ function fakeStore(events = [event]) {
         calls.push(["retry", args]);
         const attempts = Number(events[0]?.attempts) || 1;
         return { status: attempts >= args.maxAttempts ? "failed" : "pending", attempts };
-      }
+      },
+      async markNeedsReview(args) { calls.push(["manual_review", args]); return { status: "manual_review", jobId: event.job_id }; }
     }
   };
 }
@@ -36,13 +37,28 @@ test("passes stable job id as idempotency key and acknowledges successful handli
   assert.equal(calls[1][0], "delivered");
 });
 
-test("schedules bounded exponential retry when handler fails", async () => {
+test("retries only failures explicitly declared safe to retry", async () => {
   const { store, calls } = fakeStore();
-  const worker = createGenerationOutboxWorker({ store, handleEvent: async () => { throw new Error("temporary"); }, baseDelaySeconds: 10 });
+  const worker = createGenerationOutboxWorker({
+    store,
+    handleEvent: async () => { throw Object.assign(new Error("temporary pre-submit issue"), { retryable: true }); },
+    baseDelaySeconds: 10
+  });
   const result = await worker.runOnce();
   assert.equal(result.results[0].status, "pending");
   assert.equal(calls[1][1].delaySeconds, 10);
-  assert.equal(calls[1][1].error.message, "temporary");
+  assert.equal(calls[1][1].error.message, "temporary pre-submit issue");
+});
+
+test("parks ambiguous failures for manual review instead of resubmitting", async () => {
+  const { store, calls } = fakeStore();
+  const worker = createGenerationOutboxWorker({
+    store,
+    handleEvent: async () => { throw new Error("provider timed out after request transmission"); }
+  });
+  const result = await worker.runOnce();
+  assert.equal(result.results[0].status, "manual_review");
+  assert.equal(calls[1][0], "manual_review");
 });
 
 test("marks malformed events permanently failed without dispatch", async () => {
@@ -59,7 +75,7 @@ test("marks malformed events permanently failed without dispatch", async () => {
 test("reports lost lease instead of falsely acknowledging work", async () => {
   const { store } = fakeStore();
   store.markDelivered = async () => { throw new Error("lease lost"); };
-  store.scheduleRetry = async () => { throw new Error("lease lost"); };
+  store.markNeedsReview = async () => { throw new Error("lease lost"); };
   const worker = createGenerationOutboxWorker({ store, handleEvent: async () => {} });
   const result = await worker.runOnce();
   assert.equal(result.results[0].status, "lease_lost");
