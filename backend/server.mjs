@@ -76,6 +76,13 @@ const server = http.createServer(async (req, res) => {
     }, origin);
     return;
   }
+  if (url.pathname === "/catalog" && req.method === "GET") {
+    send(res, 200, {
+      ...getProviderCatalog(),
+      message: "Public model metadata only. Provider credentials, account status, pricing and generation are not exposed."
+    }, origin);
+    return;
+  }
   if (!url.pathname.startsWith("/v1/")) {
     send(res, 404, { error: "Route not found." }, origin);
     return;
