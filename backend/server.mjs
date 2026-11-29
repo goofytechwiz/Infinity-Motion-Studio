@@ -1,0 +1,111 @@
+import http from "node:http";
+import { timingSafeEqual } from "node:crypto";
+
+const PORT = Number(process.env.PORT || 8787);
+const API_TOKEN = process.env.INFINITY_API_TOKEN || "";
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || "";
+const SERVICE = "infinity-motion-api";
+const WINDOW_MS = 60_000;
+const MAX_REQUESTS = 60;
+const BODY_LIMIT = 256 * 1024;
+const hits = new Map();
+
+function send(res, status, body, origin) {
+  res.writeHead(status, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+    ...(origin ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {})
+  });
+  res.end(JSON.stringify(body));
+}
+function authorized(req) {
+  if (!API_TOKEN) return false;
+  const header = req.headers.authorization || "";
+  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
+  const a = Buffer.from(supplied), b = Buffer.from(API_TOKEN);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+function rateAllowed(req) {
+  const key = req.socket.remoteAddress || "unknown";
+  const now = Date.now();
+  const record = hits.get(key);
+  if (!record || now - record.start > WINDOW_MS) {
+    hits.set(key, { start: now, count: 1 });
+    return true;
+  }
+  record.count += 1;
+  return record.count <= MAX_REQUESTS;
+}
+async function readJson(req) {
+  const chunks = [];
+  let size = 0;
+  for await (const chunk of req) {
+    size += chunk.length;
+    if (size > BODY_LIMIT) throw Object.assign(new Error("Request body too large."), { status: 413 });
+    chunks.push(chunk);
+  }
+  if (!size) return {};
+  try { return JSON.parse(Buffer.concat(chunks).toString("utf8")); }
+  catch { throw Object.assign(new Error("Invalid JSON body."), { status: 400 }); }
+}
+const server = http.createServer(async (req, res) => {
+  const origin = req.headers.origin || "";
+  if (origin && ALLOWED_ORIGIN && origin !== ALLOWED_ORIGIN) {
+    send(res, 403, { error: "Origin not allowed." });
+    return;
+  }
+  if (req.method === "OPTIONS") {
+    res.writeHead(204, {
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Access-Control-Max-Age": "600",
+      ...(origin ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {})
+    });
+    res.end();
+    return;
+  }
+  const url = new URL(req.url || "/", "http://localhost");
+  if (url.pathname === "/health" && req.method === "GET") {
+    send(res, 200, {
+      ok: true,
+      service: SERVICE,
+      version: "0.1.0",
+      providers: [],
+      generationEnabled: false
+    }, origin);
+    return;
+  }
+  if (!url.pathname.startsWith("/v1/")) {
+    send(res, 404, { error: "Route not found." }, origin);
+    return;
+  }
+  if (!rateAllowed(req)) {
+    send(res, 429, { error: "Rate limit reached. Try again shortly." }, origin);
+    return;
+  }
+  if (!authorized(req)) {
+    send(res, 401, { error: "Authentication required." }, origin);
+    return;
+  }
+  if (url.pathname === "/v1/providers" && req.method === "GET") {
+    send(res, 200, { providers: [], generationEnabled: false, message: "No provider adapters are configured." }, origin);
+    return;
+  }
+  if (url.pathname === "/v1/quote" && req.method === "POST") {
+    try { await readJson(req); }
+    catch (error) { send(res, error.status || 400, { error: error.message }, origin); return; }
+    send(res, 503, { error: "Generation is disabled until a provider adapter and live pricing source are configured." }, origin);
+    return;
+  }
+  if (url.pathname === "/v1/jobs" && req.method === "POST") {
+    try { await readJson(req); }
+    catch (error) { send(res, error.status || 400, { error: error.message }, origin); return; }
+    send(res, 503, { error: "Generation is disabled. No job was submitted and no provider was charged." }, origin);
+    return;
+  }
+  send(res, 404, { error: "Route not found." }, origin);
+});
+server.listen(PORT, () => {
+  if (!API_TOKEN) process.stderr.write("WARNING: INFINITY_API_TOKEN is unset. Protected API routes will reject all requests.\n");
+  process.stdout.write(`Infinity Motion API listening on port ${PORT}. Generation is disabled.\n`);
+});
