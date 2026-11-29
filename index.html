@@ -122,6 +122,7 @@
             <div class="panel-title"><div><span class="panel-kicker">IMAGE BRIEF BUILDER</span><h2>Direct the frame</h2></div><span class="panel-symbol">▧</span></div>
             <form id="imagePromptForm">
               <label>Production<select id="imageProject" required></select></label>
+              <label>Character identity<select id="imageCharacter"><option value="">No character selected</option></select></label>
               <label>Frame / subject<input id="imageSubject" maxlength="180" placeholder="Who or what is in the frame?" required></label>
               <label>Environment & action<textarea id="imageEnvironment" rows="3" placeholder="Describe the location, time, weather and what is happening." required></textarea></label>
               <div class="field-row"><label>Shot size<select id="imageShot"><option>Extreme wide shot</option><option>Wide shot</option><option>Medium shot</option><option>Medium close-up</option><option>Close-up</option><option>Extreme close-up</option><option>Insert / detail</option></select></label><label>Lens<select id="imageLens"><option>18mm wide</option><option>24mm wide</option><option>35mm documentary</option><option>50mm natural perspective</option><option>85mm portrait</option><option>100mm macro</option><option>135mm telephoto</option></select></label></div>
@@ -144,6 +145,7 @@
             <div class="panel-title"><div><span class="panel-kicker">SHOT DIRECTION BUILDER</span><h2>Design the sequence</h2></div><span class="panel-symbol">▶</span></div>
             <form id="videoPromptForm">
               <label>Production<select id="videoProject" required></select></label>
+              <label>Character identity<select id="videoCharacter"><option value="">No character selected</option></select></label>
               <label>Shot / scene title<input id="videoTitle" maxlength="120" placeholder="e.g. The first reveal" required></label>
               <label>Action & performance<textarea id="videoAction" rows="3" placeholder="Describe exactly what the subject does from beginning to end." required></textarea></label>
               <div class="field-row"><label>Duration<select id="videoDuration"><option>3 seconds</option><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option><option>15 seconds</option><option>20 seconds</option><option>30 seconds</option></select></label><label>Frame rate<select id="videoFps"><option>24 fps · cinematic</option><option>25 fps · broadcast</option><option>30 fps · standard</option><option>48 fps · slow motion</option><option>60 fps · smooth motion</option></select></label></div>
