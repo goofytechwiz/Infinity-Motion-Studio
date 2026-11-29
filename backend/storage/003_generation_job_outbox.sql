@@ -5,7 +5,7 @@ CREATE TABLE IF NOT EXISTS generation_job_outbox (
   job_id uuid NOT NULL UNIQUE REFERENCES generation_jobs(id) ON DELETE CASCADE,
   event_type text NOT NULL CHECK (event_type IN ('submit_generation')),
   payload jsonb NOT NULL CHECK (jsonb_typeof(payload) = 'object'),
-  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'delivered', 'failed')),
+  status text NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'processing', 'delivered', 'failed', 'manual_review')),
   attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
   available_at timestamptz NOT NULL DEFAULT now(),
   locked_at timestamptz,
