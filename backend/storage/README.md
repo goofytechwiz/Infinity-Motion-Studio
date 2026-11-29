@@ -10,6 +10,7 @@ The SQL files in this folder are PostgreSQL migration templates for the future a
 - Generation jobs with per-user idempotency keys and provider request IDs.
 - A spend ledger for reservations, final charges, releases and adjustments.
 - One terminal settlement record per job, preventing duplicate billing reconciliation.
+- A private transactional outbox so accepted jobs cannot be committed without a durable worker handoff.
 
 ## Required transaction before any provider submission
 
@@ -17,26 +18,27 @@ The SQL files in this folder are PostgreSQL migration templates for the future a
 2. Load and lock the user's spend-policy row.
 3. Check the daily cap against today's reservations and settled charges.
 4. Validate quote ownership, expiry, model/settings and one-time use.
-5. Create the job using a unique `(user_id, idempotency_key)` and reserve spend in the same transaction.
-6. Commit, then submit through a worker/outbox. Never hold a database transaction open during a provider network request.
+5. Create the job, spend reservation, and pending outbox event in the same transaction.
+6. Commit, then let a private worker claim the outbox event. Never hold a database transaction open during a provider network request.
 7. On ambiguous provider timeouts, mark the job `submission_unknown` and reconcile before retrying.
 8. Poll status, store only safe result metadata/URLs, and reconcile actual billing into the ledger.
 
 ## Added transactional scaffolds
 
-- `postgres-generation-store.mjs` reserves an unused, unexpired quote and creates an idempotent job plus spend reservation in one transaction. It compares the server-computed request fingerprint with the fingerprint persisted on the quote.
+- `postgres-generation-store.mjs` reserves an unused, unexpired quote and creates an idempotent job, spend reservation and pending outbox event in one transaction. It compares the server-computed request fingerprint with the fingerprint persisted on the quote.
 - `postgres-generation-settlement-store.mjs` locks a job, checks its original reservation, and writes a single terminal settlement. For either a completed or failed job it releases the full reservation and records any provider-reported actual charge, including partial charges on failures. A repeated identical settlement is harmless; conflicting billing data is rejected.
-- `002_generation_settlements.sql` adds a unique settlement record per job, enables RLS, and revokes PUBLIC table privileges.
+- `002_generation_settlements.sql` adds a unique settlement record per job.
+- `003_generation_job_outbox.sql` adds a private outbox table with claim status, retry count, lease timestamp and availability time.
 
-The settlement adapter is a scaffold, not connected to the API. Actual charges must come from trusted provider billing/usage data, never a browser-supplied value. A real database integration test is still required; current unit tests use mocked PostgreSQL-compatible clients.
+These adapters are scaffolds, not connected to the API. Actual charges must come from trusted provider billing/usage data, never a browser-supplied value. A real database integration test and worker implementation are still required; current unit tests use mocked PostgreSQL-compatible clients.
 
 ## Not implemented yet
 
-- No database instance, credentials, migration runner, repository adapter, user login, provider-specific token verifier, background worker, durable rate limiter, or spend-cap enforcement is connected.
-- Neither migration has been applied or integration-tested against a live PostgreSQL database.
+- No database instance, credentials, migration runner, repository adapter, user login, provider-specific token verifier, background worker, durable rate limiter, or live spend-cap enforcement is connected.
+- The migrations have not been applied or integration-tested against a live PostgreSQL database.
 - The schema requires adaptation to the selected identity provider and database host.
 - No provider request is submitted by this milestone. Generation remains disabled and no credits are spent.
 
 ## Next engineering gate
 
-Choose a no-cost or already available database/identity setup before writing a production adapter. Do not place database service-role keys, provider keys, or shared API tokens in GitHub Pages, browser storage, or client-side JavaScript. Once a database and identity provider are deliberately selected, implement real integration tests and a worker/outbox, then connect job submission behind explicit quote confirmation and operational spend controls.
+Choose a no-cost or already available database/identity setup before writing a production adapter. Do not place database service-role keys, provider keys, or shared API tokens in GitHub Pages, browser storage, or client-side JavaScript. Once a database and identity provider are deliberately selected, implement real integration tests and a worker that claims outbox events with row locking/leases, then connect job submission behind explicit quote confirmation and operational spend controls.
