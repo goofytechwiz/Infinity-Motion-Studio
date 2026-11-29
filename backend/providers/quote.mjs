@@ -14,9 +14,9 @@ export function validateQuoteRequest(input, catalog = getProviderCatalog({})) {
   const definitions = model.settings || {};
   for (const key of Object.keys(settings)) if (!Object.hasOwn(definitions, key)) return fail(`Unsupported setting: ${key}.`);
   for (const [key, definition] of Object.entries(definitions)) {
-    const value = settings[key] ?? definition.default;
+    const value = Object.hasOwn(settings, key) ? settings[key] : definition.default;
     if (definition.type === "select" && !definition.options.includes(value)) return fail(`Invalid value for ${key}.`);
-    if (definition.type === "number" && (typeof value !== "number" || !Number.isFinite(value) || value < definition.min || value > definition.max)) return fail(`Invalid numeric value for ${key}; expected ${definition.min}–${definition.max}.`);
+    if (definition.type === "number" && (typeof value !== "number" || !Number.isFinite(value) || value < definition.min || value > definition.max || (definition.integer && !Number.isInteger(value)))) return fail(`Invalid numeric value for ${key}; expected ${definition.min}–${definition.max}${definition.integer ? " as a whole number" : ""}.`);
   }
-  return { ok: true, providerId, modelId, mediaType, settings: Object.fromEntries(Object.entries(definitions).map(([key, definition]) => [key, settings[key] ?? definition.default])) };
+  return { ok: true, providerId, modelId, mediaType, settings: Object.fromEntries(Object.entries(definitions).map(([key, definition]) => [key, Object.hasOwn(settings, key) ? settings[key] : definition.default])) };
 }
