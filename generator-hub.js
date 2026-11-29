@@ -80,6 +80,7 @@
     if (!endpoint) {
       setCatalogState("Not connected", "Save your secure backend endpoint in Settings to load the model catalog. The catalog is read-only.");
       if (catalogList) catalogList.innerHTML = '<div class="quiet-empty">The catalog will appear here after the backend connection is configured.</div>';
+      window.dispatchEvent(new CustomEvent("infinity:model-catalog-updated", { detail: { catalog: null } }));
       return;
     }
     setCatalogState("Connecting…", "Requesting read-only model metadata from your backend.");
@@ -90,6 +91,7 @@
       if (requestId !== catalogRequest) return;
       if (!Array.isArray(data.providers) || data.generationEnabled !== false) throw new Error("The backend catalog did not match the expected safe, disabled-generation response.");
       renderCatalog(data);
+      window.dispatchEvent(new CustomEvent("infinity:model-catalog-updated", { detail: { catalog: data } }));
       setCatalogState("Catalog loaded", "Backend reached. These are model definitions only; no provider account is connected and generation remains disabled.");
     } catch (error) {
       if (requestId !== catalogRequest) return;
