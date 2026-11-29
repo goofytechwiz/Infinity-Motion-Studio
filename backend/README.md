@@ -32,11 +32,13 @@ The in-memory rate limiter is only a starter guard; use a durable shared limiter
 The fal pricing adapter performs read-only price lookups. The separate fal queue adapter can build and submit provider-native requests and poll results, but it is intentionally not connected to the HTTP job route. No inference request is submitted by this backend build.
 
 ## Durable storage and authentication scaffolds
-- `storage/001_generation_records.sql` defines user, quote, job and spend-ledger tables; `storage/002_generation_settlements.sql` adds one-time terminal settlement records. Neither migration has been applied.
+- `storage/001_generation_records.sql` defines user, quote, job and spend-ledger tables.
+- `storage/002_generation_settlements.sql` adds one-time terminal settlement records.
+- `storage/003_generation_job_outbox.sql` adds a durable worker handoff table. The quote reservation transaction now inserts the pending outbox event atomically with the job and spend reservation.
 - `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server.
-- `storage/postgres-generation-store.mjs` reserves a quote and creates a job plus spend reservation transactionally.
+- `storage/postgres-generation-store.mjs` reserves a quote and creates a job, spend reservation and outbox event transactionally.
 - `storage/postgres-generation-settlement-store.mjs` reconciles a completed or failed job exactly once by releasing the original reservation and recording actual charge (if any).
 - `providers/request-fingerprint.mjs` computes a canonical SHA-256 digest. The future quote-issuance path must calculate and persist it server-side; the browser must never be trusted to supply it.
 - Unit tests use mocks. No live database, identity provider, API hosting, or worker has been configured or tested. None of these adapters is mounted in the HTTP server.
 
-Generation remains disabled. Do not connect the fal queue adapter until provider-specific authentication, live database integration tests, durable job processing, safe result handling, spend settlement, and operational controls are complete.
+Generation remains disabled. Do not connect the fal queue adapter until provider-specific authentication, live database integration tests, durable worker processing, safe result handling, spend settlement, and operational controls are complete.
