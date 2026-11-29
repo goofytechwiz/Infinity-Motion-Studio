@@ -23,6 +23,8 @@
         <a class="nav-link active" href="#home" data-route="home"><span>⌂</span>Overview</a>
         <a class="nav-link" href="#productions" data-route="productions"><span>▤</span>Productions</a>
         <a class="nav-link" href="#create" data-route="create"><span>✦</span>Creation Lab</a>
+        <a class="nav-link" href="#image-studio" data-route="image-studio"><span>▧</span>Image Studio</a>
+        <a class="nav-link" href="#video-studio" data-route="video-studio"><span>▶</span>Video Studio</a>
         <a class="nav-link" href="#storyboard" data-route="storyboard"><span>▧</span>Storyboards</a>
         <a class="nav-link" href="#characters" data-route="characters"><span>♙</span>Characters</a>
         <a class="nav-link" href="#motion" data-route="motion"><span>◉</span>Motion Capture</a>
@@ -58,6 +60,8 @@
         <div class="pipeline">
           <a href="#create" class="pipeline-step"><span class="step-number">01</span><span class="step-icon">✦</span><b>Create</b><small>Shape the concept</small><i>↗</i></a>
           <a href="#storyboard" class="pipeline-step"><span class="step-number">02</span><span class="step-icon">▧</span><b>Develop</b><small>Build the story</small><i>↗</i></a>
+          <a href="#image-studio" class="pipeline-step"><span class="step-number">03</span><span class="step-icon">▧</span><b>Image</b><small>Direct the frame</small><i>↗</i></a>
+          <a href="#video-studio" class="pipeline-step"><span class="step-number">04</span><span class="step-icon">▶</span><b>Video</b><small>Design the shot</small><i>↗</i></a>
           <a href="#characters" class="pipeline-step"><span class="step-number">03</span><span class="step-icon">♙</span><b>Design</b><small>Define your cast</small><i>↗</i></a>
           <a href="#motion" class="pipeline-step"><span class="step-number">04</span><span class="step-icon">◉</span><b>Animate</b><small>Capture movement</small><i>↗</i></a>
           <a href="#sound" class="pipeline-step"><span class="step-number">05</span><span class="step-icon">♫</span><b>Sound</b><small>Give it a voice</small><i>↗</i></a>
@@ -87,6 +91,51 @@
           </div>
           <aside class="side-note"><div class="note-art">∞</div><span class="panel-kicker">A NOTE FROM THE STUDIO</span><h3>Dream beyond the frame.</h3><p>This is your creative foundation. Keep it simple at first. You can expand the world as the production takes shape.</p><div class="note-rule"></div><small>YOUR IDEA. YOUR WORLD. YOUR FILM.</small></aside>
         </div>
+      </section>
+
+
+      <section class="screen" id="screen-image-studio">
+        <div class="page-heading"><div class="eyebrow">VISUAL DEVELOPMENT · STILL IMAGE</div><h1>Image <em>Studio</em></h1><p>Build production-ready image briefs with photographic direction, lens choices, lighting and continuity notes.</p></div>
+        <div class="studio-layout">
+          <div class="panel">
+            <div class="panel-title"><div><span class="panel-kicker">IMAGE BRIEF BUILDER</span><h2>Direct the frame</h2></div><span class="panel-symbol">▧</span></div>
+            <form id="imagePromptForm">
+              <label>Production<select id="imageProject" required></select></label>
+              <label>Frame / subject<input id="imageSubject" maxlength="180" placeholder="Who or what is in the frame?" required></label>
+              <label>Environment & action<textarea id="imageEnvironment" rows="3" placeholder="Describe the location, time, weather and what is happening." required></textarea></label>
+              <div class="field-row"><label>Shot size<select id="imageShot"><option>Extreme wide shot</option><option>Wide shot</option><option>Medium shot</option><option>Medium close-up</option><option>Close-up</option><option>Extreme close-up</option><option>Insert / detail</option></select></label><label>Lens<select id="imageLens"><option>18mm wide</option><option>24mm wide</option><option>35mm documentary</option><option>50mm natural perspective</option><option>85mm portrait</option><option>100mm macro</option><option>135mm telephoto</option></select></label></div>
+              <div class="field-row"><label>Lighting<select id="imageLighting"><option>Natural soft daylight</option><option>Golden-hour backlight</option><option>Overcast diffused light</option><option>Hard directional key light</option><option>Low-key cinematic lighting</option><option>Practical lights and motivated sources</option><option>Neon / mixed color lighting</option></select></label><label>Composition<select id="imageComposition"><option>Rule of thirds</option><option>Centered / symmetrical</option><option>Deep foreground layers</option><option>Negative space</option><option>Over-the-shoulder</option><option>Low-angle hero frame</option><option>High-angle observational</option></select></label></div>
+              <label>Realism & texture<input id="imageTexture" placeholder="Natural skin texture, fabric detail, realistic materials…"></label>
+              <label>Continuity notes<textarea id="imageContinuity" rows="2" placeholder="Wardrobe, hair, props, weather, time of day, color palette…"></textarea></label>
+              <label>Exclude / avoid<textarea id="imageAvoid" rows="2" placeholder="Unwanted details, visual errors, artifacts…"></textarea></label>
+              <button class="primary-btn full-btn" type="submit">Build image direction <span>↗</span></button>
+            </form>
+          </div>
+          <aside class="side-note"><div class="note-art">◈</div><span class="panel-kicker">DIRECTOR'S VIEWFINDER</span><h3>Consistency creates believability.</h3><p>Keep lens, lighting, wardrobe, set dressing and character details consistent from frame to frame.</p><div class="note-rule"></div><small>BRIEF BUILDER · NOT AN IMAGE RENDERER</small></aside>
+        </div>
+        <div class="panel prompt-result"><div class="panel-title"><div><span class="panel-kicker">READY-TO-USE PROMPT</span><h2>Image direction</h2></div><button class="secondary-btn" type="button" data-action="export-image-prompt">Export prompt</button></div><textarea id="imagePromptOutput" rows="7" readonly placeholder="Your complete image direction will appear here after you build it."></textarea><div id="imagePromptHistory" class="prompt-history"><div class="quiet-empty">Saved image briefs for this production will appear here.</div></div></div>
+      </section>
+
+      <section class="screen" id="screen-video-studio">
+        <div class="page-heading"><div class="eyebrow">MOTION DEVELOPMENT · MOVING IMAGE</div><h1>Video <em>Studio</em></h1><p>Plan each shot like a real production: performance, camera movement, duration, frame rate, sound and continuity.</p></div>
+        <div class="studio-layout">
+          <div class="panel">
+            <div class="panel-title"><div><span class="panel-kicker">SHOT DIRECTION BUILDER</span><h2>Design the sequence</h2></div><span class="panel-symbol">▶</span></div>
+            <form id="videoPromptForm">
+              <label>Production<select id="videoProject" required></select></label>
+              <label>Shot / scene title<input id="videoTitle" maxlength="120" placeholder="e.g. The first reveal" required></label>
+              <label>Action & performance<textarea id="videoAction" rows="3" placeholder="Describe exactly what the subject does from beginning to end." required></textarea></label>
+              <div class="field-row"><label>Duration<select id="videoDuration"><option>3 seconds</option><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option><option>15 seconds</option><option>20 seconds</option><option>30 seconds</option></select></label><label>Frame rate<select id="videoFps"><option>24 fps · cinematic</option><option>25 fps · broadcast</option><option>30 fps · standard</option><option>48 fps · slow motion</option><option>60 fps · smooth motion</option></select></label></div>
+              <div class="field-row"><label>Camera movement<select id="videoMove"><option>Locked-off tripod</option><option>Slow dolly in</option><option>Dolly out</option><option>Tracking / follow shot</option><option>Pan</option><option>Tilt</option><option>Handheld / shoulder rig</option><option>Steadicam / gimbal</option><option>Crane / jib</option><option>Orbit / 360° move</option><option>First-person POV</option></select></label><label>Shot size<select id="videoShot"><option>Extreme wide shot</option><option>Wide shot</option><option>Medium shot</option><option>Medium close-up</option><option>Close-up</option><option>Extreme close-up</option><option>Insert / detail</option></select></label></div>
+              <div class="field-row"><label>Lens & focus<select id="videoLens"><option>24mm deep focus</option><option>35mm natural perspective</option><option>50mm shallow depth</option><option>85mm portrait compression</option><option>135mm telephoto compression</option><option>Macro close focus</option></select></label><label>Lighting<select id="videoLighting"><option>Natural motivated light</option><option>Soft cinematic key and fill</option><option>Low-key practical lighting</option><option>Backlit silhouette</option><option>Hard directional light</option><option>Neon / mixed sources</option></select></label></div>
+              <label>Sound & dialogue<textarea id="videoSound" rows="2" placeholder="Dialogue, ambience, Foley, music cue, or intentional silence…"></textarea></label>
+              <label>Continuity & avoid<textarea id="videoContinuity" rows="2" placeholder="Keep character appearance, props, screen direction and environment consistent. Avoid…"></textarea></label>
+              <button class="primary-btn full-btn" type="submit">Build video direction <span>↗</span></button>
+            </form>
+          </div>
+          <aside class="side-note"><div class="note-art">◉</div><span class="panel-kicker">ON-SET PRINCIPLE</span><h3>Every movement has a reason.</h3><p>Specify a single clear camera move, believable physical motion, motivated lighting and a consistent screen direction. Avoid asking for several conflicting camera moves in one shot.</p><div class="note-rule"></div><small>SHOT PLANNER · NOT A VIDEO RENDERER</small></aside>
+        </div>
+        <div class="panel prompt-result"><div class="panel-title"><div><span class="panel-kicker">READY-TO-USE PROMPT</span><h2>Video direction</h2></div><button class="secondary-btn" type="button" data-action="export-video-prompt">Export prompt</button></div><textarea id="videoPromptOutput" rows="8" readonly placeholder="Your complete video direction will appear here after you build it."></textarea><div id="videoPromptHistory" class="prompt-history"><div class="quiet-empty">Saved video briefs for this production will appear here.</div></div></div>
       </section>
 
       <section class="screen" id="screen-storyboard">
