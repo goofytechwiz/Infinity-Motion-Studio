@@ -35,6 +35,9 @@
     if (select) {
       preferred = select.dataset.selectProvider;
       try { localStorage.setItem(KEY, preferred); } catch {}
+      const imageEngine=document.getElementById("imageEngine"),videoEngine=document.getElementById("videoEngine");
+      if(imageEngine && [...imageEngine.options].some(option=>option.value===preferred)) imageEngine.value=preferred;
+      if(videoEngine && [...videoEngine.options].some(option=>option.value===preferred)) videoEngine.value=preferred;
       render();
       if (note) note.textContent = names[preferred] + " is saved as your preferred engine in this browser. Live generation is not connected yet.";
     }
