@@ -24,3 +24,8 @@ Open `index.html` in a modern browser, or publish the repository root with GitHu
 
 ## Next build stage
 Build the character and scene development workflow, then connect the creative pipeline stage by stage.
+
+
+## Image and video generation workflow
+
+The static GitHub Pages app builds prompts, stores local project references, and can hand an uploaded image direction to the video prompt builder. It does not contain an embedded generation API or store provider credentials. The Image Studio and Video Studio include links to Google Flow as an external creation destination; users copy the prompt and complete generation there. Google Flow availability, credit limits, and account eligibility are controlled by Google and may change. Project data and reference images remain in the current browser/device unless exported by the user.
