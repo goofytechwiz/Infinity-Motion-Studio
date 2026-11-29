@@ -9,7 +9,8 @@
   const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
   const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
   const showScreen=(screen)=>{[entrance,workspace,lab,media,develop,...productionScreens].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-  const openLab=()=>showScreen(lab);\n  const openDevelop=()=>{renderDevelopProjects();showScreen(develop);};
+  const openLab=()=>showScreen(lab);
+  const openDevelop=()=>{renderDevelopProjects();showScreen(develop);};
   const openMedia=()=>{renderMediaProjects();showScreen(media)};
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("backButton").addEventListener("click",()=>showScreen(entrance));
@@ -23,7 +24,9 @@
   $("openMotionStudio").addEventListener("click",()=>openProduction("motionStudio"));
   $("openCharacterStudio").addEventListener("click",()=>openCharacterStudio());
   document.querySelectorAll(".productionBack").forEach(button=>button.addEventListener("click",()=>{stopCamera();stopCharacterRender();showScreen(workspace)}));
-  $("openCreate").addEventListener("click",openLab);\n  $("openDevelop").addEventListener("click",openDevelop);\n  $("developBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
+  $("openCreate").addEventListener("click",openLab);
+  $("openDevelop").addEventListener("click",openDevelop);
+  $("developBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
 
@@ -123,7 +126,8 @@
   $("developCharacterForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const name=$("developCharacterName").value.trim();if(!name)return;const cast=(project.developCharacters||[]).slice();cast.push({id:crypto.randomUUID(),name,role:$("developCharacterRole").value,appearance:$("developCharacterAge").value.trim(),description:$("developCharacterDescription").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"developCharacters",cast);e.currentTarget.reset();showToast("Character added to your project cast.");});
   $("developSceneForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const title=$("developSceneTitle").value.trim();if(!title)return;const scenes=(project.storyboard||[]).slice();scenes.push({id:crypto.randomUUID(),title,location:$("developSceneLocation").value.trim(),duration:$("developSceneDuration").value,action:$("developSceneAction").value.trim(),camera:$("developSceneCamera").value,mood:$("developSceneMood").value,dialogue:$("developSceneDialogue").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"storyboard",scenes);e.currentTarget.reset();showToast("Scene added to your storyboard.");});
   $("exportDevelopment").addEventListener("click",()=>{const p=selectedDevelopProject();if(!p){showToast("Choose a project first.");return;}const cast=p.developCharacters||[],scenes=p.storyboard||[];const lines=["INFINITY MOTION STUDIO — DEVELOPMENT NOTES","PROJECT: "+p.name,"CONCEPT: "+p.concept,"","CHARACTER ROSTER",...(cast.length?cast.map((c,i)=>[String(i+1)+". "+c.name+" — "+c.role,c.appearance,c.description].filter(Boolean).join("\\n")):["No characters added."]),"","STORYBOARD",...(scenes.length?scenes.map((s,i)=>[String(i+1)+". "+s.title,"Location: "+(s.location||"Not set"),"Length: "+s.duration,"Camera: "+s.camera,"Mood: "+s.mood,"Action: "+(s.action||"Not set"),"Dialogue / sound: "+(s.dialogue||"None")].join("\\n")):["No scenes added."])];const blob=new Blob([lines.join("\\n\\n")],{type:"text/plain"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=(p.name.replace(/[^a-z0-9-_]+/gi,"-")||"project")+"-development.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Development notes exported.");});
-\n  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
+
+  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
 
   // Voice recording, character performance, and camera reference capture.
   const productionProjectIds=["voiceProjectSelect","actingProjectSelect","motionProjectSelect"];
