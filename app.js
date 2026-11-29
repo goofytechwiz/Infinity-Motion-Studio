@@ -249,7 +249,7 @@
           input.type = "number";
           if (Number.isFinite(spec.min)) input.min = String(spec.min);
           if (Number.isFinite(spec.max)) input.max = String(spec.max);
-          if (Number.isFinite(spec.step)) input.step = String(spec.step);
+          input.step = String(spec.step ?? (Number.isInteger(spec.min) && Number.isInteger(spec.max) ? 1 : "any"));
         }
         input.dataset.modelSetting = key;
         input.value = String(savedSettings[key] ?? spec.default ?? spec.options?.[0] ?? spec.min ?? "");
