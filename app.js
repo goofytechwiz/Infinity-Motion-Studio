@@ -3,7 +3,7 @@
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
   const STORE = "infinity-motion-studio-fresh-v1";
-  const routes = ["home","productions","create","storyboard","characters","motion","sound","library","settings"];
+  const routes = ["home","productions","create","image-studio","video-studio","storyboard","characters","motion","sound","library","settings"];
   let projects = loadProjects();
   let mediaStream = null, cameraRecorder = null, audioRecorder = null;
   let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
@@ -34,10 +34,12 @@
   function showRoute(route){
     $$(".screen").forEach(section=>section.classList.toggle("active",section.id==="screen-"+route));
     $$("[data-route]").forEach(link=>link.classList.toggle("active",link.dataset.route===route));
-    const names={home:"Overview",productions:"Productions",create:"Creation Lab",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
+    const names={home:"Overview",productions:"Productions",create:"Creation Lab","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
     $("#currentSection").textContent=names[route]||"Overview";
     if(route==="productions")renderProjects();
-    if(route==="create")renderProjectSelects();
+    if(route==="create"||route==="image-studio"||route==="video-studio")renderProjectSelects();
+    if(route==="image-studio")renderPromptHistory("image");
+    if(route==="video-studio")renderPromptHistory("video");
     if(route==="storyboard"){renderProjectSelects();renderScenes();}
     if(route==="characters"){renderProjectSelects();renderCharacters();}
     window.scrollTo({top:0,behavior:"instant"});
@@ -71,7 +73,7 @@
     select.value=projects.some(p=>p.id===previous)?previous:projects[0].id;
   }
   function renderProjectSelects(){
-    ["#briefProject","#storyProject","#characterProject"].forEach(selector=>projectOptions($(selector)));
+    ["#briefProject","#storyProject","#characterProject","#imageProject","#videoProject"].forEach(selector=>projectOptions($(selector)));
   }
   function projectCard(project){
     const article=document.createElement("article");article.className="project-card";
@@ -131,6 +133,55 @@
       actions.append(remove);card.append(meta,title,bio,look,actions);list.append(card);
     });
   }
+
+  function buildPrompt(type){
+    const fields=type==="image"?{
+      project:"#imageProject",title:"#imageSubject",action:"#imageEnvironment",shot:"#imageShot",lens:"#imageLens",lighting:"#imageLighting",composition:"#imageComposition",texture:"#imageTexture",continuity:"#imageContinuity",avoid:"#imageAvoid"
+    }:{
+      project:"#videoProject",title:"#videoTitle",action:"#videoAction",duration:"#videoDuration",fps:"#videoFps",move:"#videoMove",shot:"#videoShot",lens:"#videoLens",lighting:"#videoLighting",sound:"#videoSound",continuity:"#videoContinuity"
+    };
+    const project=projects.find(p=>p.id===$(fields.project).value);
+    if(!project){notify("Create a production first.");return;}
+    const val=key=>$(fields[key])?.value.trim()||"Not specified";
+    const lines=type==="image"?[
+      "PRODUCTION: "+project.name,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
+      "SHOT SIZE: "+val("shot"),"LENS: "+val("lens"),"LIGHTING: "+val("lighting"),"COMPOSITION: "+val("composition"),
+      "REALISM & TEXTURE: "+val("texture"),"CONTINUITY: "+val("continuity"),"AVOID: "+val("avoid"),
+      "VISUAL STANDARD: Photographically believable proportions, physically plausible lighting, natural material response, coherent perspective, authentic detail, and consistent subject identity."
+    ]:[
+      "PRODUCTION: "+project.name,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
+      "DURATION: "+val("duration"),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
+      "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
+      "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes."
+    ];
+    const prompt=lines.join("\n");
+    const record={id:Date.now().toString(),title:val("title"),prompt,created:new Date().toISOString()};
+    const key=type==="image"?"imagePrompts":"videoPrompts";
+    project[key]=project[key]||[];project[key].unshift(record);saveProjects();
+    $(type==="image"?"#imagePromptOutput":"#videoPromptOutput").value=prompt;
+    renderPromptHistory(type);notify((type==="image"?"Image":"Video")+" direction saved to this production.");
+  }
+  function renderPromptHistory(type){
+    const project=projects.find(p=>p.id===$(type==="image"?"#imageProject":"#videoProject").value);
+    const host=$(type==="image"?"#imagePromptHistory":"#videoPromptHistory");if(!host)return;
+    const items=project?.[type==="image"?"imagePrompts":"videoPrompts"]||[];
+    host.replaceChildren();
+    if(!items.length){host.innerHTML='<div class="quiet-empty">No saved directions for this production yet.</div>';return;}
+    items.forEach(item=>{
+      const card=document.createElement("article");card.className="prompt-card";
+      const heading=document.createElement("b");heading.textContent=item.title||"Untitled direction";
+      const date=document.createElement("small");date.textContent=new Date(item.created).toLocaleString();
+      const preview=document.createElement("p");preview.textContent=item.prompt.slice(0,240)+(item.prompt.length>240?"…":"");
+      const use=document.createElement("button");use.type="button";use.className="text-button";use.textContent="Load direction";use.addEventListener("click",()=>$(type==="image"?"#imagePromptOutput":"#videoPromptOutput").value=item.prompt);
+      card.append(heading,date,preview,use);host.append(card);
+    });
+  }
+  function exportCurrentPrompt(type){
+    const value=$(type==="image"?"#imagePromptOutput":"#videoPromptOutput").value;
+    if(!value){notify("Build a direction first.");return;}
+    exportText("infinity-"+type+"-direction.txt",value);notify("Direction exported.");
+  }
+
   function exportText(filename,text){
     const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
     a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -207,6 +258,8 @@
     if(!action)return;
     if(action==="new-project")openNewProject();
     if(action==="export-scenes")exportScenes();
+    if(action==="export-image-prompt")exportCurrentPrompt("image");
+    if(action==="export-video-prompt")exportCurrentPrompt("video");
     if(action==="export-backup")exportBackup();
     if(action==="enable-camera")enableCamera();
     if(action==="record-motion")recordMotion();
@@ -234,6 +287,10 @@
     p.characters=p.characters||[];p.characters.push({name:$("#characterName").value.trim(),role:$("#characterRole").value.trim(),bio:$("#characterBio").value.trim(),look:$("#characterLook").value.trim()});
     saveProjects();event.target.reset();renderCharacters();notify("Character added to cast.");
   });
+  $("#imagePromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("image");});
+  $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
+  $("#imageProject").addEventListener("change",()=>renderPromptHistory("image"));
+  $("#videoProject").addEventListener("change",()=>renderPromptHistory("video"));
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
   $("#projectSearch").addEventListener("input",renderProjects);
