@@ -1,13 +1,14 @@
 (() => {
   const $ = (id) => document.getElementById(id);
   const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), media=$("mediaStudio"), toast=$("toast");
+  const productionScreens=[$("voiceStudio"),$("actingStudio"),$("motionStudio")];
   let toastTimer=0, pendingFiles=[], previewUrls=[], activeProjectId="";
   const PROJECT_KEY="infinity-motion-studio-projects-v1";
   const DB_NAME="infinity-motion-studio-assets-v1";
   const showToast=(message)=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800)};
   const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
   const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
-  const showScreen=(screen)=>{[entrance,workspace,lab,media].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+  const showScreen=(screen)=>{[entrance,workspace,lab,media,...productionScreens].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
   const openLab=()=>showScreen(lab);
   const openMedia=()=>{renderMediaProjects();showScreen(media)};
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
@@ -17,6 +18,10 @@
   $("openImageStudio").addEventListener("click",()=>{openMedia();selectMedia("image")});
   $("openVideoStudio").addEventListener("click",()=>{openMedia();selectMedia("video")});
   $("mediaBack").addEventListener("click",()=>showScreen(workspace));
+  $("openVoiceStudio").addEventListener("click",()=>openProduction("voiceStudio"));
+  $("openActingStudio").addEventListener("click",()=>openProduction("actingStudio"));
+  $("openMotionStudio").addEventListener("click",()=>openProduction("motionStudio"));
+  document.querySelectorAll(".productionBack").forEach(button=>button.addEventListener("click",()=>{stopCamera();showScreen(workspace)}));
   $("openCreate").addEventListener("click",openLab);
   $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
@@ -89,6 +94,48 @@
   function renderLabProjects(){const area=$("labSavedProjects");area.replaceChildren();const projects=readProjects();if(!projects.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="Your saved creative briefs will appear here.";area.append(p);return}projects.forEach(p=>addProjectCard(area,p))}
   function renderProjects(){const area=$("projectList");area.replaceChildren();const projects=readProjects();if(!projects.length){const empty=document.createElement("div");empty.className="empty-project";empty.innerHTML="<span>✧</span><p>Your creative journey begins with a project.</p>";area.append(empty);return}projects.forEach(p=>{const card=document.createElement("article");card.className="project-item";const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("small");meta.textContent="Created "+new Date(p.createdAt).toLocaleDateString()+" · "+(p.referenceCount||0)+" reference image(s)";card.append(name,meta);area.append(card)})}
   $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
+
+  // Voice recording, character performance, and camera reference capture.
+  const productionProjectIds=["voiceProjectSelect","actingProjectSelect","motionProjectSelect"];
+  let voiceRecorder=null,actingRecorder=null,motionRecorder=null,cameraStream=null;
+  let voiceBlob=null,actingBlob=null,motionBlob=null,voiceUrl="",actingUrl="",motionUrl="";
+  function openProduction(id){renderProductionProjects();showScreen($(id));}
+  function renderProductionProjects(){
+    const projects=readProjects();
+    productionProjectIds.forEach(id=>{const select=$(id);select.replaceChildren();if(!projects.length){const option=document.createElement("option");option.value="";option.textContent="Create a project first";select.append(option);return}projects.forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});select.value=activeProjectId&&projects.some(p=>p.id===activeProjectId)?activeProjectId:projects[0].id;});
+    if(!activeProjectId&&projects.length)activeProjectId=projects[0].id;
+    renderProductionAssets("voiceProjectSelect","voiceSavedTakes","audio/");
+    renderProductionAssets("actingProjectSelect","actingSavedTakes","audio/");
+    renderProductionAssets("motionProjectSelect","motionSavedTakes","video/");
+  }
+  productionProjectIds.forEach(id=>$(id).addEventListener("change",e=>{activeProjectId=e.target.value;renderProductionAssets("voiceProjectSelect","voiceSavedTakes","audio/");renderProductionAssets("actingProjectSelect","actingSavedTakes","audio/");renderProductionAssets("motionProjectSelect","motionSavedTakes","video/")}));
+  async function renderProductionAssets(selectId,areaId,prefix){const projectId=$(selectId).value;const area=$(areaId);if(!area)return;area.replaceChildren();if(!projectId){const p=document.createElement("p");p.className="empty-reference";p.textContent="Create a project to save and organize recordings.";area.append(p);return}try{const assets=(await getAssets(projectId)).filter(item=>item.type.startsWith(prefix));if(!assets.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="No recordings saved to this project yet.";area.append(p);return}assets.slice().reverse().forEach(asset=>{const card=document.createElement("article");card.className="saved-production-item";const name=document.createElement("strong");name.textContent=asset.name;const date=document.createElement("small");date.textContent=new Date(asset.createdAt).toLocaleString();const player=document.createElement(prefix==="audio/"?"audio":"video");player.controls=true;player.playsInline=true;player.src=URL.createObjectURL(asset.blob);card.append(name,date,player);area.append(card)})}catch{const p=document.createElement("p");p.className="empty-reference";p.textContent="Could not load saved recordings in this browser.";area.append(p)}}
+  function preferredMime(kind){const options=kind==="audio"?["audio/webm;codecs=opus","audio/webm","audio/mp4"]:["video/webm;codecs=vp9,opus","video/webm","video/mp4"];return options.find(type=>window.MediaRecorder&&MediaRecorder.isTypeSupported(type))||""}
+  async function startRecorder(kind,stream,buttonStart,buttonStop,status,preview,saveButton){
+    if(!window.MediaRecorder){showToast("Recording is not supported by this browser.");return null}
+    const mimeType=preferredMime(kind);const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);const chunks=[];
+    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+    recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType|| (kind==="audio"?"audio/webm":"video/webm")});if(kind==="audio"&&buttonStart==="voiceRecord"){voiceBlob=blob;if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(blob);$("voicePreview").src=voiceUrl;$("voicePreview").classList.remove("hidden");}else if(kind==="audio"){actingBlob=blob;if(actingUrl)URL.revokeObjectURL(actingUrl);actingUrl=URL.createObjectURL(blob);$("actingPreview").src=actingUrl;$("actingPreview").classList.remove("hidden");}else{motionBlob=blob;if(motionUrl)URL.revokeObjectURL(motionUrl);motionUrl=URL.createObjectURL(blob);$("motionPreview").src=motionUrl;$("motionPreview").classList.remove("hidden");}
+      $(saveButton).disabled=false;$(buttonStart).disabled=false;$(buttonStop).disabled=true;$(status).textContent="Recording ready. Play it back, then save it to your project.";};
+    recorder.start();$(buttonStart).disabled=true;$(buttonStop).disabled=false;$(status).textContent="Recording… tap STOP when your performance is complete.";return recorder;
+  }
+  async function requestMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires a supported browser and secure HTTPS page.");return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+  $("voiceRecord").addEventListener("click",async()=>{try{voiceBlob=null;$("saveVoiceTake").disabled=true;const stream=await requestMicrophone();voiceRecorder=await startRecorder("audio",stream,"voiceRecord","voiceStop","voiceStatus","voicePreview","saveVoiceTake");if(voiceRecorder)voiceRecorder.addEventListener("stop",()=>stream.getTracks().forEach(track=>track.stop()),{once:true});else stream.getTracks().forEach(track=>track.stop())}catch(error){$("voiceStatus").textContent=error.message;showToast("Could not start microphone recording.")}});
+  $("voiceStop").addEventListener("click",()=>{if(voiceRecorder?.state==="recording")voiceRecorder.stop()});
+  $("actingRecord").addEventListener("click",async()=>{try{actingBlob=null;$("saveActingTake").disabled=true;const stream=await requestMicrophone();actingRecorder=await startRecorder("audio",stream,"actingRecord","actingStop","actingStatus","actingPreview","saveActingTake");if(actingRecorder)actingRecorder.addEventListener("stop",()=>stream.getTracks().forEach(track=>track.stop()),{once:true});else stream.getTracks().forEach(track=>track.stop())}catch(error){$("actingStatus").textContent=error.message;showToast("Could not start microphone recording.")}});
+  $("actingStop").addEventListener("click",()=>{if(actingRecorder?.state==="recording")actingRecorder.stop()});
+  async function saveRecordedTake(blob,name,projectSelect,areaId,prefix){const projectId=$(projectSelect).value;if(!projectId){showToast("Create or choose a project first.");return}if(!blob){showToast("Record a take first.");return}const safe=(name||"Untitled take").trim().replace(/[\\/:*?"<>|]+/g,"-");const extension=blob.type.includes("mp4")?"mp4":"webm";const file=new File([blob],safe+"."+extension,{type:blob.type||prefix+"webm"});try{await saveAssets(projectId,[file]);await renderProductionAssets(projectSelect,areaId,prefix);showToast("Recording saved to this project on this device.")}catch(error){showToast(error.message||"Could not save recording.")}}
+  $("saveVoiceTake").addEventListener("click",()=>saveRecordedTake(voiceBlob,$("voiceTakeName").value||"Voice-over take", "voiceProjectSelect","voiceSavedTakes","audio/"));
+  $("buildCharacterCue").addEventListener("click",()=>{const character=$("characterName").value.trim(),line=$("characterLine").value.trim();if(!character||!line){showToast("Add a character name and dialogue line first.");return}const cue="CHARACTER: "+character+"\nEMOTION: "+$("characterEmotion").value+"\nDELIVERY: "+$("characterDelivery").value+"\nDIALOGUE: "+line+"\nPERFORMANCE: Make the emotion clear while keeping the character's vocal identity consistent."; $("characterCueOutput").textContent=cue;const projects=readProjects(),project=projects.find(p=>p.id===$("actingProjectSelect").value);if(project){project.actingCues=project.actingCues||[];project.actingCues.push({cue,savedAt:new Date().toISOString()});writeProjects(projects)}showToast("Character performance cue created.")});
+  $("actingRecord").addEventListener("click",async()=>{try{actingBlob=null;$("saveActingTake").disabled=true;const stream=await requestMicrophone();actingRecorder=await startRecorder("audio",stream,"actingRecord","actingStop","actingStatus","actingPreview","saveActingTake");if(actingRecorder)actingRecorder.addEventListener("stop",()=>stream.getTracks().forEach(track=>track.stop()),{once:true});else stream.getTracks().forEach(track=>track.stop())}catch(error){$("actingStatus").textContent=error.message;showToast("Could not start microphone recording.")}});
+  $("actingStop").addEventListener("click",()=>{if(actingRecorder?.state==="recording")actingRecorder.stop()});
+  $("saveActingTake").addEventListener("click",()=>saveRecordedTake(actingBlob,$("actingTakeName").value||($("characterName").value||"Character")+" take","actingProjectSelect","actingSavedTakes","audio/"));
+  $("startCamera").addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires a supported browser and secure HTTPS page.");cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});$("motionCamera").srcObject=cameraStream;$("cameraPlaceholder").classList.add("hidden");$("motionRecord").disabled=false;$("motionStatus").textContent="Camera is on. Frame your whole body, then start recording.";showToast("Camera ready. Your video stays on this device until you save it.")}catch(error){$("motionStatus").textContent=error.message;showToast("Could not access the camera.")}});
+  $("motionRecord").addEventListener("click",async()=>{if(!cameraStream)return;motionBlob=null;$("saveMotionTake").disabled=true;motionRecorder=await startRecorder("video",cameraStream,"motionRecord","motionStop","motionStatus","motionPreview","saveMotionTake")});
+  $("motionStop").addEventListener("click",()=>{if(motionRecorder?.state==="recording")motionRecorder.stop()});
+  $("saveMotionTake").addEventListener("click",()=>saveRecordedTake(motionBlob,$("motionTakeName").value||"Movement reference","motionProjectSelect","motionSavedTakes","video/"));
+  function stopCamera(){if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;if($("motionCamera"))$("motionCamera").srcObject=null;if($("cameraPlaceholder"))$("cameraPlaceholder").classList.remove("hidden");if($("motionRecord"))$("motionRecord").disabled=true;}
+
   renderProjects();renderLabProjects();renderPending();
 
   const canvas=$("starfield"),ctx=canvas.getContext("2d"),reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let stars=[],width=0,height=0,frame=0,raf=0;
