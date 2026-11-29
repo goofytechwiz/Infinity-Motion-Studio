@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070914">
+  <meta name="description" content="Infinity Motion Studio — Where Imagination Becomes Cinema.">
+  <title>Infinity Motion Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="Infinity Motion Studio home" id="brandHome">
+      <span class="brand-mark">∞</span>
+      <span class="brand-copy"><strong>INFINITY</strong><small>MOTION STUDIO</small></span>
+    </a>
+    <div class="topbar-right">
+      <span class="status-dot"></span><span class="status-text">CREATIVE SPACE ONLINE</span>
+      <button class="sound-toggle" id="motionToggle" type="button" aria-pressed="false" title="Toggle reduced motion">✦ <span>Effects</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="entrance" id="entrance" aria-labelledby="heroTitle">
+      <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span></span> YOUR CREATIVE UNIVERSE AWAITS <span></span></div>
+        <div class="infinity-emblem" aria-hidden="true"><span>∞</span><i></i></div>
+        <p class="overline">WELCOME TO</p>
+        <h1 id="heroTitle">INFINITY <span>MOTION</span><br>STUDIO</h1>
+        <p class="hero-subtitle">Where imagination becomes <em>cinema.</em></p>
+        <p class="hero-description">Create worlds. Shape stories. Bring your imagination to life.</p>
+        <button class="enter-button" id="enterButton" type="button">
+          <span class="button-shine"></span><span class="enter-label">ENTER THE STUDIO</span><span class="enter-arrow">↗</span>
+        </button>
+        <div class="hero-foot"><span>CREATE WITHOUT LIMITS</span><span class="foot-line"></span><span>IMAGINE WHAT'S NEXT</span></div>
+      </div>
+      <div class="corner-note">IMS <span>•</span> EST. IN POSSIBILITY</div>
+      <div class="scroll-cue"><span></span> A NEW CREATIVE EXPERIENCE</div>
+    </section>
+
+    <section class="workspace hidden" id="workspace" aria-labelledby="workspaceTitle">
+      <div class="workspace-heading">
+        <div><p class="eyebrow left-eyebrow">THE CREATIVE FLOOR</p><h2 id="workspaceTitle">Your next story<br><span>starts here.</span></h2></div>
+        <button class="back-button" id="backButton" type="button">← <span>Entrance</span></button>
+      </div>
+      <div class="welcome-panel">
+        <div class="welcome-copy"><span class="panel-kicker">INFINITY MOTION STUDIO</span><h3>What will you create?</h3><p>Start with an idea. We'll build the studio around your creative process, one powerful tool at a time.</p></div>
+        <button class="new-project" id="newProject" type="button"><span>＋</span> NEW PROJECT</button>
+      </div>
+      <div class="section-label"><span>THE PRODUCTION JOURNEY</span><i></i><small>YOUR WORKFLOW</small></div>
+      <div class="workflow-grid">
+        <article class="workflow-card card-create"><span class="card-number">01</span><span class="card-icon">✧</span><h3>Create</h3><p>Begin with an idea, image, video, or script.</p><span class="card-state">FOUNDATION</span></article>
+        <article class="workflow-card card-develop"><span class="card-number">02</span><span class="card-icon">◇</span><h3>Develop</h3><p>Shape characters, scenes, and storyboards.</p><span class="card-state">COMING NEXT</span></article>
+        <article class="workflow-card card-animate"><span class="card-number">03</span><span class="card-icon">✺</span><h3>Animate</h3><p>Bring images and characters into motion.</p><span class="card-state">COMING NEXT</span></article>
+        <article class="workflow-card card-direct"><span class="card-number">04</span><span class="card-icon">◎</span><h3>Direct</h3><p>Guide the camera, shots, and visual effects.</p><span class="card-state">COMING NEXT</span></article>
+        <article class="workflow-card card-sound"><span class="card-number">05</span><span class="card-icon">♫</span><h3>Sound</h3><p>Build dialogue, voice, music, and atmosphere.</p><span class="card-state">COMING NEXT</span></article>
+        <article class="workflow-card card-produce"><span class="card-number">06</span><span class="card-icon">▣</span><h3>Produce</h3><p>Bring every element together into a film.</p><span class="card-state">COMING NEXT</span></article>
+      </div>
+      <section class="projects-area">
+        <div class="section-label"><span>YOUR PROJECTS</span><i></i><small>STORED ON THIS DEVICE</small></div>
+        <div id="projectList" class="project-list"><div class="empty-project"><span>✧</span><p>Your creative journey begins with a project.</p></div></div>
+      </section>
+      <footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>CREATE THE IMPOSSIBLE.</span></footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
