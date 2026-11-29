@@ -63,10 +63,19 @@ test("conflicting settlement retry is rejected", async () => {
   assert.equal(calls.some(x => x.sql.startsWith("INSERT INTO")), false);
 });
 
-test("rejects failed job with nonzero charge and invalid money before connecting", async () => {
+test("failed jobs can record a provider-reported partial charge", async () => {
+  const { pool, calls } = fakePool();
+  const result = await createPostgresGenerationSettlementStore(pool).settleJob({
+    userId, jobId, outcome: "failed", actualAmount: "0.035"
+  });
+  assert.equal(result.actualAmount, "0.035000");
+  assert.equal(calls.filter(x => x.sql.includes("'release'")).length, 1);
+  assert.equal(calls.filter(x => x.sql.includes("'final_charge'")).length, 1);
+});
+
+test("rejects invalid money before connecting", async () => {
   let connected = false;
   const store = createPostgresGenerationSettlementStore({ connect: async () => { connected = true; } });
-  await assert.rejects(() => store.settleJob({ userId, jobId, outcome: "failed", actualAmount: "0.01" }), /cannot record/);
   await assert.rejects(() => store.settleJob({ userId, jobId, outcome: "completed", actualAmount: "-1" }), /non-negative decimal/);
   assert.equal(connected, false);
 });
