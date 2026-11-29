@@ -1,7 +1,8 @@
 import http from "node:http";
-import { timingSafeEqual } from "node:crypto";
+import { timingSafeEqual, randomUUID } from "node:crypto";
 import { getProviderCatalog } from "./providers/catalog.mjs";
 import { validateQuoteRequest } from "./providers/quote.mjs";
+import { fetchFalUnitPrice, calculateFalQuote } from "./providers/fal-pricing.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const API_TOKEN = process.env.INFINITY_API_TOKEN || "";
@@ -11,6 +12,8 @@ const WINDOW_MS = 60_000;
 const MAX_REQUESTS = 60;
 const BODY_LIMIT = 256 * 1024;
 const hits = new Map();
+const issuedQuotes = new Map();
+const FAL_KEY = process.env.FAL_KEY || "";
 
 function send(res, status, body, origin) {
   res.writeHead(status, {
@@ -121,19 +124,38 @@ const server = http.createServer(async (req, res) => {
       send(res, 400, { error: validation.error, quoteIssued: false }, origin);
       return;
     }
-    send(res, 503, {
-      error: "A live pricing adapter is not configured. No quote was issued.",
-      quoteIssued: false,
-      requestValidated: true,
-      model: validation.modelId,
-      generationEnabled: false
-    }, origin);
+    if (validation.providerId !== "fal") {
+      send(res, 503, { error: "A live pricing adapter is not configured for this provider. No quote was issued.", quoteIssued: false, requestValidated: true, generationEnabled: false }, origin);
+      return;
+    }
+    try {
+      const pricing = await fetchFalUnitPrice(validation.modelId, FAL_KEY);
+      const quote = calculateFalQuote(validation, pricing);
+      const quoteId = randomUUID();
+      for (const [id, record] of issuedQuotes) if (Date.now() > record.expiresAt) issuedQuotes.delete(id);
+      if (issuedQuotes.size >= 1000) issuedQuotes.delete(issuedQuotes.keys().next().value);
+      issuedQuotes.set(quoteId, { providerId: validation.providerId, modelId: validation.modelId, quote, expiresAt: Date.parse(quote.expiresAt) });
+      send(res, 200, { quoteIssued: true, requestValidated: true, generationEnabled: false, quoteId, providerId: validation.providerId, modelId: validation.modelId, ...quote }, origin);
+    } catch (error) {
+      send(res, error.status || 503, { error: error.message || "Live pricing unavailable. No quote was issued.", quoteIssued: false, requestValidated: true, generationEnabled: false }, origin);
+    }
     return;
   }
   if (url.pathname === "/v1/jobs" && req.method === "POST") {
-    try { await readJson(req); }
+    let body;
+    try { body = await readJson(req); }
     catch (error) { send(res, error.status || 400, { error: error.message }, origin); return; }
-    send(res, 503, { error: "Generation is disabled. No job was submitted and no provider was charged." }, origin);
+    if (!body || typeof body !== "object" || Array.isArray(body) || typeof body.quoteId !== "string" || body.confirmed !== true) {
+      send(res, 400, { error: "A valid quoteId and explicit confirmed: true are required. No job was submitted." }, origin);
+      return;
+    }
+    const issued = issuedQuotes.get(body.quoteId);
+    if (!issued || Date.now() > issued.expiresAt) {
+      issuedQuotes.delete(body.quoteId);
+      send(res, 409, { error: "Quote not found or expired. Request a new live quote. No job was submitted." }, origin);
+      return;
+    }
+    send(res, 503, { error: "The provider job adapter is not configured. No job was submitted and no provider was charged.", quoteValidated: true, generationEnabled: false }, origin);
     return;
   }
   send(res, 404, { error: "Route not found." }, origin);
