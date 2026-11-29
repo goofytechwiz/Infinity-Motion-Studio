@@ -172,17 +172,19 @@
     const project=projects.find(p=>p.id===$(fields.project).value);
     if(!project){notify("Create a production first.");return;}
     const val=key=>$(fields[key])?.value.trim()||"Not specified";
+    const engineSelector=type==="image"?"#imageEngine":"#videoEngine";
+    const engineName=$(engineSelector)?.selectedOptions?.[0]?.textContent||"Not selected";
     const characterSelector=type==="image"?"#imageCharacter":"#videoCharacter";
     const selectedCharacter=(project.characters||[])[Number($(characterSelector)?.value)];
     const identity=selectedCharacter?buildCharacterBible(selectedCharacter,project):"";
     const lines=type==="image"?[
-      "PRODUCTION: "+project.name,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
+      "PRODUCTION: "+project.name,"PREFERRED IMAGE ENGINE: "+engineName,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
       "SHOT SIZE: "+val("shot"),"LENS: "+val("lens"),"LIGHTING: "+val("lighting"),"COMPOSITION: "+val("composition"),
       "REALISM & TEXTURE: "+val("texture"),"CONTINUITY: "+val("continuity"),"AVOID: "+val("avoid"),
       "VISUAL STANDARD: Photographically believable proportions, physically plausible lighting, natural material response, coherent perspective, authentic detail, and consistent subject identity.",
       ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ]:[
-      "PRODUCTION: "+project.name,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
+      "PRODUCTION: "+project.name,"PREFERRED VIDEO ENGINE: "+engineName,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
       "DURATION: "+val("duration"),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
       "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
       "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
@@ -325,6 +327,8 @@
   $("#imagePromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("image");});
   $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
   $("#imageProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("image");});
+  $("#imageEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"flux";
+  $("#videoEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"kling";
   $("#videoProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("video");});
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
