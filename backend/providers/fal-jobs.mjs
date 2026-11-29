@@ -68,3 +68,43 @@ export async function submitFalJob({ validation, prompt, apiKey, confirmed, fetc
   }
   return { provider: "fal", requestId: data.request_id, status: data.status || "IN_QUEUE", statusUrl, resultUrl, cancelUrl };
 }
+
+export async function getFalJobStatus({ statusUrl, resultUrl, apiKey, fetchImpl = fetch }) {
+  if (!apiKey) throw Object.assign(new Error("FAL_KEY is not configured on the server."), { status: 503 });
+  const safeQueueUrl = value => {
+    try {
+      const parsed = new URL(value);
+      return parsed.protocol === "https:" && parsed.hostname === "queue.fal.run" ? parsed.toString() : null;
+    } catch { return null; }
+  };
+  const safeStatusUrl = safeQueueUrl(statusUrl);
+  const safeResultUrl = safeQueueUrl(resultUrl);
+  if (!safeStatusUrl || !safeResultUrl) throw Object.assign(new Error("A valid fal queue status and result URL are required."), { status: 400 });
+  let response;
+  try {
+    response = await fetchImpl(safeStatusUrl, { method: "GET", headers: { Authorization: `Key ${apiKey}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+  } catch {
+    throw Object.assign(new Error("The provider job status could not be reached."), { status: 503 });
+  }
+  if (!response.ok) throw Object.assign(new Error("The provider job status is unavailable."), { status: 503 });
+  let state;
+  try { state = await response.json(); } catch {
+    throw Object.assign(new Error("The provider returned an unreadable job status."), { status: 503 });
+  }
+  if (!["IN_QUEUE", "IN_PROGRESS", "COMPLETED"].includes(state.status)) {
+    throw Object.assign(new Error("The provider returned an unknown job status."), { status: 503 });
+  }
+  if (state.status !== "COMPLETED") return { status: state.status, queuePosition: Number.isInteger(state.queue_position) ? state.queue_position : null };
+  let resultResponse;
+  try {
+    resultResponse = await fetchImpl(safeResultUrl, { method: "GET", headers: { Authorization: `Key ${apiKey}`, Accept: "application/json" }, signal: AbortSignal.timeout(15000) });
+  } catch {
+    throw Object.assign(new Error("The completed provider result could not be reached."), { status: 503 });
+  }
+  if (!resultResponse.ok) throw Object.assign(new Error("The completed provider result is unavailable."), { status: 503 });
+  let result;
+  try { result = await resultResponse.json(); } catch {
+    throw Object.assign(new Error("The provider returned an unreadable job result."), { status: 503 });
+  }
+  return { status: "COMPLETED", result };
+}
