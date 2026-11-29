@@ -163,7 +163,25 @@
     });
   }
 
-  let modelCatalog = null;
+  const localModelCatalog = {
+    providers: [{
+      id: "fal",
+      name: "fal.ai",
+      models: [
+        { id: "fal-ai/flux/schnell", name: "FLUX.1 Schnell", mediaType: "image", settings: {
+          imageSize: { type: "select", options: ["square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], default: "landscape_16_9" },
+          outputs: { type: "number", min: 1, max: 4, default: 1 }
+        }},
+        { id: "minimax/h3-max-turbo/text-to-video", name: "MiniMax H3 Max Turbo", mediaType: "video", settings: {
+          durationSeconds: { type: "number", min: 0.92, max: 15, default: 5, step: 0.01 },
+          resolution: { type: "select", options: ["480P", "768P", "1080P"], default: "768P" },
+          aspectRatio: { type: "select", options: ["16:9", "9:16", "1:1"], default: "16:9" }
+        }}
+      ]
+    }]
+  };
+  let modelCatalog = localModelCatalog;
+  let remoteModelCatalogLoaded = false;
   function renderModelControls(type) {
     const image = type === "image";
     const engine = $(image ? "#imageEngine" : "#videoEngine")?.value || "";
@@ -245,7 +263,7 @@
       });
       const note = document.createElement("p");
       note.className = "model-control-note";
-      note.textContent = "Catalog settings only · saved in this browser · no generation request is sent.";
+      note.textContent = (remoteModelCatalogLoaded ? "Backend catalog metadata" : "Local planning model definitions") + " · saved in this browser · no generation request is sent.";
       host.append(note);
       try { localStorage.setItem(modelKey, modelSelect.value); } catch {}
     }
@@ -253,7 +271,9 @@
     drawSettings();
   }
   window.addEventListener("infinity:model-catalog-updated", event => {
-    modelCatalog = event.detail?.catalog || null;
+    const incoming = event.detail?.catalog;
+    remoteModelCatalogLoaded = Boolean(incoming && Array.isArray(incoming.providers));
+    modelCatalog = remoteModelCatalogLoaded ? incoming : localModelCatalog;
     renderModelControls("image");
     renderModelControls("video");
   });
