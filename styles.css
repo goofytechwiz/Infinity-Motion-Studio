@@ -573,3 +573,60 @@ body:before{opacity:.5!important;background-size:140px 130px,190px 170px,230px 2
   .featured-art{min-height:74px}
   .featured-copy p{display:none}
 }
+
+
+/* FINAL MOBILE APP SHELL — fixed header, compact bottom navigation, no page scroll */
+@media(max-width:780px){
+  html,body{height:100%;min-height:100%;overflow:hidden}
+  .shell{height:100dvh;min-height:0;overflow:hidden}
+  .topbar{height:56px;min-height:56px;padding:0 13px;position:fixed;inset:0 0 auto;z-index:50}
+  .brand{min-width:0;gap:7px}
+  .brand-symbol{font-size:32px}
+  .brand-words b{font-size:10px;letter-spacing:2px}
+  .brand-words small{font-size:7px;letter-spacing:1.5px}
+  .top-divider,.workspace-label,.cloud-status,.quiet-btn{display:none!important}
+  .top-right{gap:0;margin-left:auto}
+  .profile-chip{width:27px;height:27px}
+  .app-layout{display:block;height:100dvh;min-height:0;padding-top:56px;padding-bottom:58px;overflow:hidden}
+  .rail{
+    position:fixed;z-index:60;inset:auto 0 0;height:58px;min-height:58px;
+    padding:5px 4px calc(5px + env(safe-area-inset-bottom));
+    border:0;border-top:1px solid #304157;background:#0b111df5;
+    display:flex;flex-direction:row;align-items:stretch;justify-content:space-around;
+    gap:2px;overflow:hidden;backdrop-filter:blur(18px)
+  }
+  .rail-section{display:contents}
+  .rail-caption,.rail-bottom{display:none!important}
+  .rail-link{
+    flex:1 1 0;min-width:0;min-height:0;padding:4px 1px;
+    display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;
+    border:1px solid transparent;border-radius:5px;font-size:6px;line-height:1;
+    white-space:nowrap;overflow:hidden
+  }
+  .rail-link span{width:auto;font-size:16px;line-height:1}
+  .rail-link.active{box-shadow:inset 0 2px var(--cyan);background:#142536}
+  .main{
+    width:100%;height:calc(100dvh - 114px);min-height:0;max-height:calc(100dvh - 114px);
+    margin:0;padding:0 10px 7px;overflow:hidden
+  }
+  .home-view{
+    width:100%;height:100%;max-height:100%;min-height:0;overflow:hidden;
+    grid-template-rows:auto auto minmax(0,1fr);gap:7px
+  }
+  .home-command{padding:8px 1px 2px}
+  .tool-directory{padding:7px 8px}
+  .directory-heading{margin-bottom:6px}
+  .directory-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .directory-card{min-height:48px;padding:3px 1px}
+  .production-command-center{height:100%;min-height:0;overflow:hidden;justify-content:center}
+  .featured-production{min-height:0}
+  .library-view,.studio-view{height:100%;max-height:100%;overflow:auto}
+}
+@media(max-width:390px){
+  .rail-link{font-size:5px}
+  .rail-link span{font-size:15px}
+  .main{padding-left:7px;padding-right:7px}
+  .home-command{gap:4px}
+  .home-create{padding:7px 8px;font-size:7px}
+  .directory-card{min-height:45px}
+}
