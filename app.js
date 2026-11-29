@@ -74,6 +74,7 @@
   }
   function renderProjectSelects(){
     ["#briefProject","#storyProject","#characterProject","#imageProject","#videoProject"].forEach(selector=>projectOptions($(selector)));
+    renderCharacterSelects();
   }
   function projectCard(project){
     const article=document.createElement("article");article.className="project-card";
@@ -152,6 +153,16 @@
     });
   }
 
+  function renderCharacterSelects(){
+    [["#imageProject","#imageCharacter"],["#videoProject","#videoCharacter"]].forEach(([projectSelector,characterSelector])=>{
+      const project=projects.find(p=>p.id===$(projectSelector).value),select=$(characterSelector);if(!select)return;
+      const previous=select.value;select.replaceChildren();
+      const none=document.createElement("option");none.value="";none.textContent="No character selected";select.append(none);
+      (project?.characters||[]).forEach((character,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=character.name+(character.role?" · "+character.role:"");select.append(option);});
+      if([...select.options].some(option=>option.value===previous))select.value=previous;
+    });
+  }
+
   function buildPrompt(type){
     const fields=type==="image"?{
       project:"#imageProject",title:"#imageSubject",action:"#imageEnvironment",shot:"#imageShot",lens:"#imageLens",lighting:"#imageLighting",composition:"#imageComposition",texture:"#imageTexture",continuity:"#imageContinuity",avoid:"#imageAvoid"
@@ -161,16 +172,21 @@
     const project=projects.find(p=>p.id===$(fields.project).value);
     if(!project){notify("Create a production first.");return;}
     const val=key=>$(fields[key])?.value.trim()||"Not specified";
+    const characterSelector=type==="image"?"#imageCharacter":"#videoCharacter";
+    const selectedCharacter=(project.characters||[])[Number($(characterSelector)?.value)];
+    const identity=selectedCharacter?buildCharacterBible(selectedCharacter,project):"";
     const lines=type==="image"?[
       "PRODUCTION: "+project.name,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
       "SHOT SIZE: "+val("shot"),"LENS: "+val("lens"),"LIGHTING: "+val("lighting"),"COMPOSITION: "+val("composition"),
       "REALISM & TEXTURE: "+val("texture"),"CONTINUITY: "+val("continuity"),"AVOID: "+val("avoid"),
-      "VISUAL STANDARD: Photographically believable proportions, physically plausible lighting, natural material response, coherent perspective, authentic detail, and consistent subject identity."
+      "VISUAL STANDARD: Photographically believable proportions, physically plausible lighting, natural material response, coherent perspective, authentic detail, and consistent subject identity.",
+      ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ]:[
       "PRODUCTION: "+project.name,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
       "DURATION: "+val("duration"),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
       "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
-      "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes."
+      "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
+      ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ];
     const prompt=lines.join("\n");
     const record={id:Date.now().toString(),title:val("title"),prompt,created:new Date().toISOString()};
@@ -308,8 +324,8 @@
   });
   $("#imagePromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("image");});
   $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
-  $("#imageProject").addEventListener("change",()=>renderPromptHistory("image"));
-  $("#videoProject").addEventListener("change",()=>renderPromptHistory("video"));
+  $("#imageProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("image");});
+  $("#videoProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("video");});
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
   $("#projectSearch").addEventListener("input",renderProjects);
