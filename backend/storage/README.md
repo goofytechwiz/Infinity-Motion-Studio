@@ -25,7 +25,7 @@ The SQL files in this folder are PostgreSQL migration templates for the future a
 ## Added transactional scaffolds
 
 - `postgres-generation-store.mjs` reserves an unused, unexpired quote and creates an idempotent job plus spend reservation in one transaction. It compares the server-computed request fingerprint with the fingerprint persisted on the quote.
-- `postgres-generation-settlement-store.mjs` locks a job, checks its original reservation, and writes a single terminal settlement. For a completed job it releases the full reservation and records the actual provider charge. For a failed job it releases the reservation without a final charge. A repeated identical settlement is harmless; conflicting billing data is rejected.
+- `postgres-generation-settlement-store.mjs` locks a job, checks its original reservation, and writes a single terminal settlement. For either a completed or failed job it releases the full reservation and records any provider-reported actual charge, including partial charges on failures. A repeated identical settlement is harmless; conflicting billing data is rejected.
 - `002_generation_settlements.sql` adds a unique settlement record per job, enables RLS, and revokes PUBLIC table privileges.
 
 The settlement adapter is a scaffold, not connected to the API. Actual charges must come from trusted provider billing/usage data, never a browser-supplied value. A real database integration test is still required; current unit tests use mocked PostgreSQL-compatible clients.
