@@ -12,7 +12,10 @@
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("backButton").addEventListener("click",()=>showScreen(entrance));
   $("brandHome").addEventListener("click",e=>{e.preventDefault();showScreen(entrance)});
-  $("newProject").addEventListener("click",openLab);\n  $("openImageStudio").addEventListener("click",()=>{openMedia();selectMedia("image")});\n  $("openVideoStudio").addEventListener("click",()=>{openMedia();selectMedia("video")});\n  $("mediaBack").addEventListener("click",()=>showScreen(workspace));
+  $("newProject").addEventListener("click",openLab);
+  $("openImageStudio").addEventListener("click",()=>{openMedia();selectMedia("image")});
+  $("openVideoStudio").addEventListener("click",()=>{openMedia();selectMedia("video")});
+  $("mediaBack").addEventListener("click",()=>showScreen(workspace));
   $("openCreate").addEventListener("click",openLab);
   $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
