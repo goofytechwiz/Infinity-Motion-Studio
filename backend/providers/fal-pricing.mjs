@@ -1,13 +1,5 @@
 // Read-only fal Platform API pricing adapter. Never submits inference requests.
 const PRICING_URL = "https://api.fal.ai/v1/models/pricing";
-const IMAGE_DIMENSIONS = {
-  square: [1024, 1024],
-  portrait_4_3: [768, 1024],
-  portrait_16_9: [576, 1024],
-  landscape_4_3: [1024, 768],
-  landscape_16_9: [1024, 576]
-};
-
 export async function fetchFalUnitPrice(endpointId, apiKey, fetchImpl = fetch) {
   if (!apiKey) throw Object.assign(new Error("FAL_KEY is not configured on the server."), { status: 503 });
   if (typeof endpointId !== "string" || !endpointId.trim()) throw Object.assign(new Error("A valid model endpoint is required."), { status: 400 });
@@ -42,16 +34,12 @@ export function calculateFalQuote(validation, pricing, now = Date.now()) {
     if (validation.mediaType !== "image") throw Object.assign(new Error("Pricing unit does not match the selected media type."), { status: 422 });
     quantity = validation.settings.outputs;
     quantityUnit = "image";
-  } else if (pricing.unit === "second" || pricing.unit === "video_second") {
+  } else if (pricing.unit === "second" || pricing.unit === "seconds" || pricing.unit === "video_second") {
     if (validation.mediaType !== "video") throw Object.assign(new Error("Pricing unit does not match the selected media type."), { status: 422 });
     quantity = validation.settings.durationSeconds;
     quantityUnit = "second";
-  } else if (pricing.unit === "megapixel") {
-    if (validation.mediaType !== "image") throw Object.assign(new Error("Pricing unit does not match the selected media type."), { status: 422 });
-    const dimensions = IMAGE_DIMENSIONS[validation.settings.imageSize];
-    if (!dimensions) throw Object.assign(new Error("Image dimensions are not known for this setting. No quote was issued."), { status: 422 });
-    quantity = (dimensions[0] * dimensions[1] / 1_000_000) * validation.settings.outputs;
-    quantityUnit = "megapixel";
+  } else if (pricing.unit === "megapixels" || pricing.unit === "megapixel") {
+    throw Object.assign(new Error("This model bills by megapixels, but exact output dimensions are not yet available from the selected settings. No quote was issued."), { status: 422 });
   } else {
     throw Object.assign(new Error(`Unsupported provider billing unit: ${pricing.unit}. No quote was issued.`), { status: 422 });
   }
