@@ -28,20 +28,15 @@ Run `npm test` from the `backend/` directory to exercise catalog validation and 
 
 The in-memory rate limiter is only a starter guard; use a durable shared limiter before production deployment. This starter is not a production security audit.
 
+## Pricing and model adapters
+The fal pricing adapter performs read-only price lookups. The separate fal queue adapter can build and submit provider-native requests and poll results, but it is intentionally not connected to the HTTP job route. No inference request is submitted by this backend build.
 
-## Pricing adapter\nThe fal adapter calls the read-only Platform API at `https://api.fal.ai/v1/models/pricing` with the exact endpoint ID and the server-side `FAL_KEY`. It supports per-image and per-second billing. For MiniMax H3 Max Turbo, the quote includes a 0.7-second duration buffer because the model documentation says output may run about 0.7 seconds longer than requested. Megapixel-priced models fail closed until exact output dimensions can be established from the selected model settings. Unsupported units fail closed. Quotes expire after five minutes and are held in memory in this starter; this is not durable storage and must be replaced before production. The pricing API call does not submit an inference request.\n\n## Model catalog
-The initial catalog describes FLUX.1 Schnell for image work and MiniMax H3 Max Turbo for video work through fal.ai, plus planned provider entries for Kling, Runway, Luma, Pika, Ideogram, and Recraft. The fal pricing adapter performs read-only pricing lookups. A separate fal queue adapter now maps validated studio inputs to provider-native request payloads and can poll the same job for status/results, but it is not connected to the HTTP job route. No inference request is submitted by this backend build. Do not treat a configured credential as proof that an account is funded or a model is available.
+## Durable storage and authentication scaffolds
+- `storage/001_generation_records.sql` defines user, quote, job and spend-ledger tables; `storage/002_generation_settlements.sql` adds one-time terminal settlement records. Neither migration has been applied.
+- `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server.
+- `storage/postgres-generation-store.mjs` reserves a quote and creates a job plus spend reservation transactionally.
+- `storage/postgres-generation-settlement-store.mjs` reconciles a completed or failed job exactly once by releasing the original reservation and recording actual charge (if any).
+- `providers/request-fingerprint.mjs` computes a canonical SHA-256 digest. The future quote-issuance path must calculate and persist it server-side; the browser must never be trusted to supply it.
+- Unit tests use mocks. No live database, identity provider, API hosting, or worker has been configured or tested. None of these adapters is mounted in the HTTP server.
 
-
-## Durable storage design
-The `storage/001_generation_records.sql` file is a PostgreSQL schema template for per-user identity mapping, quotes, jobs, idempotency and a spend ledger. It is not applied and is not connected to the API. See `storage/README.md` for the transaction and security gates. Generation remains disabled until a real identity provider, durable database, spend controls and production worker are implemented.
-
-## Authentication and transactional storage scaffolds
-- `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server. A selected identity provider's maintained SDK/verifier must verify signature, issuer, audience, expiry and token policy before this boundary is used.
-- `storage/postgres-generation-store.mjs` defines the transactional PostgreSQL quote-consumption/job/spend-reservation operation. It is injected with a pool and is not connected to the HTTP routes.
-- Unit tests use mocks. No live database or identity provider has been configured or tested. The SQL migration remains a template and has not been applied.
-- The current HTTP server still uses its development shared bearer token. Never place that token in the static frontend. Do not enable the fal queue adapter until provider-specific auth, live database integration, durable job processing and spend settlement are complete.
-
-## Canonical request fingerprint helper
-
-`providers/request-fingerprint.mjs` creates a SHA-256 fingerprint from a complete JSON-compatible generation payload using recursively sorted object keys. It preserves array order, rejects non-JSON values and non-finite numbers, and is intended to run after model/settings validation. The quote-creation path must calculate the digest server-side and persist it with the quote; never trust a digest supplied by the browser. This helper is tested but is not yet wired into quote issuance or a live database.
+Generation remains disabled. Do not connect the fal queue adapter until provider-specific authentication, live database integration tests, durable job processing, safe result handling, spend settlement, and operational controls are complete.
