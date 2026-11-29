@@ -64,3 +64,24 @@ The app is static HTML, CSS and vanilla JavaScript. It can be hosted on GitHub P
 - The Generator Hub's saved preferred provider is copied into the studio selectors when the page loads and when a provider is selected in the hub.
 - Prompt output records the selected engine for workflow handoff.
 - The interface clearly states that prompt planning is free and no generation credits are used. Live provider pricing cannot be estimated until an actual provider/model integration is selected and its current pricing is retrieved.
+
+
+## Secure backend connection setup
+
+GitHub Pages cannot securely hold provider API keys or run server-side provider calls. The Settings screen now accepts a backend endpoint URL and can test its health response. Only the endpoint URL is stored in this browser; no provider secrets are stored here.
+
+### Health contract
+
+A deployed backend must expose GET /health over HTTPS and return JSON matching:
+
+    {
+      "ok": true,
+      "service": "infinity-motion-api",
+      "version": "1.0.0",
+      "providers": [],
+      "generationEnabled": false
+    }
+
+A successful health test confirms reachability and the expected service identity only. It does not mean a provider is connected or generation is enabled. Provider credentials must be stored as server-side environment secrets. Do not commit keys to GitHub or paste them into the website.
+
+No backend has been deployed or connected by this change. No provider calls or paid jobs are made by the connection test.
