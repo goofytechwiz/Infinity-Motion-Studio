@@ -86,6 +86,11 @@ export function createPostgresGenerationStore(pool) {
           "INSERT INTO generation_spend_ledger (user_id, job_id, amount, currency, entry_type) VALUES ($1, $2, $3, $4, 'reservation')",
           [userId, jobId, String(quote.amount), quote.currency]
         );
+        // Persist the submission handoff in the same transaction as the job and reservation.
+        await client.query(
+          "INSERT INTO generation_job_outbox (id, job_id, event_type, payload, status) VALUES ($1, $2, 'submit_generation', $3::jsonb, 'pending')",
+          [randomUUID(), jobId, JSON.stringify({ jobId })]
+        );
         return { jobId, status: "accepted", replayed: false, reservedAmount: String(quote.amount), currency: quote.currency, modelId: quote.model_id };
       });
     }
