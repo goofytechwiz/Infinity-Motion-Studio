@@ -362,6 +362,7 @@
     const modelId=$(modelSelector)?.value;
     const controls=$(type==="image"?"#imageModelControls":"#videoModelControls");
     const settingSummary=[...(controls?.querySelectorAll("[data-model-setting]")||[])].map(control=>control.dataset.modelSetting+": "+control.value);
+    const modelDuration=type==="video"?controls?.querySelector("[data-model-setting='durationSeconds']")?.value:"";
     const modelInfo=[...(modelId?["CATALOG MODEL: "+modelId]:[]),...(settingSummary.length?["MODEL SETTINGS: "+settingSummary.join(", ")]:[])];
     const lines=type==="image"?[
       "PRODUCTION: "+project.name,"PREFERRED IMAGE ENGINE: "+engineName,...modelInfo,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
@@ -371,7 +372,7 @@
       ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ]:[
       "PRODUCTION: "+project.name,"PREFERRED VIDEO ENGINE: "+engineName,...modelInfo,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
-      "DURATION: "+val("duration"),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
+      "DURATION: "+(modelDuration?modelDuration+" seconds (model setting)":val("duration")),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
       "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
       "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
       ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
