@@ -9,7 +9,7 @@ This is a deliberately fail-closed Node.js backend starter. It is not deployed a
 - Export those variables in your shell or use a local environment loader, then run npm start.
 
 ## Local checks
-Run `npm test` from the `backend/` directory to exercise the read-only catalog safety tests. These tests do not call a provider or incur charges.
+Run `npm test` from the `backend/` directory to exercise catalog validation and HTTP integration safety tests. These tests do not call a provider or incur charges.
 
 ## Routes
 - GET /health is public and reports generationEnabled: false.
@@ -21,7 +21,7 @@ Run `npm test` from the `backend/` directory to exercise the read-only catalog s
 ## Safety behavior
 - Provider calls are disabled by default.
 - Missing API token fails closed for protected routes.
-- Exact-origin CORS allowlist, small JSON body limit, basic in-memory rate limiting, no-store responses.
+- Exact-origin CORS allowlist, JSON content-type enforcement, small JSON body limit, basic in-memory rate limiting with stale-entry cleanup, no-store responses, and defensive response headers.
 - No provider credentials are present in this repository.
 - Never expose the backend token in frontend code, localStorage, screenshots, or GitHub.
 - Do not enable generation until user authentication, durable rate limits, spend caps, provider-specific validation, live quote/confirm, job polling, and secure output handling are implemented.
