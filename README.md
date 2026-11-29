@@ -49,3 +49,10 @@ The app is static HTML, CSS and vanilla JavaScript. It can be hosted on GitHub P
 - Character profiles now support appearance, wardrobe/signature details, voice delivery, movement mannerisms and continuity rules.
 - Build and export a reusable character identity sheet for use across image/video providers.
 - The identity sheet is a text reference; it does not itself generate a character or guarantee cross-model identity consistency.
+
+
+## Character-to-generator continuity handoff
+
+- Image Studio and Video Studio can select a saved character from the active production.
+- Building a direction embeds that character's identity sheet into the generated prompt text, including appearance, wardrobe, voice, movement and continuity rules.
+- Changing production refreshes the available character list. No live provider call or paid generation is triggered.
