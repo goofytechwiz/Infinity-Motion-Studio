@@ -34,3 +34,14 @@ The current API has a shared bearer token and in-memory quote storage. That is a
 ## Next engineering gate
 
 Choose a no-cost or already available database/identity setup before writing a production adapter. Do not place database service-role keys, provider keys, or shared API tokens in GitHub Pages, browser storage, or client-side JavaScript. Once a database and identity provider are deliberately selected, implement and test the transactional repository and auth middleware, then connect job submission behind the explicit quote-confirmation gate.
+## Transactional adapter added
+
+`postgres-generation-store.mjs` now provides an injectable PostgreSQL pool adapter for the critical quote-to-job reservation transaction. It locks the user's spend-policy row, checks for an existing idempotent job, locks and validates the user's unexpired unused quote, calculates daily ledger usage with exact six-decimal integer arithmetic, consumes the quote, creates the job, and records the reservation in one transaction. A matching retry returns the existing job; reusing the same idempotency key with a different request fingerprint is rejected.
+
+The adapter is deliberately not mounted in the HTTP server. It has no database connection string or credentials, and the schema has not been applied. Tests use a mocked PostgreSQL-compatible client; they are not a substitute for integration tests against the selected database engine.
+
+## Authentication boundary added
+
+`../auth/authenticate.mjs` accepts only a bearer token verified by an injected cryptographic verifier, checks issuer/audience/expiry/subject, and maps the verified issuer/subject pair to an internal user UUID. It ignores user-editable metadata. No identity provider has been selected and this boundary is not mounted. See `../auth/README.md` for the mandatory signature-verification contract.
+
+Before any live job submission, also implement the provider-specific verifier, real database integration tests, job worker/outbox, settlement/release logic, safe output handling, and an operational review of concurrency and spend limits.
