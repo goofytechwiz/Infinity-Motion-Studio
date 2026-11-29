@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const problem = (message, status) => Object.assign(new Error(message), { status });
 function toMicros(value) {
-  const match = /^(\\d+)(?:\\.(\\d{1,6}))?$/.exec(String(value));
+  const match = /^(\d+)(?:\.(\d{1,6}))?$/.exec(String(value));
   if (!match) throw problem("A monetary value is not a valid non-negative decimal.", 503);
   return BigInt(match[1]) * 1000000n + BigInt((match[2] || "").padEnd(6, "0"));
 }
