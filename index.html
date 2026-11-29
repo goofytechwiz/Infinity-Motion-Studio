@@ -74,6 +74,13 @@
 <div class="lab-heading"><div><p class="eyebrow left-eyebrow">INFINITY MOTION STUDIO · CREATIVE TOOLS</p><h2 id="mediaTitle">Media <span>Studio</span></h2><p class="lab-intro">Choose your creative format. Build a detailed generation prompt, shape the visual direction, and keep your prompt with your project.</p></div><button class="back-button" id="mediaBack" type="button">← <span>Studio</span></button></div>
 <div class="media-project-bar"><label for="mediaProjectSelect">WORKING PROJECT</label><select id="mediaProjectSelect"><option value="">Create a project first</option></select><span id="mediaProjectStatus">Choose a saved project to keep your creative directions together.</span></div>
 <div class="media-tabs" role="tablist" aria-label="Media type"><button class="media-tab selected" id="imageTab" type="button" role="tab" aria-selected="true">✧ IMAGE STUDIO</button><button class="media-tab" id="videoTab" type="button" role="tab" aria-selected="false">▶ VIDEO STUDIO</button></div>
+<div class="media-source-panel">
+  <div class="media-source-copy"><span class="panel-kicker">VISUAL SOURCE · IMAGE UPLOAD</span><strong>Bring your own image into the studio.</strong><small>Upload a picture from your phone or computer. Preview it here, save it with your project, or use it as a visual reference for a future video.</small></div>
+  <label class="media-upload-button" for="mediaSourceFile">＋ UPLOAD IMAGE<input id="mediaSourceFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+  <div class="media-source-preview" id="mediaSourcePreview"><span>No image selected yet.</span></div>
+  <div class="media-source-actions"><button class="quiet-button" id="saveSourceImage" type="button" disabled>SAVE IMAGE TO PROJECT</button><button class="quiet-button" id="useSourceInVideo" type="button" disabled>USE AS VIDEO REFERENCE ↗</button></div>
+  <p class="local-note">Images are stored only in this browser on this device. Uploading here does not send the image to an AI service.</p>
+</div>
 <div class="media-workbench" id="imageWorkbench">
 <div class="media-form-panel"><span class="panel-kicker">01 / IMAGE CREATION</span><h3>Describe the image.</h3><p>Build the subject, setting, style, and visual details of a still image.</p>
 <label for="imageSubject">WHAT SHOULD WE SEE?</label><textarea id="imageSubject" rows="4" placeholder="A lone explorer standing before an ancient city hidden in a vast mountain valley..."></textarea>
