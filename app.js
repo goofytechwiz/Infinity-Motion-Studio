@@ -205,6 +205,7 @@
         ? "No model definition is available for this engine yet. Choose FLUX for image settings or MiniMax for video settings when those models are in your catalog."
         : "Connect a backend catalog in Settings to load model-specific controls. Prompt planning remains available.";
       host.append(empty);
+      renderCostPreview(type);
       return;
     }
     const modelLabel = document.createElement("label");
@@ -253,6 +254,7 @@
         }
         input.dataset.modelSetting = key;
         input.value = String(savedSettings[key] ?? spec.default ?? spec.options?.[0] ?? spec.min ?? "");
+        input.addEventListener("input", () => renderCostPreview(type));
         input.addEventListener("change", () => {
           const values = {};
           host.querySelectorAll("[data-model-setting]").forEach(control => { values[control.dataset.modelSetting] = control.value; });
@@ -266,6 +268,7 @@
       note.textContent = (remoteModelCatalogLoaded ? "Backend catalog metadata" : "Local planning model definitions") + " · saved in this browser · no generation request is sent.";
       host.append(note);
       try { localStorage.setItem(modelKey, modelSelect.value); } catch {}
+      renderCostPreview(type);
     }
     modelSelect.addEventListener("change", drawSettings);
     drawSettings();
@@ -277,6 +280,69 @@
     renderModelControls("image");
     renderModelControls("video");
   });
+  const referencePricing = {
+    "fal-ai/flux/schnell": { rate: 0.003, unit: "megapixel", checked: "29 Nov 2026" },
+    "minimax/h3-max-turbo/text-to-video": { rate: 0.01875, unit: "second", checked: "29 Nov 2026" }
+  };
+  const imagePresetDimensions = {
+    square: [1024, 1024],
+    portrait_4_3: [768, 1024],
+    portrait_16_9: [576, 1024],
+    landscape_4_3: [1024, 768],
+    landscape_16_9: [1024, 576]
+  };
+  function renderCostPreview(type) {
+    const image = type === "image";
+    const modelId = $(image ? "#imageModel" : "#videoModel")?.value || "";
+    const valueNode = $(image ? "#imageCostValue" : "#videoCostValue");
+    const detailNode = $(image ? "#imageCostDetails" : "#videoCostDetails");
+    const panel = $(image ? "#imageCostPreview" : "#videoCostPreview");
+    if (!valueNode || !detailNode || !panel) return;
+    const pricing = referencePricing[modelId];
+    if (!pricing) {
+      valueNode.textContent = "No reference price available";
+      detailNode.textContent = "This engine has no verified pricing record in this preview. No price is guessed.";
+      panel.dataset.estimate = "unavailable";
+      return;
+    }
+    let total = 0;
+    let explanation = "";
+    if (image && modelId === "fal-ai/flux/schnell") {
+      const size = panel.parentElement.querySelector("#imageModelControls [data-model-setting='imageSize']")?.value || "landscape_16_9";
+      const outputs = Number(panel.parentElement.querySelector("#imageModelControls [data-model-setting='outputs']")?.value || 1);
+      const dimensions = imagePresetDimensions[size];
+      if (!dimensions || !Number.isFinite(outputs) || outputs < 1) {
+        valueNode.textContent = "Estimate unavailable";
+        detailNode.textContent = "Choose a supported image-size preset and output count to estimate.";
+        panel.dataset.estimate = "unavailable";
+        return;
+      }
+      const megapixels = dimensions[0] * dimensions[1] / 1_000_000;
+      total = megapixels * pricing.rate * outputs;
+      explanation = dimensions[0] + " × " + dimensions[1] + " px (" + megapixels.toFixed(3) + " MP) × " + outputs + " output" + (outputs === 1 ? "" : "s") + " at $" + pricing.rate.toFixed(3) + " / MP.";
+    } else if (!image && modelId === "minimax/h3-max-turbo/text-to-video") {
+      const duration = Number(panel.parentElement.querySelector("#videoModelControls [data-model-setting='durationSeconds']")?.value || 5);
+      if (!Number.isFinite(duration) || duration <= 0) {
+        valueNode.textContent = "Estimate unavailable";
+        detailNode.textContent = "Enter a valid video duration to estimate.";
+        panel.dataset.estimate = "unavailable";
+        return;
+      }
+      total = duration * pricing.rate;
+      const resolution = panel.parentElement.querySelector("#videoModelControls [data-model-setting='resolution']")?.value || "768P";
+      const aspect = panel.parentElement.querySelector("#videoModelControls [data-model-setting='aspectRatio']")?.value || "16:9";
+      explanation = duration + " seconds × $" + pricing.rate.toFixed(5) + " / second · " + resolution + " · " + aspect + ".";
+    } else {
+      valueNode.textContent = "No reference price available";
+      detailNode.textContent = "The selected model does not have a verified price formula in this preview.";
+      panel.dataset.estimate = "unavailable";
+      return;
+    }
+    valueNode.textContent = "$" + total.toFixed(5) + " USD";
+    detailNode.textContent = explanation + " Rate source: fal.ai pricing, checked " + pricing.checked + ". Estimate only; provider quote and final bill may differ.";
+    panel.dataset.estimate = total.toFixed(5);
+  }
+
 
   function buildPrompt(type){
     const fields=type==="image"?{
