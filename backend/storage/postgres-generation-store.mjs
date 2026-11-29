@@ -58,7 +58,8 @@ export function createPostgresGenerationStore(pool) {
         const quote = quoteResult.rows[0];
         if (!quote) throw problem("Quote not found for this account.", 404);
         if (quote.consumed_at) throw problem("Quote has already been used.", 409);
-        if (new Date(quote.expires_at).getTime() <= Date.now()) throw problem("Quote has expired.", 409);
+        const expiresAt = new Date(quote.expires_at).getTime();
+        if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw problem("Quote has expired or has an invalid expiry.", 409);
         if (quote.currency !== policy.currency) throw problem("Quote currency does not match the account spend policy.", 409);
 
         const spendResult = await client.query(
@@ -82,7 +83,7 @@ export function createPostgresGenerationStore(pool) {
         );
         await client.query(
           "INSERT INTO generation_spend_ledger (user_id, job_id, amount, currency, entry_type) VALUES ($1, $2, $3, $4, 'reservation')",
-          [userId, jobId, amount, quote.currency]
+          [userId, jobId, String(quote.amount), quote.currency]
         );
         return { jobId, status: "accepted", replayed: false, reservedAmount: String(quote.amount), currency: quote.currency, modelId: quote.model_id };
       });
