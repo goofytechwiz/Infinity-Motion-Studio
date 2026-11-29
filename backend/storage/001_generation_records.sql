@@ -82,3 +82,15 @@ CREATE INDEX IF NOT EXISTS generation_spend_user_created_idx
 -- 5. Reconcile actual billed usage, append ledger adjustments, and release unused reservations.
 -- 6. Apply row-level security for the chosen database/identity provider and deny browser access
 --    to service-role tables. This generic migration intentionally defines no provider-specific RLS.
+
+-- Defense in depth: these tables are backend-owned. No browser-facing RLS policies
+-- are created; with RLS enabled, ordinary roles see no rows unless a deliberate
+-- policy is added. The API must connect using a private server-only database role.
+ALTER TABLE app_users ENABLE ROW LEVEL SECURITY;
+ALTER TABLE user_spend_policies ENABLE ROW LEVEL SECURITY;
+ALTER TABLE generation_quotes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE generation_jobs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE generation_spend_ledger ENABLE ROW LEVEL SECURITY;
+
+REVOKE ALL ON TABLE app_users, user_spend_policies, generation_quotes,
+  generation_jobs, generation_spend_ledger FROM PUBLIC;
