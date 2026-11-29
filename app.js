@@ -8,7 +8,8 @@
   const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
   const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
   const showScreen=(screen)=>{[entrance,workspace,lab,media].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-  const openLab=()=>showScreen(lab);\n  const openMedia=()=>showScreen(media);
+  const openLab=()=>showScreen(lab);
+  const openMedia=()=>{renderMediaProjects();showScreen(media)};
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("backButton").addEventListener("click",()=>showScreen(entrance));
   $("brandHome").addEventListener("click",e=>{e.preventDefault();showScreen(entrance)});
