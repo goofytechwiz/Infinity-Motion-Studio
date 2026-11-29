@@ -18,7 +18,7 @@ This document defines the backend boundary for the static GitHub Pages frontend.
 - POST /v1/jobs returns 503 until quote-confirmed generation is implemented.
 
 ## Planned paid workflow
-1. POST /v1/quote receives provider, model, media type, duration/resolution and output count. Server validates the model and returns amount, currency, pricing timestamp/source and uncertainty.
+1. The frontend may show a clearly labeled reference estimate using a recently checked public rate and explicit size/duration assumptions. This is not a quote and must never be treated as authoritative. POST /v1/quote receives provider, model, media type, duration/resolution and output count. Server validates the model and returns amount, currency, pricing timestamp/source and uncertainty. The current starter returns 503 because no live pricing adapter is configured.
 2. UI displays the quote and asks for explicit confirmation.
 3. POST /v1/jobs accepts the quote ID and confirmation. Server revalidates price, spend limits and permissions before submission.
 4. GET /v1/jobs/{jobId} returns normalized status and safe output URLs.
@@ -31,3 +31,10 @@ No backend is deployed, no provider credentials are configured, and no live gene
 - Video metadata: `minimax/h3-max-turbo/text-to-video` (MiniMax H3 Max Turbo).
 - Additional provider placeholders: Kling AI, Runway, Luma, Pika, Ideogram, and Recraft. No model IDs or capabilities are asserted for those placeholders yet.
 - The catalog is descriptive only. No upstream calls, quotes, jobs, or charges can occur through this milestone.
+
+
+## Frontend reference estimate (planning only)
+- FLUX.1 Schnell: $0.003 USD per megapixel. The current Image Studio preview estimates common preset dimensions (not a guaranteed model output dimension) multiplied by output count.
+- MiniMax H3 Max Turbo text-to-video: $0.01875 USD per requested second.
+- The UI labels these as reference estimates with a last-checked date. They are not live quotes, do not guarantee final billing, and are never trusted by the backend.
+- The confirmation control remains disabled. The current POST /v1/quote route returns 503; no job can be submitted and no provider can be charged through this build.
