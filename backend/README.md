@@ -35,3 +35,9 @@ The initial catalog describes FLUX.1 Schnell for image work and MiniMax H3 Max T
 
 ## Durable storage design
 The `storage/001_generation_records.sql` file is a PostgreSQL schema template for per-user identity mapping, quotes, jobs, idempotency and a spend ledger. It is not applied and is not connected to the API. See `storage/README.md` for the transaction and security gates. Generation remains disabled until a real identity provider, durable database, spend controls and production worker are implemented.
+
+## Authentication and transactional storage scaffolds
+- `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server. A selected identity provider's maintained SDK/verifier must verify signature, issuer, audience, expiry and token policy before this boundary is used.
+- `storage/postgres-generation-store.mjs` defines the transactional PostgreSQL quote-consumption/job/spend-reservation operation. It is injected with a pool and is not connected to the HTTP routes.
+- Unit tests use mocks. No live database or identity provider has been configured or tested. The SQL migration remains a template and has not been applied.
+- The current HTTP server still uses its development shared bearer token. Never place that token in the static frontend. Do not enable the fal queue adapter until provider-specific auth, live database integration, durable job processing and spend settlement are complete.
