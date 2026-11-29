@@ -43,6 +43,7 @@ test("rejects a quote whose fingerprint does not match the generation payload", 
   const { pool, calls } = fakePool();
   const client = {
     async query(sql, params = []) {
+      if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [], rowCount: 0 };
       if (sql.includes("FROM user_spend_policies")) return { rows: [{ currency: "USD", daily_limit: "1.0000", enabled: true }], rowCount: 1 };
       if (sql.includes("FROM generation_jobs")) return { rows: [], rowCount: 0 };
       if (sql.includes("FROM generation_quotes")) return { rows: [{ provider_id: "fal", model_id: "fal-ai/flux/schnell", request_fingerprint: "c".repeat(64), amount: "0.25", currency: "USD", expires_at: new Date(Date.now() + 60000).toISOString(), consumed_at: null }], rowCount: 1 };
