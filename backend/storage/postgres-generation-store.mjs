@@ -84,7 +84,7 @@ export function createPostgresGenerationStore(pool) {
           "INSERT INTO generation_spend_ledger (user_id, job_id, amount, currency, entry_type) VALUES ($1, $2, $3, $4, 'reservation')",
           [userId, jobId, amount, quote.currency]
         );
-        return { jobId, status: "accepted", replayed: false, reservedAmount: amount, currency: quote.currency, modelId: quote.model_id };
+        return { jobId, status: "accepted", replayed: false, reservedAmount: String(quote.amount), currency: quote.currency, modelId: quote.model_id };
       });
     }
   };
