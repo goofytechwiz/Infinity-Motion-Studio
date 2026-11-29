@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=first-light-20261129">
   <script src="app.js?v=first-light-20261129" defer></script>
+  <script src="generator-hub.js?v=multi-engine-foundation-20261129" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -23,6 +24,7 @@
         <a class="nav-link active" href="#home" data-route="home"><span>⌂</span>Overview</a>
         <a class="nav-link" href="#productions" data-route="productions"><span>▤</span>Productions</a>
         <a class="nav-link" href="#create" data-route="create"><span>✦</span>Creation Lab</a>
+        <a class="nav-link" href="#generator-hub" data-route="generator-hub"><span>✧</span>AI Generator Hub</a>
         <a class="nav-link" href="#image-studio" data-route="image-studio"><span>▧</span>Image Studio</a>
         <a class="nav-link" href="#video-studio" data-route="video-studio"><span>▶</span>Video Studio</a>
         <a class="nav-link" href="#storyboard" data-route="storyboard"><span>▧</span>Storyboards</a>
@@ -93,6 +95,25 @@
         </div>
       </section>
 
+
+
+      <section class="screen" id="screen-generator-hub">
+        <div class="page-heading"><div class="eyebrow">MULTI-PROVIDER WORKFLOW · ENGINE SELECTOR</div><h1>AI Generator <em>Hub</em></h1><p>Choose the image or video engines you prefer. Keep your creative work organized in one production workspace.</p></div>
+        <div class="hub-intro panel"><div><span class="panel-kicker">YOUR CREATIVE TOOLKIT</span><h2>One studio. Your choice of engines.</h2><p>Save preferred providers now. Direct account connections and live generation will be enabled only after each provider's secure API integration is built and tested.</p></div><div class="hub-count"><b>08</b><span>PROVIDER OPTIONS</span></div></div>
+        <div class="hub-toolbar"><div class="hub-tabs" role="group" aria-label="Filter providers"><button type="button" class="hub-filter active" data-hub-filter="all">All engines</button><button type="button" class="hub-filter" data-hub-filter="image">Image</button><button type="button" class="hub-filter" data-hub-filter="video">Video</button></div><label class="hub-search">⌕ <input id="providerSearch" type="search" placeholder="Find a provider…" aria-label="Find a provider"></label></div>
+        <div class="provider-grid" id="providerGrid">
+          <article class="provider-card" data-provider="kling" data-types="video"><div class="provider-top"><span class="provider-symbol">K</span><span class="provider-status planned">Integration planned</span></div><h3>Kling AI</h3><p>Video generation, image-to-video and motion-focused workflows.</p><div class="provider-tags"><span>Video</span><span>Motion</span></div><button class="provider-select" type="button" data-select-provider="kling">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="runway" data-types="video image"><div class="provider-top"><span class="provider-symbol">R</span><span class="provider-status planned">Integration planned</span></div><h3>Runway</h3><p>Video creation and creative editing workflows.</p><div class="provider-tags"><span>Video</span><span>Image tools</span></div><button class="provider-select" type="button" data-select-provider="runway">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="luma" data-types="video image"><div class="provider-top"><span class="provider-symbol">L</span><span class="provider-status planned">Integration planned</span></div><h3>Luma</h3><p>Visual generation and cinematic video workflows.</p><div class="provider-tags"><span>Video</span><span>Image</span></div><button class="provider-select" type="button" data-select-provider="luma">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="minimax" data-types="video"><div class="provider-top"><span class="provider-symbol">M</span><span class="provider-status planned">Integration planned</span></div><h3>MiniMax</h3><p>Video generation options for short-form and cinematic shots.</p><div class="provider-tags"><span>Video</span><span>Text-to-video</span></div><button class="provider-select" type="button" data-select-provider="minimax">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="flux" data-types="image"><div class="provider-top"><span class="provider-symbol">F</span><span class="provider-status planned">Integration planned</span></div><h3>FLUX</h3><p>Image generation for concept art, frames and visual development.</p><div class="provider-tags"><span>Image</span><span>Text-to-image</span></div><button class="provider-select" type="button" data-select-provider="flux">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="ideogram" data-types="image"><div class="provider-top"><span class="provider-symbol">I</span><span class="provider-status planned">Integration planned</span></div><h3>Ideogram</h3><p>Image creation with design and typography-oriented workflows.</p><div class="provider-tags"><span>Image</span><span>Design</span></div><button class="provider-select" type="button" data-select-provider="ideogram">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="recraft" data-types="image"><div class="provider-top"><span class="provider-symbol">C</span><span class="provider-status planned">Integration planned</span></div><h3>Recraft</h3><p>Image and graphic asset creation for production design.</p><div class="provider-tags"><span>Image</span><span>Design assets</span></div><button class="provider-select" type="button" data-select-provider="recraft">Set as preferred engine</button></article>
+          <article class="provider-card" data-provider="pika" data-types="video"><div class="provider-top"><span class="provider-symbol">P</span><span class="provider-status planned">Integration planned</span></div><h3>Pika</h3><p>Video generation and creative motion effects.</p><div class="provider-tags"><span>Video</span><span>Effects</span></div><button class="provider-select" type="button" data-select-provider="pika">Set as preferred engine</button></article>
+        </div>
+        <div class="panel hub-preference"><div><span class="panel-kicker">YOUR PREFERENCE</span><h2 id="preferredProvider">No preferred engine selected</h2><p id="providerPreferenceNote">Choose a provider to save it as your preferred starting point. This does not connect an account or start a paid generation.</p></div><span class="preference-mark">✧</span></div>
+        <div class="hub-footnote"><b>Integration status matters.</b> These are provider options in the planning catalog, not live connections. Each integration will need secure server-side credentials, provider-specific controls, clear pricing and an end-to-end test before it is marked available.</div>
+      </section>
 
       <section class="screen" id="screen-image-studio">
         <div class="page-heading"><div class="eyebrow">VISUAL DEVELOPMENT · STILL IMAGE</div><h1>Image <em>Studio</em></h1><p>Build production-ready image briefs with photographic direction, lens choices, lighting and continuity notes.</p></div>
