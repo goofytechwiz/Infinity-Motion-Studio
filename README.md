@@ -12,12 +12,15 @@ A cinematic, mobile-friendly foundation for a connected browser-based creative s
 - Save project briefs in browser local storage and image references in IndexedDB.
 - Copy a formatted creative brief.
 - Reduced-motion toggle and system reduced-motion support.
+- Voice-over recorder with microphone capture, playback, and local project storage.
+- Character performance workspace with dialogue/emotion cues, local microphone recording, and optional browser/device speech preview.
+- Motion Capture workspace with camera recording plus optional MediaPipe Pose Landmarker tracking (33 2D body landmarks) and downloadable timestamped landmark data.
 
 ## Storage and privacy
 Project briefs are stored in local browser storage. Reference images are stored in IndexedDB on the current browser/device. They are not uploaded or synced to another device. Clearing browser site data can remove locally stored projects and images. Export/backup and cloud sync are not implemented yet.
 
 ## Important limitations
-AI image generation, image editing, image-to-video, animation, voice, music, and final film export are not connected in this version. The Creation Lab prepares the creative foundation and gathers references; it does not claim to generate media. No paid generation service is connected.
+AI image generation, image editing, image-to-video, music generation, and final film export are not connected in this version. Voice recording uses the device microphone. Character speech preview uses voices supplied by the browser/device; it is not AI voice generation or voice cloning. Motion tracking estimates 33 body landmarks in 2D using MediaPipe Pose Landmarker Lite in the browser; it does not yet create a 3D skeleton or automatically animate/retarget a 3D character. The pose model and vision runtime are loaded from public CDNs when the user enables tracking. No paid generation service is connected.
 
 ## Run
 Open `index.html` in a modern browser, or publish the repository root with GitHub Pages.
@@ -36,3 +39,11 @@ The static GitHub Pages app builds prompts, stores local project references, and
 - Google's current help/pricing pages list 50 free Flow credits per day for eligible non-subscribers. Basic image generation is available without a subscription; video generation may be unavailable during peak hours. Eligibility, regional access, credit costs, and limits can change.
 - To use image-to-video, upload the image separately into Google Flow. An image uploaded to this studio remains local and is not transmitted to Google.
 - Actual generation occurs on Google's service, not inside this static GitHub Pages app. No provider API key, paid API, or subscription is configured by this project.
+
+
+## Voice and motion workspaces
+- **Voice-over Studio:** Records narration using the browser microphone, previews takes, and saves audio locally to a selected project.
+- **Voice Acting Studio:** Builds character dialogue cues with emotion and delivery notes, previews lines using available device speech voices, and records the user's own performance. Device speech voices vary by browser and operating system; preview speech is not exported as an audio file.
+- **Motion Capture Studio:** Records camera reference video. When explicitly enabled, MediaPipe Pose Landmarker Lite estimates 33 2D body landmarks in the browser and draws a live skeleton overlay. Timestamped normalized landmark coordinates can be saved as a pose JSON file alongside the recorded clip.
+- Camera and microphone access require browser permission and a secure context (GitHub Pages HTTPS). Camera remains off until the user enables it. Pose tracking requires an internet connection on first load to fetch the public model/runtime; inference is performed locally in the browser.
+- True 3D motion capture, skeletal retargeting, automatic character animation, AI voice generation/cloning, multi-track audio mixing, and final film rendering are not implemented yet.
