@@ -1,198 +1,166 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#070914">
-<meta name="description" content="Infinity Motion Studio — Where Imagination Becomes Cinema."><title>Infinity Motion Studio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css"><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script><script src="app.js?v=navigation-fix-20261129-1" defer></script><script src="navigation.js?v=universal-navigation-20261129-2" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="Infinity Motion Studio — a cinematic workspace for building films, worlds, characters and motion.">
+  <title>Infinity Motion Studio — Production Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=first-light-20261129">
+  <script src="app.js?v=first-light-20261129" defer></script>
 </head>
 <body>
-<div class="ambient ambient-one"></div><div class="ambient ambient-two"></div><canvas id="starfield" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div>
-<header class="topbar">
-<a class="brand" href="#" id="brandHome" aria-label="Infinity Motion Studio home"><span class="brand-mark">∞</span><span class="brand-copy"><strong>INFINITY</strong><small>MOTION STUDIO</small></span></a>
-<div class="topbar-right"><span class="status-dot"></span><span class="status-text">CREATIVE SPACE ONLINE</span><button class="sound-toggle" id="motionToggle" type="button" aria-pressed="false">✦ <span>Effects</span></button></div>
-</header>
-<main>
-<section class="entrance" id="entrance" aria-labelledby="heroTitle">
-<div class="orbit orbit-a"></div><div class="orbit orbit-b"></div>
-<div class="hero-content"><div class="eyebrow"><span></span> YOUR CREATIVE UNIVERSE AWAITS <span></span></div>
-<div class="infinity-emblem" aria-hidden="true"><span>∞</span><i></i></div><p class="overline">WELCOME TO</p>
-<h1 id="heroTitle">INFINITY <span>MOTION</span><br>STUDIO</h1><p class="hero-subtitle">Where imagination becomes <em>cinema.</em></p>
-<p class="hero-description">Create worlds. Shape stories. Bring your imagination to life.</p>
-<button class="enter-button" id="enterButton" type="button"><span class="button-shine"></span><span>ENTER THE STUDIO</span><span class="enter-arrow">↗</span></button>
-<div class="hero-foot"><span>CREATE WITHOUT LIMITS</span><span class="foot-line"></span><span>IMAGINE WHAT'S NEXT</span></div></div>
-<div class="corner-note">IMS <span>•</span> EST. IN POSSIBILITY</div><div class="scroll-cue"><span></span> A NEW CREATIVE EXPERIENCE</div>
-</section>
-<section class="workspace hidden" id="workspace" aria-labelledby="workspaceTitle">
-<div class="workspace-heading"><div><p class="eyebrow left-eyebrow">THE CREATIVE FLOOR</p><h2 id="workspaceTitle">Your next story<br><span>starts here.</span></h2></div><button class="back-button" id="backButton" type="button">← <span>Entrance</span></button></div>
-<div class="welcome-panel"><div class="welcome-copy"><span class="panel-kicker">INFINITY MOTION STUDIO</span><h3>What will you create?</h3><p>Start with an idea, an image, or a script. Build the creative foundation for your next production.</p></div><button class="new-project" id="newProject" type="button"><span>＋</span> START A PROJECT</button></div>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#home" aria-label="Infinity Motion Studio home">
+        <span class="brand-mark">∞</span><span class="brand-copy"><b>INFINITY</b><small>MOTION STUDIO</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#home" data-route="home"><span>⌂</span>Overview</a>
+        <a class="nav-link" href="#productions" data-route="productions"><span>▤</span>Productions</a>
+        <a class="nav-link" href="#create" data-route="create"><span>✦</span>Creation Lab</a>
+        <a class="nav-link" href="#storyboard" data-route="storyboard"><span>▧</span>Storyboards</a>
+        <a class="nav-link" href="#characters" data-route="characters"><span>♙</span>Characters</a>
+        <a class="nav-link" href="#motion" data-route="motion"><span>◉</span>Motion Capture</a>
+        <a class="nav-link" href="#sound" data-route="sound"><span>♫</span>Audio & Voice</a>
+        <a class="nav-link" href="#library" data-route="library"><span>▣</span>Media Library</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="storage-card"><span class="live-dot"></span><div><b>Local workspace</b><small>Your projects stay on this device</small></div></div>
+        <a class="nav-link" href="#settings" data-route="settings"><span>⚙</span>Settings</a>
+        <div class="sidebar-foot">DREAM THE IMPOSSIBLE.<br><b>MAKE IT REAL.</b></div>
+      </div>
+    </aside>
 
-<div class="media-launch-grid">
-<button class="media-launch image-launch" id="openImageStudio" type="button"><span class="media-launch-icon">✧</span><span class="media-launch-copy"><small>CREATE STILL IMAGERY</small><strong>IMAGE STUDIO</strong><em>Build detailed image-generation prompts and creative directions.</em></span><b>↗</b></button>
-<button class="media-launch video-launch" id="openVideoStudio" type="button"><span class="media-launch-icon">▶</span><span class="media-launch-copy"><small>CREATE MOVING PICTURES</small><strong>VIDEO STUDIO</strong><em>Design cinematic motion, camera direction, and scene prompts.</em></span><b>↗</b></button>
-</div>
-<div class="production-tools-grid" aria-label="Production tools">
-<button class="production-tool voice-tool" id="openVoiceStudio" type="button"><span class="tool-symbol">♫</span><span><small>RECORD & BUILD NARRATION</small><strong>VOICE-OVER STUDIO</strong><em>Record narration and keep audio takes with your project.</em></span><b>↗</b></button>
-<button class="production-tool acting-tool" id="openActingStudio" type="button"><span class="tool-symbol">◉</span><span><small>PERFORM CHARACTER DIALOGUE</small><strong>VOICE ACTING STUDIO</strong><em>Shape character lines, emotions, and recorded performances.</em></span><b>↗</b></button>
-<button class="production-tool capture-tool" id="openMotionStudio" type="button"><span class="tool-symbol">✺</span><span><small>CAPTURE YOUR MOVEMENT</small><strong>MOTION CAPTURE STUDIO</strong><em>Record body movement from your device camera for animation reference.</em></span><b>↗</b></button>
-<button class="production-tool character-tool" id="openCharacterStudio" type="button"><span class="tool-symbol">♙</span><span><small>IMPORT & PREVIEW 3D MODELS</small><strong>3D CHARACTER STUDIO</strong><em>Bring a GLB or GLTF character into your creative project.</em></span><b>↗</b></button>
-</div>
-<div class="section-label"><span>THE PRODUCTION JOURNEY</span><i></i><small>YOUR WORKFLOW</small></div>
-<div class="workflow-grid">
-<article class="workflow-card card-create active-card"><span class="card-number">01</span><span class="card-icon">✧</span><h3>Create</h3><p>Begin with an idea, image, or script.</p><button class="card-action" id="openCreate">OPEN CREATION LAB ↗</button></article>
-<article class="workflow-card card-develop"><span class="card-number">02</span><span class="card-icon">◇</span><h3>Develop</h3><p>Shape characters, scenes, and storyboards.</p><button class="card-action" id="openDevelop">OPEN DEVELOPMENT STUDIO ↗</button></article>
-<article class="workflow-card card-animate"><span class="card-number">03</span><span class="card-icon">✺</span><h3>Animate</h3><p>Bring images and characters into motion.</p><span class="card-state">PLANNED</span></article>
-<article class="workflow-card card-direct"><span class="card-number">04</span><span class="card-icon">◎</span><h3>Direct</h3><p>Guide the camera, shots, and visual effects.</p><span class="card-state">PLANNED</span></article>
-<article class="workflow-card card-sound"><span class="card-number">05</span><span class="card-icon">♫</span><h3>Sound</h3><p>Build dialogue, voice, music, and atmosphere.</p><span class="card-state">PLANNED</span></article>
-<article class="workflow-card card-produce"><span class="card-number">06</span><span class="card-icon">▣</span><h3>Produce</h3><p>Bring every element together into a film.</p><span class="card-state">PLANNED</span></article>
-</div>
-<section class="projects-area"><div class="section-label"><span>YOUR PROJECTS</span><i></i><small>STORED ON THIS DEVICE</small></div><div id="projectList" class="project-list"></div></section>
-<footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>CREATE THE IMPOSSIBLE.</span></footer>
-</section>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">∞</span><b>INFINITY MOTION</b></div>
+        <div class="breadcrumb"><span>STUDIO</span><i>/</i><b id="currentSection">Overview</b></div>
+        <div class="top-actions"><span class="autosave"><span class="live-dot"></span> Local workspace</span><button class="avatar" type="button" aria-label="Profile">IM</button></div>
+      </header>
 
-<section class="develop-studio hidden" id="developStudio" aria-labelledby="developTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 02 · STORY & CHARACTER DEVELOPMENT</p><h2 id="developTitle">Development <span>Studio</span></h2><p class="lab-intro">Turn your creative brief into a production plan. Build your cast and map the story one scene at a time.</p></div><button class="back-button" id="developBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="developProjectSelect">WORKING PROJECT</label><select id="developProjectSelect"><option value="">Create a project first</option></select><span id="developProjectStatus">Choose a project to develop its characters and storyboard.</span></div>
-<div class="develop-summary" id="developSummary"><div><small>PROJECT</small><strong>No project selected</strong></div><div><small>CHARACTERS</small><strong id="developCharacterCount">0</strong></div><div><small>SCENES</small><strong id="developSceneCount">0</strong></div></div>
-<div class="develop-columns">
-<section class="develop-panel"><div class="develop-panel-heading"><span class="panel-kicker">01 / CAST DESIGN</span><h3>Character roster</h3><p>Define the people and creatures who belong in your story.</p></div>
-<form id="developCharacterForm" class="develop-form"><label for="developCharacterName">CHARACTER NAME</label><input id="developCharacterName" maxlength="70" placeholder="e.g. The Wanderer" required><div class="field-row"><div><label for="developCharacterRole">ROLE</label><select id="developCharacterRole"><option>Protagonist</option><option>Antagonist</option><option>Supporting character</option><option>Creature / entity</option><option>Background character</option></select></div><div><label for="developCharacterAge">AGE / APPEARANCE</label><input id="developCharacterAge" maxlength="100" placeholder="e.g. Adult, weathered"></div></div><label for="developCharacterDescription">PERSONALITY & VISUAL DESCRIPTION</label><textarea id="developCharacterDescription" rows="3" placeholder="Appearance, personality, motivation, abilities, costume..."></textarea><button class="save-brief" type="submit">ADD CHARACTER <span>＋</span></button></form>
-<div class="develop-list-heading">YOUR CAST <span id="castListCount">0 ENTRIES</span></div><div id="developCharacterList" class="develop-item-list"><p class="empty-reference">Add your first character to begin the cast.</p></div>
-</section>
-<section class="develop-panel storyboard-panel"><div class="develop-panel-heading"><span class="panel-kicker">02 / STORYBOARD BUILDER</span><h3>Scene breakdown</h3><p>Plan the action, camera, dialogue, and pacing of each scene.</p></div>
-<form id="developSceneForm" class="develop-form"><label for="developSceneTitle">SCENE TITLE</label><input id="developSceneTitle" maxlength="90" placeholder="e.g. The Door Beneath the House" required><div class="field-row"><div><label for="developSceneLocation">LOCATION</label><input id="developSceneLocation" maxlength="100" placeholder="Abandoned house"></div><div><label for="developSceneDuration">ESTIMATED LENGTH</label><select id="developSceneDuration"><option>10–20 seconds</option><option>20–45 seconds</option><option>45–90 seconds</option><option>1–3 minutes</option><option>3–5 minutes</option><option>5+ minutes</option></select></div></div><label for="developSceneAction">WHAT HAPPENS?</label><textarea id="developSceneAction" rows="3" placeholder="Describe the important beats and what the audience sees..."></textarea><div class="field-row"><div><label for="developSceneCamera">CAMERA / SHOT</label><select id="developSceneCamera"><option>Wide establishing shot</option><option>Medium shot</option><option>Close-up</option><option>Extreme close-up</option><option>Over-the-shoulder</option><option>Tracking shot</option><option>POV shot</option><option>Overhead / aerial</option></select></div><div><label for="developSceneMood">MOOD</label><select id="developSceneMood"><option>Tense</option><option>Mysterious</option><option>Emotional</option><option>Hopeful</option><option>Action / energetic</option><option>Quiet / reflective</option><option>Unsettling</option><option>Triumphant</option></select></div></div><label for="developSceneDialogue">DIALOGUE / SOUND NOTES <span class="optional">OPTIONAL</span></label><textarea id="developSceneDialogue" rows="2" placeholder="Dialogue, narration, music, or sound effects..."></textarea><button class="save-brief" type="submit">ADD STORYBOARD SCENE <span>＋</span></button></form>
-<div class="develop-list-heading">YOUR STORYBOARD <span id="storyboardListCount">0 SCENES</span></div><div id="developSceneList" class="develop-item-list"><p class="empty-reference">Your planned scenes will appear here in sequence.</p></div>
-</section></div>
-<div class="develop-export-row"><div><strong>YOUR STORY, ORGANIZED.</strong><p>Export the current cast and scene breakdown as a text document to share or use during production.</p></div><button class="quiet-button" id="exportDevelopment" type="button">EXPORT DEVELOPMENT NOTES ↓</button></div>
-<footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>EVERY GREAT FILM STARTS WITH A PLAN.</span></footer>
-</section>
+      <section class="screen active" id="screen-home">
+        <div class="welcome-row">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> YOUR CREATIVE UNIVERSE</div><h1>Make something<br><em>unforgettable.</em></h1><p class="lead">One workspace for the worlds, stories, characters and films you imagine.</p></div>
+          <div class="hero-orbit" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-core">∞</div><span class="orbit-star star-a">✦</span><span class="orbit-star star-b">✧</span></div>
+        </div>
+        <div class="quick-actions">
+          <button class="primary-btn" type="button" data-action="new-project"><span>＋</span> New production</button>
+          <a class="secondary-btn" href="#create">Open Creation Lab <span>↗</span></a>
+        </div>
+        <div class="section-heading"><div><div class="eyebrow">YOUR WORK</div><h2>Production desk</h2></div><a href="#productions" class="text-link">View all productions ↗</a></div>
+        <div class="project-grid" id="homeProjects"><div class="empty-card"><span class="empty-icon">✧</span><h3>Your next film starts here.</h3><p>Create a production to bring its ideas, scenes and assets together.</p><button class="text-button" type="button" data-action="new-project">＋ Create your first production</button></div></div>
+        <div class="section-heading journey-heading"><div><div class="eyebrow">THE CREATIVE PIPELINE</div><h2>From first idea to final frame</h2></div></div>
+        <div class="pipeline">
+          <a href="#create" class="pipeline-step"><span class="step-number">01</span><span class="step-icon">✦</span><b>Create</b><small>Shape the concept</small><i>↗</i></a>
+          <a href="#storyboard" class="pipeline-step"><span class="step-number">02</span><span class="step-icon">▧</span><b>Develop</b><small>Build the story</small><i>↗</i></a>
+          <a href="#characters" class="pipeline-step"><span class="step-number">03</span><span class="step-icon">♙</span><b>Design</b><small>Define your cast</small><i>↗</i></a>
+          <a href="#motion" class="pipeline-step"><span class="step-number">04</span><span class="step-icon">◉</span><b>Animate</b><small>Capture movement</small><i>↗</i></a>
+          <a href="#sound" class="pipeline-step"><span class="step-number">05</span><span class="step-icon">♫</span><b>Sound</b><small>Give it a voice</small><i>↗</i></a>
+          <a href="#library" class="pipeline-step"><span class="step-number">06</span><span class="step-icon">▣</span><b>Produce</b><small>Gather your assets</small><i>↗</i></a>
+        </div>
+      </section>
 
-<section class="creation-lab hidden" id="creationLab" aria-labelledby="labTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 01 · CREATE</p><h2 id="labTitle">Creation <span>Lab</span></h2><p class="lab-intro">Every film begins somewhere. Capture the idea, gather your visual references, and shape the creative direction.</p></div><button class="back-button" id="labBack" type="button">← <span>Studio</span></button></div>
-<div class="lab-layout">
-<form class="brief-panel" id="briefForm">
-<div class="panel-heading"><span class="panel-kicker">01 / PROJECT FOUNDATION</span><h3>Build your creative brief</h3><p>Give your idea a name and describe the world you want to create.</p></div>
-<label for="projectName">PROJECT TITLE</label><input id="projectName" name="projectName" maxlength="80" placeholder="e.g. The Last Light of Ashen Falls" required>
-<label for="concept">YOUR IDEA</label><textarea id="concept" name="concept" rows="5" placeholder="Describe the story, scene, character, or image in your imagination..." required></textarea>
-<div class="field-row"><div><label for="format">PROJECT TYPE</label><select id="format"><option>Film / Cinematic Scene</option><option>Animation</option><option>Character Concept</option><option>Environment / World</option><option>Music Video</option><option>Commercial</option><option>Game Cinematic</option><option>Other</option></select></div><div><label for="aspect">FRAME FORMAT</label><select id="aspect"><option>16:9 · Widescreen</option><option>9:16 · Vertical</option><option>1:1 · Square</option><option>2.39:1 · CinemaScope</option><option>4:3 · Classic</option></select></div></div>
-<label for="visualStyle">VISUAL DIRECTION</label><select id="visualStyle"><option>Cinematic realism</option><option>Photorealistic fantasy</option><option>Dark fantasy</option><option>Science fiction</option><option>Stylized animation</option><option>Horror / suspense</option><option>Documentary</option><option>Dreamlike / surreal</option><option>My own direction</option></select>
-<label for="scriptText">SCRIPT OR NOTES <span class="optional">OPTIONAL</span></label><textarea id="scriptText" rows="4" placeholder="Add dialogue, scene notes, camera ideas, or anything you don't want to forget..."></textarea>
-<div class="form-actions"><button class="save-brief" type="submit">SAVE CREATIVE BRIEF <span>↗</span></button><button class="quiet-button" type="button" id="copyBrief">COPY BRIEF</button></div>
-<p class="local-note">✦ Your brief is saved in this browser on this device. It is not uploaded to a server.</p>
-</form>
-<aside class="reference-panel">
-<div class="panel-heading"><span class="panel-kicker">02 / VISUAL INSPIRATION</span><h3>Reference images</h3><p>Add pictures that help communicate the look, mood, characters, or locations you have in mind.</p></div>
-<label class="upload-zone" for="imageFiles"><span class="upload-icon">＋</span><strong>ADD REFERENCE IMAGES</strong><small>Choose images from your device · JPG, PNG, WEBP</small><input id="imageFiles" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple></label>
-<div id="pendingImages" class="pending-images"><div class="empty-reference">Your visual references will appear here.</div></div>
-<div class="reference-tip"><span>✧</span><p>These are your project references, not AI-generated images. Image generation and image-to-video tools will be connected in a later stage.</p></div>
-</aside>
-</div>
-<div class="saved-project-bar"><span>YOUR SAVED PROJECTS</span><button class="quiet-button" id="labViewProjects" type="button">VIEW PROJECTS ↓</button></div>
-<div id="labSavedProjects" class="lab-saved-projects"></div>
-<footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>IDEAS BECOME WORLDS.</span></footer>
-</section>
+      <section class="screen" id="screen-productions">
+        <div class="page-heading"><div class="eyebrow">YOUR PROJECTS</div><h1>Productions</h1><p>Every film, animation and creative world starts with a production.</p></div>
+        <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="projectSearch" type="search" placeholder="Search productions…" aria-label="Search productions"></div><button class="primary-btn" type="button" data-action="new-project">＋ New production</button></div>
+        <div class="project-grid" id="allProjects"><div class="empty-card"><span class="empty-icon">✧</span><h3>No productions yet</h3><p>Create a production and your creative work will live here.</p><button class="text-button" type="button" data-action="new-project">＋ Start a production</button></div></div>
+      </section>
 
-<section class="media-studio hidden" id="mediaStudio" aria-labelledby="mediaTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">INFINITY MOTION STUDIO · CREATIVE TOOLS</p><h2 id="mediaTitle">Media <span>Studio</span></h2><p class="lab-intro">Choose your creative format. Build a detailed generation prompt, shape the visual direction, and keep your prompt with your project.</p></div><button class="back-button" id="mediaBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="mediaProjectSelect">WORKING PROJECT</label><select id="mediaProjectSelect"><option value="">Create a project first</option></select><span id="mediaProjectStatus">Choose a saved project to keep your creative directions together.</span></div>
-<div class="media-tabs" role="tablist" aria-label="Media type"><button class="media-tab selected" id="imageTab" type="button" role="tab" aria-selected="true">✧ IMAGE STUDIO</button><button class="media-tab" id="videoTab" type="button" role="tab" aria-selected="false">▶ VIDEO STUDIO</button></div>
-<div class="free-route-panel">
-  <div class="free-route-heading"><span class="panel-kicker">FREE-FIRST GENERATION ROUTE</span><strong>Create with Google Flow — no subscription required to try it.</strong><p>Infinity Motion Studio prepares and saves your creative direction. Google Flow is where the actual image or video is generated.</p></div>
-  <div class="free-route-steps">
-    <div><b>01</b><strong>Build your prompt</strong><span>Describe your image or video below, then copy the finished prompt.</span></div>
-    <div><b>02</b><strong>Open Google Flow</strong><span>Paste the prompt there. For image-to-video, upload the source image into Flow too.</span></div>
-    <div><b>03</b><strong>Generate & save</strong><span>Create with your available credits, then save the result to your device.</span></div>
+      <section class="screen" id="screen-create">
+        <div class="page-heading"><div class="eyebrow">STAGE 01 · CONCEPT & DIRECTION</div><h1>Creation <em>Lab</em></h1><p>Turn the idea in your head into a clear creative brief.</p></div>
+        <div class="studio-layout">
+          <div class="panel form-panel"><div class="panel-title"><div><span class="panel-kicker">THE STARTING POINT</span><h2>Creative brief</h2></div><span class="panel-symbol">✦</span></div>
+            <form id="briefForm">
+              <label>Production<select id="briefProject" required></select></label>
+              <label>Project title<input id="briefTitle" maxlength="90" placeholder="Give your idea a name" required></label>
+              <div class="field-row"><label>Format<select id="briefFormat"><option>Feature film</option><option>Short film</option><option>Series</option><option>Animation</option><option>Game cinematic</option><option>Music video</option><option>Other</option></select></label><label>Frame shape<select id="briefRatio"><option>16:9 Widescreen</option><option>2.39:1 Cinema</option><option>9:16 Vertical</option><option>1:1 Square</option><option>4:3 Classic</option></select></label></div>
+              <label>Core idea<textarea id="briefConcept" rows="4" placeholder="What is this story about? What makes it different?" required></textarea></label>
+              <label>Visual world<textarea id="briefVisual" rows="3" placeholder="Describe the atmosphere, colors, locations and visual style…"></textarea></label>
+              <label>Story notes<textarea id="briefNotes" rows="4" placeholder="Characters, key moments, themes, inspiration…"></textarea></label>
+              <button class="primary-btn full-btn" type="submit">Save creative brief <span>↗</span></button>
+            </form>
+          </div>
+          <aside class="side-note"><div class="note-art">∞</div><span class="panel-kicker">A NOTE FROM THE STUDIO</span><h3>Dream beyond the frame.</h3><p>This is your creative foundation. Keep it simple at first. You can expand the world as the production takes shape.</p><div class="note-rule"></div><small>YOUR IDEA. YOUR WORLD. YOUR FILM.</small></aside>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-storyboard">
+        <div class="page-heading"><div class="eyebrow">STAGE 02 · STORY & STRUCTURE</div><h1>Storyboard <em>Studio</em></h1><p>Break your story into scenes and map the visual journey.</p></div>
+        <div class="toolbar"><label class="compact-select">Production<select id="storyProject"></select></label><button class="secondary-btn" type="button" data-action="export-scenes">Export scene list ↗</button></div>
+        <div class="studio-layout">
+          <div class="panel"><div class="panel-title"><div><span class="panel-kicker">SCENE BREAKDOWN</span><h2>Build your sequence</h2></div><span class="count-pill" id="sceneCount">0 scenes</span></div>
+            <form id="sceneForm" class="stack-form"><label>Scene title<input id="sceneTitle" placeholder="e.g. The arrival" required></label><div class="field-row"><label>Location<input id="sceneLocation" placeholder="Where does it happen?"></label><label>Time / mood<input id="sceneMood" placeholder="Night, tense…"></label></div><label>What happens?<textarea id="sceneAction" rows="3" placeholder="Describe the action, camera idea or key story beat…"></textarea></label><button class="primary-btn" type="submit">＋ Add scene</button></form>
+            <div id="sceneList" class="scene-list"><div class="quiet-empty">Your scenes will appear here.</div></div>
+          </div>
+          <aside class="side-note scene-tip"><div class="note-art">▧</div><span class="panel-kicker">STORY RHYTHM</span><h3>Think in moments.</h3><p>Each scene should move the story, reveal something about a character, or create an emotion in the audience.</p></aside>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-characters">
+        <div class="page-heading"><div class="eyebrow">STAGE 03 · CAST & DESIGN</div><h1>Character <em>Workshop</em></h1><p>Build a cast with clear identities, motivations and visual direction.</p></div>
+        <div class="studio-layout">
+          <div class="panel"><div class="panel-title"><div><span class="panel-kicker">CAST DIRECTORY</span><h2>Your characters</h2></div><span class="count-pill" id="castCount">0 characters</span></div>
+            <form id="characterForm" class="stack-form"><label>Production<select id="characterProject"></select></label><div class="field-row"><label>Character name<input id="characterName" placeholder="Name" required></label><label>Role<input id="characterRole" placeholder="Lead, villain, ally…"></label></div><label>Personality & motivation<textarea id="characterBio" rows="3" placeholder="What do they want? What stands in their way?"></textarea></label><label>Visual direction<textarea id="characterLook" rows="2" placeholder="Appearance, clothing, silhouette, signature details…"></textarea></label><button class="primary-btn" type="submit">＋ Add character</button></form>
+            <div id="characterList" class="character-list"><div class="quiet-empty">Your cast will appear here.</div></div>
+          </div>
+          <aside class="side-note"><div class="note-art">♙</div><span class="panel-kicker">CHARACTER DESIGN</span><h3>Make them memorable.</h3><p>Give every character a point of view, a visual identity and a reason to be in the story.</p></aside>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-motion">
+        <div class="page-heading"><div class="eyebrow">STAGE 04 · MOVEMENT & PERFORMANCE</div><h1>Motion <em>Capture</em></h1><p>Prepare movement references and performance recordings for your characters.</p></div>
+        <div class="feature-grid">
+          <article class="feature-card feature-wide"><div class="feature-icon">◉</div><span class="panel-kicker">CAMERA CAPTURE</span><h2>Record a movement reference</h2><p>Use your device camera to record a reference clip. Camera access starts only when you press Enable camera.</p><video id="motionPreview" playsinline muted></video><div class="button-row"><button class="secondary-btn" type="button" data-action="enable-camera">Enable camera</button><button class="primary-btn" type="button" data-action="record-motion" disabled>● Record</button><button class="secondary-btn" type="button" data-action="stop-motion" disabled>Stop</button></div><p class="micro-copy" id="motionStatus">Camera is off.</p></article>
+          <article class="feature-card"><div class="feature-icon">♧</div><span class="panel-kicker">MOTION DATA</span><h2>Pose tracking</h2><p>Pose estimation and exportable motion data are not connected in this fresh build yet. This space is reserved for the tracking pipeline.</p><span class="status-label">Planned integration</span></article>
+          <article class="feature-card"><div class="feature-icon">♙</div><span class="panel-kicker">PERFORMANCE</span><h2>Character movement</h2><p>Movement clips can later be linked to character rigs for animation and retargeting.</p><span class="status-label">Planned integration</span></article>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-sound">
+        <div class="page-heading"><div class="eyebrow">STAGE 05 · SOUND & PERFORMANCE</div><h1>Audio <em>Stage</em></h1><p>Record voice-over, capture character performances and plan your sound world.</p></div>
+        <div class="studio-layout">
+          <div class="panel"><div class="panel-title"><div><span class="panel-kicker">VOICE RECORDING</span><h2>Record a take</h2></div><span class="panel-symbol">♫</span></div><label>Take name<input id="takeName" placeholder="e.g. Opening narration"></label><div class="recorder-display"><span class="record-dot"></span><b id="recordStatus">Ready to record</b><small id="recordTimer">00:00</small></div><div class="button-row"><button class="primary-btn" type="button" data-action="start-audio">● Start recording</button><button class="secondary-btn" type="button" data-action="stop-audio" disabled>Stop take</button></div><audio id="audioPlayback" controls hidden></audio><p class="micro-copy" id="audioStatus">Microphone permission is requested only when you start recording. Takes remain in this browser session.</p></div>
+          <aside class="side-note"><div class="note-art">♫</div><span class="panel-kicker">SOUND DESIGN</span><h3>Sound creates the world.</h3><p>Plan dialogue, ambience, music and effects as part of the storytelling—not as an afterthought.</p><div class="note-rule"></div><small>AI VOICE GENERATION IS NOT CONNECTED YET.</small></aside>
+        </div>
+      </section>
+
+      <section class="screen" id="screen-library">
+        <div class="page-heading"><div class="eyebrow">YOUR PRODUCTION ASSETS</div><h1>Media <em>Library</em></h1><p>A clear home for the visual and audio ingredients of your productions.</p></div>
+        <div class="panel upload-panel"><div><span class="panel-kicker">IMPORT MEDIA</span><h2>Bring your references together</h2><p>Choose images, video or audio files from your device. This first version previews files locally; it does not upload them to a server.</p></div><label class="upload-zone"><input id="assetInput" type="file" accept="image/*,video/*,audio/*" multiple><span class="upload-symbol">＋</span><b>Choose media files</b><small>Images · Video · Audio</small></label></div>
+        <div id="assetGrid" class="asset-grid"><div class="quiet-empty">No media imported in this session.</div></div>
+      </section>
+
+      <section class="screen" id="screen-settings">
+        <div class="page-heading"><div class="eyebrow">STUDIO PREFERENCES</div><h1>Settings</h1><p>Manage your local workspace and understand where your work is stored.</p></div>
+        <div class="panel settings-panel"><h2>Workspace storage</h2><p>Production details are saved in this browser on this device. They are not synced to GitHub or a cloud account.</p><button class="secondary-btn" type="button" data-action="export-backup">Export workspace backup</button><div class="note-rule"></div><h2>About this build</h2><p>This is a fresh, functional foundation. Actual AI image/video generation, advanced 3D animation, pose retargeting and AI voice generation require separate integrations and are not represented as working features here.</p><span class="status-label">Fresh foundation · Version 1</span></div>
+      </section>
+
+      <footer class="main-footer"><span>∞ INFINITY MOTION STUDIO</span><span>CREATE THE IMPOSSIBLE.</span></footer>
+    </main>
   </div>
-  <div class="free-route-footer"><span>Google currently lists 50 free Flow credits per day. Video generation may be restricted at peak times; image generation remains available. Limits can change.</span><a href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">OPEN GOOGLE FLOW ↗</a></div>
-</div>
-<div class="media-source-panel">
-  <div class="media-source-copy"><span class="panel-kicker">VISUAL SOURCE · IMAGE UPLOAD</span><strong>Bring your finished media back into the studio.</strong><small>Import an image or finished video from your phone or computer. Preview it here and save it to this project's media library.</small></div>
-  <label class="media-upload-button" for="mediaSourceFile">＋ IMPORT IMAGE OR VIDEO<input id="mediaSourceFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm,video/quicktime"></label>
-  <div class="media-source-preview" id="mediaSourcePreview"><span>No image selected yet.</span></div>
-  <div class="media-asset-library"><label for="savedAssetSelect">OR CHOOSE MEDIA ALREADY SAVED TO THIS PROJECT</label><select id="savedAssetSelect"><option value="">No saved images found</option></select></div>
-  <div class="media-source-actions"><button class="quiet-button" id="saveSourceImage" type="button" disabled>SAVE MEDIA TO PROJECT</button><button class="quiet-button" id="useSourceInVideo" type="button" disabled>USE AS VIDEO REFERENCE ↗</button></div>
-  <p class="local-note">This upload stays in this browser. To use it for image-to-video generation, upload the same image separately inside Google Flow.</p>
-</div>
-<div class="media-workbench" id="imageWorkbench">
-<div class="media-form-panel"><span class="panel-kicker">01 / IMAGE CREATION</span><h3>Describe the image.</h3><p>Build the subject, setting, style, and visual details of a still image.</p>
-<label for="imageSubject">WHAT SHOULD WE SEE?</label><textarea id="imageSubject" rows="4" placeholder="A lone explorer standing before an ancient city hidden in a vast mountain valley..."></textarea>
-<div class="field-row"><div><label for="imageStyle">ART DIRECTION</label><select id="imageStyle"><option>Cinematic photorealism</option><option>Photorealistic fantasy</option><option>Dark fantasy</option><option>Science fiction</option><option>Stylized 3D animation</option><option>Anime-inspired illustration</option><option>Painterly concept art</option><option>Horror / suspense</option><option>Documentary photography</option></select></div><div><label for="imageAspect">IMAGE FORMAT</label><select id="imageAspect"><option>16:9 widescreen</option><option>9:16 vertical</option><option>1:1 square</option><option>2.39:1 cinematic</option><option>4:3 classic</option></select></div></div>
-<div class="field-row"><div><label for="imageLighting">LIGHTING</label><select id="imageLighting"><option>Dramatic cinematic lighting</option><option>Soft natural light</option><option>Golden hour</option><option>Moonlight and atmospheric fog</option><option>Neon / bioluminescent glow</option><option>High contrast chiaroscuro</option><option>Dreamlike ethereal light</option></select></div><div><label for="imageCamera">COMPOSITION</label><select id="imageCamera"><option>Wide establishing shot</option><option>Medium cinematic shot</option><option>Close-up portrait</option><option>Extreme close-up detail</option><option>Low-angle hero shot</option><option>Overhead / aerial view</option><option>Symmetrical centered frame</option></select></div></div>
-<label for="imageDetails">EXTRA DETAILS <span class="optional">OPTIONAL</span></label><textarea id="imageDetails" rows="3" placeholder="Color palette, textures, atmosphere, costume, environment details..."></textarea>
-<label for="imageAvoid">THINGS TO AVOID <span class="optional">OPTIONAL</span></label><input id="imageAvoid" placeholder="Text, watermark, blurry details, extra limbs...">
-<button class="save-brief media-build" id="buildImagePrompt" type="button">BUILD IMAGE PROMPT <span>✧</span></button>
-</div>
-<aside class="media-output-panel"><span class="panel-kicker">02 / YOUR CREATIVE PROMPT</span><h3>Image direction</h3><div class="prompt-output" id="imagePromptOutput">Your finished image prompt will appear here.</div><button class="quiet-button copy-prompt" id="copyImagePrompt" type="button" disabled>COPY IMAGE PROMPT</button><a class="external-creation-link" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">OPEN GOOGLE FLOW TO CREATE IMAGE ↗</a><button class="quiet-button save-media-prompt" id="saveImagePrompt" type="button" disabled>SAVE TO PROJECT</button><button class="quiet-button handoff-prompt" id="sendImageToVideo" type="button" disabled>USE THIS IMAGE DIRECTION IN VIDEO STUDIO ↗</button><p class="local-note">This creates a ready-to-use prompt. Copy it into Google Flow to generate the actual image; generation happens there, not inside this studio.</p></aside>
-</div>
-<div class="media-workbench hidden" id="videoWorkbench">
-<div class="media-form-panel"><span class="panel-kicker">01 / VIDEO CREATION</span><h3>Bring the scene to life.</h3><p>Describe what happens, how the camera moves, and the feeling of the finished shot.</p>
-<label for="videoScene">SCENE DESCRIPTION</label><textarea id="videoScene" rows="4" placeholder="A mysterious figure walks through a rain-soaked neon street as distant lightning illuminates the skyline..."></textarea>
-<label for="videoAction">SUBJECT MOVEMENT / ACTION</label><textarea id="videoAction" rows="2" placeholder="The figure walks slowly toward camera; coat moves in the wind; reflections ripple in puddles..."></textarea>
-<div class="field-row"><div><label for="videoStyle">VISUAL STYLE</label><select id="videoStyle"><option>Cinematic realism</option><option>Photorealistic fantasy</option><option>Dark fantasy</option><option>Science fiction</option><option>Stylized animation</option><option>Horror / suspense</option><option>Dreamlike / surreal</option></select></div><div><label for="videoAspect">FRAME FORMAT</label><select id="videoAspect"><option>16:9 widescreen</option><option>9:16 vertical</option><option>1:1 square</option><option>2.39:1 cinematic</option></select></div></div>
-<div class="field-row"><div><label for="videoCamera">CAMERA MOVEMENT</label><select id="videoCamera"><option>Slow cinematic dolly forward</option><option>Tracking shot following subject</option><option>Slow orbit around subject</option><option>Crane / sweeping reveal</option><option>Handheld documentary movement</option><option>Locked-off static camera</option><option>Slow pull-back</option><option>FPV / dynamic movement</option></select></div><div><label for="videoLength">SHOT LENGTH</label><select id="videoLength"><option>5 seconds</option><option>8 seconds</option><option>10 seconds</option><option>15 seconds</option><option>20 seconds</option><option>30 seconds</option></select></div></div>
-<label for="videoAtmosphere">LIGHT, WEATHER & ATMOSPHERE <span class="optional">OPTIONAL</span></label><textarea id="videoAtmosphere" rows="2" placeholder="Volumetric moonlight, drifting mist, rain, glowing particles..."></textarea>
-<label for="videoAudio">SOUND DIRECTION <span class="optional">OPTIONAL</span></label><input id="videoAudio" placeholder="Distant thunder, footsteps, low cinematic drone...">
-<button class="save-brief media-build" id="buildVideoPrompt" type="button">BUILD VIDEO PROMPT <span>▶</span></button>
-</div>
-<aside class="media-output-panel video-output"><span class="panel-kicker">02 / YOUR CINEMATIC PROMPT</span><h3>Motion direction</h3><div class="prompt-output" id="videoPromptOutput">Your finished video prompt will appear here.</div><button class="quiet-button copy-prompt" id="copyVideoPrompt" type="button" disabled>COPY VIDEO PROMPT</button><a class="external-creation-link video-link" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer">OPEN GOOGLE FLOW TO CREATE VIDEO ↗</a><button class="quiet-button save-media-prompt" id="saveVideoPrompt" type="button" disabled>SAVE TO PROJECT</button><p class="local-note">This creates a ready-to-use video prompt. Copy it into Google Flow to generate the actual video; generation happens there, not inside this studio.</p></aside>
-</div>
-<div class="media-saved-area"><div class="section-label"><span>SAVED CREATIVE DIRECTIONS</span><i></i><small>THIS PROJECT</small></div><div id="mediaSavedPrompts" class="media-saved-prompts"><p class="empty-reference">Choose a project to view saved prompts.</p></div></div>
-<div class="media-library-note"><span>∞</span><p><strong>One connected creative universe.</strong> The same project can use image prompts as visual references for future image-to-video workflows. Generated media and provider connections will be added as separate, clearly identified capabilities.</p></div>
-<footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>IMAGINATION IN MOTION.</span></footer>
-</section>
 
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <a href="#home" data-route="home" class="active"><span>⌂</span><small>Home</small></a>
+    <a href="#productions" data-route="productions"><span>▤</span><small>Projects</small></a>
+    <a href="#create" data-route="create" class="mobile-create"><span>✦</span><small>Create</small></a>
+    <a href="#storyboard" data-route="storyboard"><span>▧</span><small>Story</small></a>
+    <a href="#library" data-route="library"><span>▣</span><small>Library</small></a>
+  </nav>
 
-<section class="production-studio hidden" id="voiceStudio" aria-labelledby="voiceTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 05 · SOUND</p><h2 id="voiceTitle">Voice-Over <span>Studio</span></h2><p class="lab-intro">Record narration, dialogue, and scratch performances directly from your device microphone. Save each take with your project.</p></div><button class="back-button productionBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="voiceProjectSelect">WORKING PROJECT</label><select id="voiceProjectSelect"><option value="">Create a project first</option></select><span id="voiceProjectStatus">Choose a project to organize your recordings.</span></div>
-<div class="production-grid">
-<div class="production-panel"><span class="panel-kicker">01 / RECORDING BOOTH</span><h3>Capture your voice.</h3><label for="voiceTakeName">TAKE NAME</label><input id="voiceTakeName" maxlength="80" placeholder="e.g. Opening narration — take 1"><label for="voiceScript">SCRIPT / PERFORMANCE NOTES</label><textarea id="voiceScript" rows="5" placeholder="Paste your narration or write performance notes here..."></textarea><div class="record-controls"><button class="record-button" id="voiceRecord" type="button">● START RECORDING</button><button class="quiet-button" id="voiceStop" type="button" disabled>STOP</button></div><p class="record-status" id="voiceStatus" aria-live="polite">Microphone access is requested only when you start recording.</p><audio id="voicePreview" controls class="audio-preview hidden"></audio><button class="save-brief save-take" id="saveVoiceTake" type="button" disabled>SAVE AUDIO TAKE TO PROJECT ↗</button></div>
-<aside class="production-panel production-guide"><span class="panel-kicker">02 / PERFORMANCE NOTES</span><h3>Voice direction</h3><p>Use the script notes to guide pacing, tone, and delivery. This recorder captures your own voice; generated AI voices are not connected yet.</p><ul><li>Speak naturally and leave a little silence before and after each line.</li><li>Record separate takes for alternate deliveries.</li><li>Use headphones to reduce playback echo.</li></ul><p class="local-note">Recordings are stored in this browser on this device. They are not uploaded to a server.</p></aside>
-</div><div class="section-label"><span>SAVED AUDIO TAKES</span><i></i><small>THIS PROJECT</small></div><div id="voiceSavedTakes" class="saved-production-list"><p class="empty-reference">Choose a project to view audio takes.</p></div>
-</section>
-<section class="production-studio hidden" id="actingStudio" aria-labelledby="actingTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 05 · CHARACTER PERFORMANCE</p><h2 id="actingTitle">Voice Acting <span>Studio</span></h2><p class="lab-intro">Build a character performance, mark its emotion and delivery, then record the line. Give every character a distinct performance.</p></div><button class="back-button productionBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="actingProjectSelect">WORKING PROJECT</label><select id="actingProjectSelect"><option value="">Create a project first</option></select><span id="actingProjectStatus">Choose a project to organize character performances.</span></div>
-<div class="production-grid">
-<div class="production-panel"><span class="panel-kicker">01 / CHARACTER PERFORMANCE</span><h3>Direct the line.</h3><label for="characterName">CHARACTER NAME</label><input id="characterName" maxlength="60" placeholder="e.g. The Forge Master"><div class="field-row"><div><label for="characterEmotion">EMOTION</label><select id="characterEmotion"><option>Mysterious / restrained</option><option>Angry / explosive</option><option>Fearful / trembling</option><option>Warm / reassuring</option><option>Joyful / excited</option><option>Cold / calculating</option><option>Heartbroken / vulnerable</option><option>Confident / commanding</option></select></div><div><label for="characterDelivery">DELIVERY</label><select id="characterDelivery"><option>Natural conversational</option><option>Whispered</option><option>Shouting</option><option>Slow and deliberate</option><option>Fast and urgent</option><option>Deep theatrical</option><option>Soft and intimate</option></select></div></div><label for="characterLine">DIALOGUE</label><textarea id="characterLine" rows="4" placeholder="Write the exact line this character will speak..."></textarea><label for="actingDeviceVoice">DEVICE VOICE (IF AVAILABLE)</label><select id="actingDeviceVoice"><option value="">Loading available voices…</option></select><button class="quiet-button" id="previewDeviceVoice" type="button">PREVIEW WITH DEVICE VOICE</button><p class="local-note">Uses voices already available in your browser or device. This is a speech preview, not an AI voice clone or downloadable generated audio.</p><button class="quiet-button" id="buildCharacterCue" type="button">BUILD PERFORMANCE CUE</button><div class="prompt-output acting-cue" id="characterCueOutput">Your character direction will appear here.</div><label for="actingTakeName">RECORDING TAKE NAME</label><input id="actingTakeName" maxlength="80" placeholder="e.g. Forge Master — warning"><div class="record-controls"><button class="record-button" id="actingRecord" type="button">● RECORD CHARACTER LINE</button><button class="quiet-button" id="actingStop" type="button" disabled>STOP</button></div><p class="record-status" id="actingStatus" aria-live="polite">Record your own performance for this character.</p><audio id="actingPreview" controls class="audio-preview hidden"></audio><button class="save-brief save-take" id="saveActingTake" type="button" disabled>SAVE CHARACTER TAKE TO PROJECT ↗</button></div>
-<aside class="production-panel production-guide"><span class="panel-kicker">02 / ACTOR'S NOTES</span><h3>Build a believable character.</h3><p>Use the emotion and delivery settings as acting direction. You perform the line yourself; automatic character voice synthesis and voice cloning are not connected.</p><ul><li>Keep a consistent vocal identity across a character's scenes.</li><li>Record alternate emotions as separate takes.</li><li>Leave room for pauses, breaths, and reactions.</li></ul><p class="local-note">Character cues and audio takes are saved locally in this browser.</p></aside>
-</div><div class="section-label"><span>CHARACTER RECORDINGS</span><i></i><small>THIS PROJECT</small></div><div id="actingSavedTakes" class="saved-production-list"><p class="empty-reference">Choose a project to view character takes.</p></div>
-</section>
-<section class="production-studio hidden" id="motionStudio" aria-labelledby="motionTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 03 · MOVEMENT</p><h2 id="motionTitle">Motion Capture <span>Studio</span></h2><p class="lab-intro">Capture a full-body performance on camera as reference footage for animation and character work.</p></div><button class="back-button productionBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="motionProjectSelect">WORKING PROJECT</label><select id="motionProjectSelect"><option value="">Create a project first</option></select><span id="motionProjectStatus">Choose a project to organize motion reference clips.</span></div>
-<div class="motion-notice"><strong>CAMERA CAPTURE + OPTIONAL ON-DEVICE BODY TRACKING</strong><p>The optional tracker estimates 33 body landmarks in 2D on your device and draws a live skeleton overlay. It can save timestamped landmark data for later animation work. It does not yet retarget a 3D character or provide full 3D motion capture.</p></div>
-<div class="production-grid motion-grid"><div class="production-panel"><span class="panel-kicker">01 / PERFORMANCE STAGE</span><h3>Set your camera.</h3><label for="motionTakeName">TAKE NAME</label><input id="motionTakeName" maxlength="80" placeholder="e.g. Character walk cycle — take 1"><div class="camera-stage"><video id="motionCamera" autoplay muted playsinline></video><canvas id="poseOverlay" aria-hidden="true"></canvas><span id="cameraPlaceholder">Your camera preview will appear here.</span></div><div class="record-controls"><button class="quiet-button" id="startCamera" type="button">ENABLE CAMERA</button><button class="quiet-button" id="enablePoseTracking" type="button" disabled>ENABLE BODY TRACKING</button><button class="record-button" id="motionRecord" type="button" disabled>● RECORD MOVEMENT</button><button class="quiet-button" id="motionStop" type="button" disabled>STOP</button></div><p class="record-status" id="motionStatus" aria-live="polite">Camera stays off until you enable it. Use a clear, well-lit space and keep your whole body in frame.</p><p class="record-status" id="poseStatus" aria-live="polite">Optional: load the free on-device pose tracker after enabling the camera.</p><button class="quiet-button" id="savePoseData" type="button" disabled>SAVE BODY TRACKING DATA ↗</button><video id="motionPreview" controls playsinline class="audio-preview hidden"></video><button class="save-brief save-take" id="saveMotionTake" type="button" disabled>SAVE MOVEMENT CLIP TO PROJECT ↗</button></div><aside class="production-panel production-guide"><span class="panel-kicker">02 / CAPTURE GUIDE</span><h3>Prepare your performance.</h3><ul><li>Place your phone far enough away to show your full body.</li><li>Keep your head, hands, feet, and joints visible.</li><li>Use even lighting and avoid a busy background.</li><li>Perform the movement slowly and clearly.</li></ul><p class="local-note">Camera video is recorded and saved on this device. No live feed is sent to a server. True pose tracking and character retargeting are future integrations.</p></aside></div><div class="section-label"><span>SAVED MOVEMENT CLIPS</span><i></i><small>THIS PROJECT</small></div><div id="motionSavedTakes" class="saved-production-list"><p class="empty-reference">Choose a project to view movement clips.</p></div>
-</section>
-
-
-<section class="production-studio hidden character-studio" id="characterStudio" aria-labelledby="characterTitle">
-<div class="lab-heading"><div><p class="eyebrow left-eyebrow">STAGE 02 · CHARACTER DEVELOPMENT</p><h2 id="characterTitle">3D Character <span>Studio</span></h2><p class="lab-intro">Bring a 3D character into your production, inspect its model, and review its included animation clips.</p></div><button class="back-button productionBack" type="button">← <span>Studio</span></button></div>
-<div class="media-project-bar"><label for="characterProjectSelect">WORKING PROJECT</label><select id="characterProjectSelect"><option value="">Create a project first</option></select><span id="characterProjectStatus">Choose a project to organize character models and motion references.</span></div>
-<div class="character-notice"><strong>MODEL PREVIEW · LOCAL IMPORT</strong><p>Import a .glb or .gltf character file. The model is previewed in your browser and can be saved with the selected project. This first stage does not yet rig, edit, or retarget motion onto the character.</p></div>
-<div class="character-layout">
-<div class="character-view-panel">
-<div class="character-view-head"><span class="panel-kicker">01 / CHARACTER VIEWPORT</span><span id="characterViewportStatus">AWAITING MODEL</span></div>
-<div class="character-viewport" id="characterViewport"><canvas id="characterCanvas"></canvas><div class="character-empty" id="characterEmpty"><span>♙</span><strong>Your character will appear here.</strong><small>Import a GLB or GLTF model to begin.</small></div><div class="viewport-crosshair" aria-hidden="true">∞</div></div>
-<div class="character-controls"><button class="quiet-button" id="characterPlay" type="button" disabled>▶ PLAY ANIMATION</button><button class="quiet-button" id="characterReset" type="button" disabled>RESET VIEW</button></div>
-<p class="local-note">Drag to orbit · Scroll or pinch to zoom · Right-drag to pan. WebGL support is required.</p>
-</div>
-<aside class="character-import-panel">
-<span class="panel-kicker">02 / MODEL LIBRARY</span><h3>Import a character.</h3>
-<label class="character-upload" for="characterModelFile">＋ CHOOSE 3D MODEL<input id="characterModelFile" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json"></label>
-<p class="character-file-note">Supported: .glb and .gltf · up to 150 MB. For .gltf files, include referenced texture files in the same folder where possible; a single .glb is easiest.</p>
-<label for="savedCharacterSelect">SAVED MODELS IN THIS PROJECT</label><select id="savedCharacterSelect"><option value="">No saved character models</option></select>
-<button class="quiet-button" id="saveCharacterModel" type="button" disabled>SAVE MODEL TO PROJECT</button>
-<div class="character-model-info" id="characterModelInfo"><strong>No model loaded</strong><span>Model details and animation clips will appear here.</span></div>
-<div class="character-motion-link"><span class="panel-kicker">03 / MOTION REFERENCE</span><p>Load a pose-data file exported by Motion Capture Studio to inspect its recorded landmark sequence.</p><label class="character-upload secondary-upload" for="characterPoseFile">＋ LOAD POSE JSON<input id="characterPoseFile" type="file" accept=".json,application/json"></label><div id="characterPoseInfo" class="character-model-info"><strong>No motion data loaded</strong><span>Pose JSON can be reviewed here. Automatic character retargeting is not connected yet.</span></div><button class="quiet-button" id="openMotionFromCharacter" type="button">OPEN MOTION CAPTURE STUDIO ↗</button></div>
-</aside>
-</div>
-<div class="section-label"><span>CHARACTER WORKFLOW</span><i></i><small>FIRST BUILD STAGE</small></div>
-<div class="character-workflow"><article><b>01</b><strong>Import</strong><span>Load a rigged GLB or GLTF character.</span></article><article><b>02</b><strong>Inspect</strong><span>Preview its shape, materials, and included clips.</span></article><article><b>03</b><strong>Prepare</strong><span>Keep model and motion references together in a project.</span></article><article class="future-step"><b>04</b><strong>Retarget</strong><span>Connect captured movement to the character in a later build.</span></article></div>
-<footer class="workspace-footer"><span>INFINITY MOTION STUDIO</span><span>CHARACTERS COME TO LIFE.</span></footer>
-</section>
-
-</main>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body></html>
+  <dialog id="newProjectDialog" class="modal">
+    <form method="dialog" id="newProjectForm" class="modal-card">
+      <button class="modal-close" value="cancel" aria-label="Close">×</button>
+      <div class="eyebrow">A NEW CREATIVE WORLD</div><h2>Start a production.</h2><p>Give your project a name. You can shape the details next.</p>
+      <label>Production name<input id="newProjectName" maxlength="90" placeholder="Untitled production" required></label>
+      <label>Production type<select id="newProjectType"><option>Film</option><option>Animation</option><option>Series</option><option>Game cinematic</option><option>Music video</option><option>Other</option></select></label>
+      <div class="button-row"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="createProjectConfirm" value="default">Create production ↗</button></div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
