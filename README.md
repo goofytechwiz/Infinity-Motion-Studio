@@ -56,3 +56,11 @@ The app is static HTML, CSS and vanilla JavaScript. It can be hosted on GitHub P
 - Image Studio and Video Studio can select a saved character from the active production.
 - Building a direction embeds that character's identity sheet into the generated prompt text, including appearance, wardrobe, voice, movement and continuity rules.
 - Changing production refreshes the available character list. No live provider call or paid generation is triggered.
+
+
+## Engine selection and cost disclosure
+
+- Image Studio and Video Studio now let the creator specify a preferred provider for each prompt.
+- The Generator Hub's saved preferred provider is copied into the studio selectors when the page loads and when a provider is selected in the hub.
+- Prompt output records the selected engine for workflow handoff.
+- The interface clearly states that prompt planning is free and no generation credits are used. Live provider pricing cannot be estimated until an actual provider/model integration is selected and its current pricing is retrieved.
