@@ -38,8 +38,8 @@ export function createPostgresOutboxStore(pool) {
              WHERE (status = 'pending' AND available_at <= now())
                 OR (status = 'processing' AND locked_at < now() - ($2::int * interval '1 second'))
              ORDER BY available_at, created_at
-             FOR UPDATE SKIP LOCKED
              LIMIT $1
+             FOR UPDATE SKIP LOCKED
            )
            UPDATE generation_job_outbox AS o
            SET status = 'processing', attempts = o.attempts + 1,
