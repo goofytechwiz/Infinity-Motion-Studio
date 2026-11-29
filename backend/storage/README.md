@@ -52,3 +52,6 @@ The SQL template now enables row-level security on all five tables and creates n
 ## Quote-to-request binding
 
 Each persisted quote must store a SHA-256 `request_fingerprint` for the complete canonical generation payload (provider, model, media type, normalized settings and prompt). The transactional reservation adapter compares that value with the incoming request fingerprint before consuming the quote. This prevents a valid quote from being reused for a changed prompt or settings. The future quote-creation path must calculate and persist the fingerprint from the exact normalized payload; do not accept a client-supplied fingerprint as authoritative.
+
+
+The backend also includes `../providers/request-fingerprint.mjs`, which computes a deterministic SHA-256 digest over the complete normalized JSON payload. The future quote-issuance path must use this helper server-side and persist the digest as `request_fingerprint`; the reservation adapter then compares it before consuming the quote. The helper is tested but not yet connected to the current in-memory quote route.
