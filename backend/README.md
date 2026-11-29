@@ -15,7 +15,7 @@ Run `npm test` from the `backend/` directory to exercise catalog validation and 
 - GET /health is public and reports generationEnabled: false.
 - GET /catalog is public, rate-limited and returns read-only model metadata. It exposes no credentials, account status or live prices.
 - GET /v1/providers requires Bearer authentication and returns the server-side provider/model catalog, supported media types, and model-specific setting metadata. A present FAL_KEY is reported only as credentials-present; it does not enable generation.
-- POST /v1/quote requires authentication and returns 503 until provider adapters and a live pricing source are implemented.
+- POST /v1/quote requires authentication. For supported fal models, it can request read-only live pricing when FAL_KEY is configured server-side; quotes are currently held in memory and expire after five minutes. Other providers return 503.
 - POST /v1/jobs requires authentication and returns 503 until a quote-confirmed provider workflow is implemented.
 
 ## Safety behavior
@@ -31,3 +31,7 @@ The in-memory rate limiter is only a starter guard; use a durable shared limiter
 
 ## Pricing adapter\nThe fal adapter calls the read-only Platform API at `https://api.fal.ai/v1/models/pricing` with the exact endpoint ID and the server-side `FAL_KEY`. It supports per-image and per-second billing. For MiniMax H3 Max Turbo, the quote includes a 0.7-second duration buffer because the model documentation says output may run about 0.7 seconds longer than requested. Megapixel-priced models fail closed until exact output dimensions can be established from the selected model settings. Unsupported units fail closed. Quotes expire after five minutes and are held in memory in this starter; this is not durable storage and must be replaced before production. The pricing API call does not submit an inference request.\n\n## Model catalog
 The initial catalog describes FLUX.1 Schnell for image work and MiniMax H3 Max Turbo for video work through fal.ai, plus planned provider entries for Kling, Runway, Luma, Pika, Ideogram, and Recraft. The fal pricing adapter performs read-only pricing lookups. A separate fal queue adapter now maps validated studio inputs to provider-native request payloads and can poll the same job for status/results, but it is not connected to the HTTP job route. No inference request is submitted by this backend build. Do not treat a configured credential as proof that an account is funded or a model is available.
+
+
+## Durable storage design
+The `storage/001_generation_records.sql` file is a PostgreSQL schema template for per-user identity mapping, quotes, jobs, idempotency and a spend ledger. It is not applied and is not connected to the API. See `storage/README.md` for the transaction and security gates. Generation remains disabled until a real identity provider, durable database, spend controls and production worker are implemented.
