@@ -31,7 +31,7 @@ test("reserves a quote, creates a job and writes a spend reservation in one tran
   const result = await store.reserveJob({ userId, quoteId, idempotencyKey: "request-1", requestFingerprint: fingerprint });
   assert.equal(result.status, "accepted");
   assert.equal(result.replayed, false);
-  assert.equal(result.reservedAmount, 250001n);
+  assert.equal(result.reservedAmount, "0.250001");
   assert.equal(result.currency, "USD");
   assert.equal(calls[0].sql, "BEGIN");
   assert.equal(calls.at(-2).sql, "COMMIT");
