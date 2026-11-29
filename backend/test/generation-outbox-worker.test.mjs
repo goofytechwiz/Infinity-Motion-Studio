@@ -17,7 +17,11 @@ function fakeStore(events = [event]) {
     store: {
       async claimBatch(args) { calls.push(["claim", args]); return events; },
       async markDelivered(args) { calls.push(["delivered", args]); },
-      async scheduleRetry(args) { calls.push(["retry", args]); return { status: "pending", attempts: 1 }; }
+      async scheduleRetry(args) {
+        calls.push(["retry", args]);
+        const attempts = Number(events[0]?.attempts) || 1;
+        return { status: attempts >= args.maxAttempts ? "failed" : "pending", attempts };
+      }
     }
   };
 }
