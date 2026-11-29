@@ -16,7 +16,7 @@ export function getProviderCatalog(env = process.env) {
             task: "text-to-image",
             settings: {
               imageSize: { type: "select", options: ["square", "portrait_4_3", "portrait_16_9", "landscape_4_3", "landscape_16_9"], default: "landscape_16_9" },
-              outputs: { type: "number", min: 1, max: 4, default: 1 }
+              outputs: { type: "number", min: 1, max: 4, integer: true, default: 1 }
             },
             notes: "Fast image model. Pricing must be fetched live before any paid request."
           },
