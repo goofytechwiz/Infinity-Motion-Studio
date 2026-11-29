@@ -12,7 +12,7 @@ This document defines the backend boundary for the static GitHub Pages frontend.
 
 ## Routes
 - GET /health is public and returns service identity and generationEnabled: false.
-- GET /v1/providers requires Bearer authentication.
+- GET /v1/providers requires Bearer authentication and returns server-owned provider/model metadata, including supported media types and model-specific settings. Catalog visibility does not mean a provider is connected or generation is enabled.
 - POST /v1/quote validates request shape and returns 503 until a provider adapter and live pricing source are configured.
 - POST /v1/jobs returns 503 until quote-confirmed generation is implemented.
 
@@ -23,3 +23,10 @@ This document defines the backend boundary for the static GitHub Pages frontend.
 4. GET /v1/jobs/{jobId} returns normalized status and safe output URLs.
 
 No backend is deployed, no provider credentials are configured, and no live generation is enabled.
+
+
+## Initial catalog scope
+- Image metadata: `fal-ai/flux/schnell` (FLUX.1 Schnell).
+- Video metadata: `minimax/h3-max-turbo/text-to-video` (MiniMax H3 Max Turbo).
+- Additional provider placeholders: Kling AI, Runway, Luma, Pika, Ideogram, and Recraft. No model IDs or capabilities are asserted for those placeholders yet.
+- The catalog is descriptive only. No upstream calls, quotes, jobs, or charges can occur through this milestone.
