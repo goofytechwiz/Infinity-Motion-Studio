@@ -12,6 +12,7 @@ This document defines the backend boundary for the static GitHub Pages frontend.
 
 ## Routes
 - GET /health is public and returns service identity and generationEnabled: false.
+- GET /catalog is public, rate-limited and returns read-only provider/model metadata for the frontend. It must never expose secrets, account status or live prices.
 - GET /v1/providers requires Bearer authentication and returns server-owned provider/model metadata, including supported media types and model-specific settings. Catalog visibility does not mean a provider is connected or generation is enabled.
 - POST /v1/quote validates request shape and returns 503 until a provider adapter and live pricing source are configured.
 - POST /v1/jobs returns 503 until quote-confirmed generation is implemented.
