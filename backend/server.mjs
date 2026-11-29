@@ -1,6 +1,7 @@
 import http from "node:http";
 import { timingSafeEqual } from "node:crypto";
 import { getProviderCatalog } from "./providers/catalog.mjs";
+import { validateQuoteRequest } from "./providers/quote.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const API_TOKEN = process.env.INFINITY_API_TOKEN || "";
@@ -104,9 +105,21 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === "/v1/quote" && req.method === "POST") {
-    try { await readJson(req); }
+    let body;
+    try { body = await readJson(req); }
     catch (error) { send(res, error.status || 400, { error: error.message }, origin); return; }
-    send(res, 503, { error: "Generation is disabled until a provider adapter and live pricing source are configured." }, origin);
+    const validation = validateQuoteRequest(body);
+    if (!validation.ok) {
+      send(res, 400, { error: validation.error, quoteIssued: false }, origin);
+      return;
+    }
+    send(res, 503, {
+      error: "A live pricing adapter is not configured. No quote was issued.",
+      quoteIssued: false,
+      requestValidated: true,
+      model: validation.modelId,
+      generationEnabled: false
+    }, origin);
     return;
   }
   if (url.pathname === "/v1/jobs" && req.method === "POST") {
