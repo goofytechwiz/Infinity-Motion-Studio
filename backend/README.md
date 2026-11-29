@@ -1,6 +1,6 @@
 # Infinity Motion Studio API starter
 
-This is a deliberately fail-closed Node.js backend starter. It is not deployed and does not connect to an AI provider.
+This is a deliberately fail-closed Node.js backend starter. It is not deployed. It can request read-only fal pricing when a server-side FAL_KEY is configured; it cannot submit generation jobs.
 
 ## Local run
 - Install Node.js 20 or newer.
@@ -24,10 +24,10 @@ Run `npm test` from the `backend/` directory to exercise catalog validation and 
 - Exact-origin CORS allowlist, JSON content-type enforcement, small JSON body limit, basic in-memory rate limiting with stale-entry cleanup, no-store responses, and defensive response headers.
 - No provider credentials are present in this repository.
 - Never expose the backend token in frontend code, localStorage, screenshots, or GitHub.
-- Do not enable generation until user authentication, durable rate limits, spend caps, provider-specific validation, live quote/confirm, job polling, and secure output handling are implemented.
+- Do not enable generation until user authentication, durable rate limits, spend caps, provider-specific validation, durable quote storage, live quote/confirm, job polling, and secure output handling are implemented.
 
 The in-memory rate limiter is only a starter guard; use a durable shared limiter before production deployment. This starter is not a production security audit.
 
 
-## Model catalog
+## Pricing adapter\nThe fal adapter calls the read-only Platform API at `https://api.fal.ai/v1/models/pricing` with the exact endpoint ID and the server-side `FAL_KEY`. It supports per-image, per-second, and megapixel billing only when the selected model settings provide enough information to calculate a quote. Unsupported units fail closed. Quotes expire after five minutes and are held in memory in this starter; this is not durable storage and must be replaced before production. The pricing API call does not submit an inference request.\n\n## Model catalog
 The initial catalog describes FLUX.1 Schnell for image work and MiniMax H3 Max Turbo for video work through fal.ai, plus planned provider entries for Kling, Runway, Luma, Pika, Ideogram, and Recraft. These are metadata entries only: no upstream API calls are implemented. Do not treat a configured credential as proof that an account is funded or a model is available.
