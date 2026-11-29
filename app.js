@@ -216,7 +216,7 @@
   });
   window.addEventListener("hashchange",()=>showRoute(currentRoute()));
   $("#newProjectForm").addEventListener("submit",event=>{
-    event.preventDefault();const name=$("#newProjectName").value.trim();if(!name){notify("Add a production name first.");return;}
+    event.preventDefault();if(event.submitter?.value==="cancel"){ $("#newProjectDialog").close(); return; }const name=$("#newProjectName").value.trim();if(!name){notify("Add a production name first.");return;}
     const type=$("#newProjectType").value;$("#newProjectDialog").close();createProject(name,type);
   });
   $("#briefForm").addEventListener("submit",event=>{
