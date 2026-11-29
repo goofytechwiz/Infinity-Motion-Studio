@@ -50,7 +50,7 @@ async function readJson(req) {
 }
 const server = http.createServer(async (req, res) => {
   const origin = req.headers.origin || "";
-  if (origin && ALLOWED_ORIGIN && origin !== ALLOWED_ORIGIN) {
+  if (origin && (!ALLOWED_ORIGIN || origin !== ALLOWED_ORIGIN)) {
     send(res, 403, { error: "Origin not allowed." });
     return;
   }
