@@ -163,6 +163,101 @@
     });
   }
 
+  let modelCatalog = null;
+  function renderModelControls(type) {
+    const image = type === "image";
+    const engine = $(image ? "#imageEngine" : "#videoEngine")?.value || "";
+    const host = $(image ? "#imageModelControls" : "#videoModelControls");
+    if (!host) return;
+    host.replaceChildren();
+    const mediaType = image ? "image" : "video";
+    const models = (modelCatalog?.providers || []).flatMap(provider =>
+      (provider.models || [])
+        .filter(model => model.mediaType === mediaType && (
+          (engine === "flux" && String(model.id).toLowerCase().includes("flux")) ||
+          (engine === "minimax" && String(model.id).toLowerCase().includes("minimax")) ||
+          String(provider.id).toLowerCase() === engine
+        ))
+        .map(model => ({ provider, model }))
+    );
+    if (!models.length) {
+      const empty = document.createElement("div");
+      empty.className = "quiet-empty";
+      empty.textContent = modelCatalog
+        ? "No model definition is available for this engine yet. Choose FLUX for image settings or MiniMax for video settings when those models are in your catalog."
+        : "Connect a backend catalog in Settings to load model-specific controls. Prompt planning remains available.";
+      host.append(empty);
+      return;
+    }
+    const modelLabel = document.createElement("label");
+    modelLabel.textContent = "Catalog model";
+    const modelSelect = document.createElement("select");
+    modelSelect.id = image ? "imageModel" : "videoModel";
+    models.forEach(({ provider, model }) => {
+      const option = document.createElement("option");
+      option.value = model.id;
+      option.textContent = (provider.name || provider.id) + " · " + (model.name || model.id);
+      modelSelect.append(option);
+    });
+    const modelKey = "infinity-motion-" + type + "-model-v1";
+    try {
+      const saved = localStorage.getItem(modelKey);
+      if (saved && models.some(item => item.model.id === saved)) modelSelect.value = saved;
+    } catch {}
+    modelLabel.append(modelSelect);
+    host.append(modelLabel);
+    function drawSettings() {
+      [...host.querySelectorAll("[data-model-setting]")].forEach(node => node.closest("label")?.remove());
+      host.querySelector(".model-control-note")?.remove();
+      const selected = models.find(item => item.model.id === modelSelect.value) || models[0];
+      const settings = selected.model.settings || {};
+      const settingKey = "infinity-motion-" + type + "-settings-" + selected.model.id;
+      let savedSettings = {};
+      try { savedSettings = JSON.parse(localStorage.getItem(settingKey) || "{}"); } catch {}
+      Object.entries(settings).forEach(([key, spec]) => {
+        const label = document.createElement("label");
+        label.append(document.createTextNode(key.replace(/([A-Z])/g, " $1").replace(/^./, c => c.toUpperCase())));
+        let input;
+        if (spec.type === "select" && Array.isArray(spec.options)) {
+          input = document.createElement("select");
+          spec.options.forEach(value => {
+            const option = document.createElement("option");
+            option.value = String(value);
+            option.textContent = String(value);
+            input.append(option);
+          });
+        } else {
+          input = document.createElement("input");
+          input.type = "number";
+          if (Number.isFinite(spec.min)) input.min = String(spec.min);
+          if (Number.isFinite(spec.max)) input.max = String(spec.max);
+          if (Number.isFinite(spec.step)) input.step = String(spec.step);
+        }
+        input.dataset.modelSetting = key;
+        input.value = String(savedSettings[key] ?? spec.default ?? spec.options?.[0] ?? spec.min ?? "");
+        input.addEventListener("change", () => {
+          const values = {};
+          host.querySelectorAll("[data-model-setting]").forEach(control => { values[control.dataset.modelSetting] = control.value; });
+          try { localStorage.setItem(settingKey, JSON.stringify(values)); } catch {}
+        });
+        label.append(input);
+        host.append(label);
+      });
+      const note = document.createElement("p");
+      note.className = "model-control-note";
+      note.textContent = "Catalog settings only · saved in this browser · no generation request is sent.";
+      host.append(note);
+      try { localStorage.setItem(modelKey, modelSelect.value); } catch {}
+    }
+    modelSelect.addEventListener("change", drawSettings);
+    drawSettings();
+  }
+  window.addEventListener("infinity:model-catalog-updated", event => {
+    modelCatalog = event.detail?.catalog || null;
+    renderModelControls("image");
+    renderModelControls("video");
+  });
+
   function buildPrompt(type){
     const fields=type==="image"?{
       project:"#imageProject",title:"#imageSubject",action:"#imageEnvironment",shot:"#imageShot",lens:"#imageLens",lighting:"#imageLighting",composition:"#imageComposition",texture:"#imageTexture",continuity:"#imageContinuity",avoid:"#imageAvoid"
@@ -177,14 +272,19 @@
     const characterSelector=type==="image"?"#imageCharacter":"#videoCharacter";
     const selectedCharacter=(project.characters||[])[Number($(characterSelector)?.value)];
     const identity=selectedCharacter?buildCharacterBible(selectedCharacter,project):"";
+    const modelSelector=type==="image"?"#imageModel":"#videoModel";
+    const modelId=$(modelSelector)?.value;
+    const controls=$(type==="image"?"#imageModelControls":"#videoModelControls");
+    const settingSummary=[...(controls?.querySelectorAll("[data-model-setting]")||[])].map(control=>control.dataset.modelSetting+": "+control.value);
+    const modelInfo=[...(modelId?["CATALOG MODEL: "+modelId]:[]),...(settingSummary.length?["MODEL SETTINGS: "+settingSummary.join(", ")]:[])];
     const lines=type==="image"?[
-      "PRODUCTION: "+project.name,"PREFERRED IMAGE ENGINE: "+engineName,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
+      "PRODUCTION: "+project.name,"PREFERRED IMAGE ENGINE: "+engineName,...modelInfo,"SUBJECT: "+val("title"),"ENVIRONMENT & ACTION: "+val("action"),
       "SHOT SIZE: "+val("shot"),"LENS: "+val("lens"),"LIGHTING: "+val("lighting"),"COMPOSITION: "+val("composition"),
       "REALISM & TEXTURE: "+val("texture"),"CONTINUITY: "+val("continuity"),"AVOID: "+val("avoid"),
       "VISUAL STANDARD: Photographically believable proportions, physically plausible lighting, natural material response, coherent perspective, authentic detail, and consistent subject identity.",
       ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ]:[
-      "PRODUCTION: "+project.name,"PREFERRED VIDEO ENGINE: "+engineName,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
+      "PRODUCTION: "+project.name,"PREFERRED VIDEO ENGINE: "+engineName,...modelInfo,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
       "DURATION: "+val("duration"),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
       "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
       "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
@@ -328,6 +428,8 @@
   $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
   $("#imageProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("image");});
   $("#imageEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"flux";
+  $("#imageEngine").addEventListener("change",()=>renderModelControls("image"));
+  $("#videoEngine").addEventListener("change",()=>renderModelControls("video"));
   $("#videoEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"kling";
   $("#videoProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("video");});
   $("#storyProject").addEventListener("change",renderScenes);
