@@ -12,3 +12,6 @@
 
 /* Character identity bible */
 .character-bible{margin-top:14px;padding:17px}.character-bible .panel-title{margin-bottom:12px}.character-bible textarea{width:100%;border:1px solid #344b56;border-radius:8px;background:#111e27;color:#e8f2f4;padding:12px;font:10px/1.6 "DM Sans",sans-serif;resize:vertical}.character-bible .micro-copy{margin:9px 0 0}.character-item .item-actions button:first-child{color:var(--cyan)}
+
+/* Character-to-generator continuity controls */
+#imageCharacter,#videoCharacter{width:100%;border:1px solid var(--line);border-radius:8px;background:#17242d;color:var(--text);padding:10px;font-size:11px;margin-top:6px}#imageCharacter:focus,#videoCharacter:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
