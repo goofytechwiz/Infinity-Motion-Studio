@@ -1,0 +1,36 @@
+# Durable generation storage design
+
+The SQL file in this folder is a PostgreSQL migration template for the future authenticated generation service. It is **not applied**, is **not connected** to `server.mjs`, and does not create a database or enable generation.
+
+## What it records
+
+- Verified application-user identities mapped from an identity issuer and subject.
+- Per-user daily spend policy.
+- Live quotes with model/settings, price source, expiry and one-time consumption.
+- Generation jobs with per-user idempotency keys and provider request IDs.
+- A spend ledger for reservations, final charges, releases and adjustments.
+
+## Why this comes before connecting the queue adapter
+
+The current API has a shared bearer token and in-memory quote storage. That is acceptable only as a closed development scaffold; it is not per-user authentication or durable production storage. A process restart loses quotes. A static frontend must never contain a shared backend secret. The provider queue adapter can submit billable requests, so it must remain disconnected until each user has a verified identity, a durable quote/job record, an atomic spend reservation, and a safe retry/reconciliation strategy.
+
+## Required transaction before any provider submission
+
+1. Verify the user's access token and derive the internal user ID from trusted claims.
+2. Load and lock the user's spend-policy row.
+3. Check the daily cap against today's reservations and settled charges.
+4. Validate quote ownership, expiry, model/settings and one-time use.
+5. Create the job using a unique `(user_id, idempotency_key)` and reserve spend in the same transaction.
+6. Commit, then submit through a worker/outbox. Never hold a database transaction open during a provider network request.
+7. On ambiguous provider timeouts, mark the job `submission_unknown` and reconcile before retrying.
+8. Poll status, store only safe result metadata/URLs, and reconcile actual billing into the ledger.
+
+## Not implemented yet
+
+- No database instance, credentials, migration runner, repository adapter, user login, row-level security policy, background worker, durable rate limiter, or spend-cap enforcement is connected.
+- The schema requires adaptation to the selected identity provider and database host.
+- No provider request is submitted by this milestone. Generation remains disabled and no credits are spent.
+
+## Next engineering gate
+
+Choose a no-cost or already available database/identity setup before writing a production adapter. Do not place database service-role keys, provider keys, or shared API tokens in GitHub Pages, browser storage, or client-side JavaScript. Once a database and identity provider are deliberately selected, implement and test the transactional repository and auth middleware, then connect job submission behind the explicit quote-confirmation gate.
