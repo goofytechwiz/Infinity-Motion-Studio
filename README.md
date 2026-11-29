@@ -34,3 +34,11 @@ This is the new functional foundation, not a finished AI movie-generation platfo
 ## Run
 
 The app is static HTML, CSS and vanilla JavaScript. It can be hosted on GitHub Pages. Camera and microphone capture require a secure context (HTTPS or localhost) and browser permissions.
+
+
+## Multi-provider Generator Hub foundation
+
+- Provider catalog and image/video capability filters for Kling AI, Runway, Luma, MiniMax, FLUX, Ideogram, Recraft and Pika.
+- Save a preferred provider locally in this browser.
+- Provider cards are explicitly marked as planned integrations; selecting a preference does not connect an account or run a generation.
+- Live provider connections require secure server-side API handling, account authorization where supported, provider-specific schemas, cost display and verified end-to-end tests.
