@@ -36,7 +36,9 @@ export function calculateFalQuote(validation, pricing, now = Date.now()) {
     quantityUnit = "image";
   } else if (pricing.unit === "second" || pricing.unit === "seconds" || pricing.unit === "video_second") {
     if (validation.mediaType !== "video") throw Object.assign(new Error("Pricing unit does not match the selected media type."), { status: 422 });
-    quantity = validation.settings.durationSeconds;
+    const requestedSeconds = validation.settings.durationSeconds;
+    const durationBufferSeconds = validation.modelId === "minimax/h3-max-turbo/text-to-video" ? 0.7 : 0;
+    quantity = requestedSeconds + durationBufferSeconds;
     quantityUnit = "second";
   } else if (pricing.unit === "megapixels" || pricing.unit === "megapixel") {
     throw Object.assign(new Error("This model bills by megapixels, but exact output dimensions are not yet available from the selected settings. No quote was issued."), { status: 422 });
@@ -52,6 +54,7 @@ export function calculateFalQuote(validation, pricing, now = Date.now()) {
     billingUnit: pricing.unit,
     quantity,
     quantityUnit,
+    ...(validation.mediaType === "video" ? { requestedQuantity: validation.settings.durationSeconds, durationBufferSeconds: validation.modelId === "minimax/h3-max-turbo/text-to-video" ? 0.7 : 0 } : {}),
     source: "fal Platform Pricing API",
     retrievedAt: new Date(now).toISOString(),
     expiresAt: new Date(now + 5 * 60_000).toISOString()
