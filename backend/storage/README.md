@@ -47,3 +47,8 @@ The adapter is deliberately not mounted in the HTTP server. It has no database c
 Before any live job submission, also implement the provider-specific verifier, real database integration tests, job worker/outbox, settlement/release logic, safe output handling, and an operational review of concurrency and spend limits.
 
 The SQL template now enables row-level security on all five tables and creates no browser-facing policies; ordinary database roles therefore see no rows by default. It also revokes table privileges from `PUBLIC`. A real deployment must use a private server-only database role and verify its grants/RLS behavior against the selected database. This template has not been applied or integration-tested against a live PostgreSQL instance.
+
+
+## Quote-to-request binding
+
+Each persisted quote must store a SHA-256 `request_fingerprint` for the complete canonical generation payload (provider, model, media type, normalized settings and prompt). The transactional reservation adapter compares that value with the incoming request fingerprint before consuming the quote. This prevents a valid quote from being reused for a changed prompt or settings. The future quote-creation path must calculate and persist the fingerprint from the exact normalized payload; do not accept a client-supplied fingerprint as authoritative.
