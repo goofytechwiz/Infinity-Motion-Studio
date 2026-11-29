@@ -29,14 +29,13 @@ test("calculates image and video quotes using provider billing units", () => {
   assert.equal(imageQuote.amount, 0.006);
   assert.equal(imageQuote.quantity, 2);
   const video = { mediaType: "video", settings: { durationSeconds: 5 } };
-  const videoQuote = calculateFalQuote(video, { unitPrice: 0.01875, unit: "second" }, 0);
+  const videoQuote = calculateFalQuote(video, { unitPrice: 0.01875, unit: "seconds" }, 0);
   assert.equal(videoQuote.amount, 0.09375);
   assert.equal(videoQuote.expiresAt, new Date(300000).toISOString());
 });
 
-test("calculates megapixel quotes and rejects unknown billing units", () => {
+test("refuses megapixel billing without exact output dimensions and rejects unknown units", () => {
   const image = { mediaType: "image", settings: { outputs: 1, imageSize: "landscape_16_9" } };
-  const quote = calculateFalQuote(image, { unitPrice: 0.003, unit: "megapixel" }, 0);
-  assert.equal(quote.quantity, 1024 * 576 / 1_000_000);
+  assert.throws(() => calculateFalQuote(image, { unitPrice: 0.003, unit: "megapixels" }, 0), /exact output dimensions are not yet available/);
   assert.throws(() => calculateFalQuote(image, { unitPrice: 1, unit: "request" }), /Unsupported provider billing unit/);
 });
