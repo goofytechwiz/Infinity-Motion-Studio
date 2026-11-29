@@ -2,6 +2,11 @@ import { randomUUID } from "node:crypto";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const problem = (message, status) => Object.assign(new Error(message), { status });
+function toMicros(value) {
+  const match = /^(\\d+)(?:\\.(\\d{1,6}))?$/.exec(String(value));
+  if (!match) throw problem("A monetary value is not a valid non-negative decimal.", 503);
+  return BigInt(match[1]) * 1000000n + BigInt((match[2] || "").padEnd(6, "0"));
+}
 
 async function transaction(pool, work) {
   const client = await pool.connect();
@@ -60,19 +65,17 @@ export function createPostgresGenerationStore(pool) {
           "SELECT COALESCE(SUM(CASE entry_type WHEN 'reservation' THEN amount WHEN 'final_charge' THEN amount WHEN 'release' THEN -amount WHEN 'adjustment' THEN amount ELSE 0 END), 0) AS used FROM generation_spend_ledger WHERE user_id = $1 AND created_at >= (date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')",
           [userId]
         );
-        const used = Number(spendResult.rows[0]?.used || 0);
-        const amount = Number(quote.amount);
-        const limit = Number(policy.daily_limit);
-        if (!Number.isFinite(used) || !Number.isFinite(amount) || !Number.isFinite(limit) || amount < 0 || limit < 0) {
-          throw problem("Spend policy or quote amount is invalid.", 503);
-        }
+        const used = toMicros(spendResult.rows[0]?.used || "0");
+        const amount = toMicros(quote.amount);
+        const limit = toMicros(policy.daily_limit);
         if (used + amount > limit) throw problem("This job would exceed the account's daily generation spending limit.", 403);
 
         const jobId = randomUUID();
-        await client.query(
+        const consumed = await client.query(
           "UPDATE generation_quotes SET consumed_at = now() WHERE id = $1 AND user_id = $2 AND consumed_at IS NULL",
           [quoteId, userId]
         );
+        if (consumed.rowCount !== 1) throw problem("Quote was consumed by another request.", 409);
         await client.query(
           "INSERT INTO generation_jobs (id, user_id, quote_id, idempotency_key, provider_id, status, request_fingerprint) VALUES ($1, $2, $3, $4, $5, 'accepted', $6)",
           [jobId, userId, quoteId, idempotencyKey, quote.provider_id, requestFingerprint]
