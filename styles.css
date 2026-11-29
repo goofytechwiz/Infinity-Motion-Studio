@@ -21,3 +21,22 @@
 
 /* Secure backend connection settings */
 .integration-status{display:flex;align-items:center;gap:11px;padding:13px;border:1px solid var(--line);border-radius:10px;margin:14px 0}.integration-status .status-dot{width:9px;height:9px;border-radius:50%;background:#b7a36c;flex:none}.integration-status b,.integration-status small{display:block}.integration-status b{font-size:12px}.integration-status small,.settings-help{font-size:10px;color:var(--muted);line-height:1.55;margin-top:4px}.integration-status.success .status-dot{background:#79c9a6}.integration-status.error .status-dot{background:#e28c83}.integration-list{list-style:none;padding:0;margin:12px 0;display:grid;gap:9px}.integration-list li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:0 0 8px;font-size:11px}.integration-list small{color:var(--muted)}#backendEndpoint{width:100%;margin-top:7px}
+
+
+/* Read-only server model catalog */
+.catalog-panel{margin:18px 0 20px;padding:19px}
+.catalog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:14px}
+.catalog-head h2{font:600 19px "Space Grotesk";margin:6px 0}
+.catalog-head p{font-size:10px;line-height:1.6;color:var(--muted);margin:0;max-width:620px}
+.catalog-state{flex:none;border:1px solid #526044;border-radius:20px;padding:7px 10px;color:#d5c18d;font-size:9px}
+.catalog-state.ready{border-color:#376c5c;color:#a9e2c5}
+.catalog-state.error{border-color:#85534d;color:#f0aaa0}
+.model-catalog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.model-catalog-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:10px;background:#13232c;display:grid;gap:7px}
+.model-catalog-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.model-catalog-heading b{font:600 13px "Space Grotesk"}
+.model-catalog-heading span{font-size:8px;color:var(--cyan);letter-spacing:1px}
+.model-catalog-card>small{font-size:9px;color:#94aab3}
+.model-catalog-card p{font-size:10px;line-height:1.6;color:#b3c5cb;margin:0;overflow-wrap:anywhere}
+.model-catalog-card .model-catalog-disabled{color:#d7c18e}
+@media(max-width:700px){.catalog-head{flex-direction:column}.model-catalog-list{grid-template-columns:1fr}}
