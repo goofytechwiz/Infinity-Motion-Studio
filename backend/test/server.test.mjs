@@ -7,7 +7,7 @@ test("HTTP quote and job routes remain fail-closed", async (t) => {
   const token = "integration-test-token";
   const child = spawn(process.execPath, ["server.mjs"], {
     cwd: new URL("..", import.meta.url),
-    env: { ...process.env, PORT: String(port), INFINITY_API_TOKEN: token, ALLOWED_ORIGIN: "" },
+    env: { ...process.env, PORT: String(port), INFINITY_API_TOKEN: token, FAL_KEY: "", ALLOWED_ORIGIN: "" },
     stdio: ["ignore", "ignore", "ignore"]
   });
   const base = `http://127.0.0.1:${port}`;
