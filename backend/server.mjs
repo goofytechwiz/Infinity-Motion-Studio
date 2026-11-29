@@ -1,5 +1,6 @@
 import http from "node:http";
 import { timingSafeEqual } from "node:crypto";
+import { getProviderCatalog } from "./providers/catalog.mjs";
 
 const PORT = Number(process.env.PORT || 8787);
 const API_TOKEN = process.env.INFINITY_API_TOKEN || "";
@@ -88,7 +89,7 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === "/v1/providers" && req.method === "GET") {
-    send(res, 200, { providers: [], generationEnabled: false, message: "No provider adapters are configured." }, origin);
+    send(res, 200, { ...getProviderCatalog(), message: "Model catalog metadata only. Provider requests and paid generation remain disabled." }, origin);
     return;
   }
   if (url.pathname === "/v1/quote" && req.method === "POST") {
