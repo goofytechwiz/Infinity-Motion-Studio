@@ -18,12 +18,12 @@ This document defines the backend boundary for the static GitHub Pages frontend.
 - POST /v1/jobs returns 503 until quote-confirmed generation is implemented.
 
 ## Planned paid workflow
-1. The frontend may show a clearly labeled reference estimate using a recently checked public rate and explicit size/duration assumptions. This is not a quote and must never be treated as authoritative. POST /v1/quote receives provider, model, media type, duration/resolution and output count. Server validates the model and returns amount, currency, pricing timestamp/source and uncertainty. The current starter validates requests, then returns 503 because no live pricing adapter is configured. It never fabricates a quote ID or amount.
+1. The frontend may show a clearly labeled reference estimate, but it is not authoritative. POST /v1/quote validates the model and requests live provider pricing from fal when FAL_KEY is configured server-side. The backend returns amount, currency, billing unit, quantity, pricing timestamp/source and a five-minute expiry only when the provider response supports an exact calculation.
 2. UI displays the quote and asks for explicit confirmation.
 3. POST /v1/jobs accepts the quote ID and confirmation. Server revalidates price, spend limits and permissions before submission.
 4. GET /v1/jobs/{jobId} returns normalized status and safe output URLs.
 
-No backend is deployed, no provider credentials are configured, and no live generation is enabled.
+No backend is deployed and no provider credentials are configured in this repository. Live pricing can work only after a private backend host has FAL_KEY configured. Generation remains disabled.
 
 
 ## Initial catalog scope
