@@ -42,3 +42,10 @@ The app is static HTML, CSS and vanilla JavaScript. It can be hosted on GitHub P
 - Save a preferred provider locally in this browser.
 - Provider cards are explicitly marked as planned integrations; selecting a preference does not connect an account or run a generation.
 - Live provider connections require secure server-side API handling, account authorization where supported, provider-specific schemas, cost display and verified end-to-end tests.
+
+
+## Character identity bible
+
+- Character profiles now support appearance, wardrobe/signature details, voice delivery, movement mannerisms and continuity rules.
+- Build and export a reusable character identity sheet for use across image/video providers.
+- The identity sheet is a text reference; it does not itself generate a character or guarantee cross-model identity consistency.
