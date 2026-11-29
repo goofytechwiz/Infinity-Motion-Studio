@@ -15,3 +15,6 @@
 
 /* Character-to-generator continuity controls */
 #imageCharacter,#videoCharacter{width:100%;border:1px solid var(--line);border-radius:8px;background:#17242d;color:var(--text);padding:10px;font-size:11px;margin-top:6px}#imageCharacter:focus,#videoCharacter:focus{outline:1px solid var(--cyan);border-color:var(--cyan)}
+
+/* Generation readiness and cost disclosure */
+.generation-disclosure{display:flex;flex-direction:column;gap:5px;margin:0 0 14px;padding:13px 15px;border:1px solid #526044;border-radius:10px;background:#252d221f}.generation-disclosure b{font-size:10px;color:#d5e6c0}.generation-disclosure span{font-size:10px;color:var(--muted);line-height:1.55}
