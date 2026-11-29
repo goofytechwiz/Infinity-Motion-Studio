@@ -10,6 +10,7 @@ This is a deliberately fail-closed Node.js backend starter. It is not deployed a
 
 ## Routes
 - GET /health is public and reports generationEnabled: false.
+- GET /catalog is public, rate-limited and returns read-only model metadata. It exposes no credentials, account status or live prices.
 - GET /v1/providers requires Bearer authentication and returns the server-side provider/model catalog, supported media types, and model-specific setting metadata. A present FAL_KEY is reported only as credentials-present; it does not enable generation.
 - POST /v1/quote requires authentication and returns 503 until provider adapters and a live pricing source are implemented.
 - POST /v1/jobs requires authentication and returns 503 until a quote-confirmed provider workflow is implemented.
