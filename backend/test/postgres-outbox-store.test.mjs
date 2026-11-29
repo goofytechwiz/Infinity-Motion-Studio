@@ -43,7 +43,7 @@ test("acknowledges only a row with the current lease token", async () => {
   const { pool, calls } = poolFor();
   const result = await createPostgresOutboxStore(pool).markDelivered({ outboxId: id, leaseToken: lease });
   assert.deepEqual(result, { delivered: true });
-  assert.match(calls[0].sql, /lease_token = \\$2/);
+  assert.match(calls[0].sql, /lease_token = \$2/);
 });
 
 test("rejects acknowledgement after lease ownership changed", async () => {
@@ -79,6 +79,6 @@ test("schedules retry and permanently fails after the attempt limit", async () =
     outboxId: id, leaseToken: lease, error: "temporary provider issue\\nwith details", delaySeconds: 45, maxAttempts: 8
   });
   assert.deepEqual(result, { status: "failed", attempts: 8 });
-  assert.match(calls[0].sql, /attempts >= \\$5/);
+  assert.match(calls[0].sql, /attempts >= \$5/);
   assert.equal(calls[0].params[2], "temporary provider issue with details");
 });
