@@ -28,9 +28,12 @@ test("calculates image and video quotes using provider billing units", () => {
   const imageQuote = calculateFalQuote(image, { unitPrice: 0.003, unit: "image" }, 0);
   assert.equal(imageQuote.amount, 0.006);
   assert.equal(imageQuote.quantity, 2);
-  const video = { mediaType: "video", settings: { durationSeconds: 5 } };
+  const video = { mediaType: "video", modelId: "minimax/h3-max-turbo/text-to-video", settings: { durationSeconds: 5 } };
   const videoQuote = calculateFalQuote(video, { unitPrice: 0.01875, unit: "seconds" }, 0);
-  assert.equal(videoQuote.amount, 0.09375);
+  assert.equal(videoQuote.amount, 0.106875);
+  assert.equal(videoQuote.quantity, 5.7);
+  assert.equal(videoQuote.requestedQuantity, 5);
+  assert.equal(videoQuote.durationBufferSeconds, 0.7);
   assert.equal(videoQuote.expiresAt, new Date(300000).toISOString());
 });
 
