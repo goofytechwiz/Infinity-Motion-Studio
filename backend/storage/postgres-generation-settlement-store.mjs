@@ -38,10 +38,7 @@ export function createPostgresGenerationSettlementStore(pool) {
     async settleJob({ userId, jobId, outcome, actualAmount }) {
       if (!UUID.test(userId || "") || !UUID.test(jobId || "")) throw problem("Valid user and job IDs are required.", 400);
       if (!["completed", "failed"].includes(outcome)) throw problem("Settlement outcome must be completed or failed.", 400);
-      if (outcome === "failed" && !sameMoney(actualAmount ?? "0", "0")) {
-        throw problem("A failed job cannot record a provider generation charge.", 400);
-      }
-      const actual = outcome === "failed" ? 0n : toMicros(actualAmount);
+      const actual = toMicros(actualAmount ?? (outcome === "failed" ? "0" : undefined));
       const actualText = (actual / 1000000n).toString() + "." + (actual % 1000000n).toString().padStart(6, "0");
 
       return transaction(pool, async client => {
