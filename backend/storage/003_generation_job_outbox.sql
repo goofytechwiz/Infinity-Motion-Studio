@@ -9,9 +9,11 @@ CREATE TABLE IF NOT EXISTS generation_job_outbox (
   attempts integer NOT NULL DEFAULT 0 CHECK (attempts >= 0),
   available_at timestamptz NOT NULL DEFAULT now(),
   locked_at timestamptz,
+  lease_token uuid,
   delivered_at timestamptz,
   last_error text,
-  created_at timestamptz NOT NULL DEFAULT now()
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK ((status = 'processing' AND locked_at IS NOT NULL AND lease_token IS NOT NULL) OR status <> 'processing')
 );
 CREATE INDEX IF NOT EXISTS generation_job_outbox_claim_idx
   ON generation_job_outbox(status, available_at, created_at);
