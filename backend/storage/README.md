@@ -28,9 +28,9 @@ The SQL files in this folder are PostgreSQL migration templates for the future a
 - `postgres-generation-store.mjs` reserves an unused, unexpired quote and creates an idempotent job, spend reservation and pending outbox event in one transaction. It compares the server-computed request fingerprint with the fingerprint persisted on the quote.
 - `postgres-generation-settlement-store.mjs` locks a job, checks its original reservation, and writes a single terminal settlement. For either a completed or failed job it releases the full reservation and records any provider-reported actual charge, including partial charges on failures. A repeated identical settlement is harmless; conflicting billing data is rejected.
 - `002_generation_settlements.sql` adds a unique settlement record per job.
-- `003_generation_job_outbox.sql` adds a private outbox table with claim status, retry count, lease timestamp/token and availability time.
-- `postgres-outbox-store.mjs` claims batches with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, and requires the current lease token for acknowledgement/retry.
-- `workers/generation-outbox-worker.mjs` is a provider-neutral runner with bounded exponential retry. Its injected handler must use the stable job ID for provider idempotency or reconcile ambiguous submissions. It does not call a provider.
+- `003_generation_job_outbox.sql` adds a private outbox table with pending, processing, delivered, failed and manual-review states, retry count, lease timestamp/token and availability time.
+- `postgres-outbox-store.mjs` claims batches with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, and requires the current lease token for acknowledgement, retry, or manual-review handoff.
+- `workers/generation-outbox-worker.mjs` retries only failures explicitly marked `retryable: true`. Permanent validation failures are failed. Any other error—including a timeout after a provider request may have been transmitted—is parked for manual reconciliation and marks the job `submission_unknown`. It does not call a provider.
 
 These adapters are scaffolds, not connected to the API. Actual charges must come from trusted provider billing/usage data, never a browser-supplied value. A real database integration test and worker implementation are still required; current unit tests use mocked PostgreSQL-compatible clients.
 
