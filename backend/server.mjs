@@ -16,6 +16,9 @@ function send(res, status, body, origin) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
     ...(origin ? { "Access-Control-Allow-Origin": origin, "Vary": "Origin" } : {})
   });
   res.end(JSON.stringify(body));
@@ -30,6 +33,9 @@ function authorized(req) {
 function rateAllowed(req) {
   const key = req.socket.remoteAddress || "unknown";
   const now = Date.now();
+  if (hits.size > 1000) {
+    for (const [address, entry] of hits) if (now - entry.start > WINDOW_MS) hits.delete(address);
+  }
   const record = hits.get(key);
   if (!record || now - record.start > WINDOW_MS) {
     hits.set(key, { start: now, count: 1 });
@@ -39,6 +45,8 @@ function rateAllowed(req) {
   return record.count <= MAX_REQUESTS;
 }
 async function readJson(req) {
+  const contentType = (req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
+  if (contentType !== "application/json") throw Object.assign(new Error("Content-Type must be application/json."), { status: 415 });
   const chunks = [];
   let size = 0;
   for await (const chunk of req) {
