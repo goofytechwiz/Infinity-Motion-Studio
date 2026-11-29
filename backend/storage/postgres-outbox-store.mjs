@@ -66,6 +66,23 @@ export function createPostgresOutboxStore(pool) {
       return { delivered: true };
     },
 
+    async markNeedsReview({ outboxId, leaseToken, error }) {
+      validateId(outboxId, "outbox ID");
+      validateId(leaseToken, "lease token");
+      return transaction(pool, async client => {
+        const result = await client.query(
+          "UPDATE generation_job_outbox SET status = 'manual_review', locked_at = NULL, lease_token = NULL, last_error = $3 WHERE id = $1 AND status = 'processing' AND lease_token = $2 RETURNING job_id",
+          [outboxId, leaseToken, safeError(error)]
+        );
+        if (result.rowCount !== 1) throw problem("Outbox lease was lost before manual-review handoff.", 409);
+        await client.query(
+          "UPDATE generation_jobs SET status = 'submission_unknown', error_code = 'submission_ambiguous', updated_at = now() WHERE id = $1 AND status IN ('accepted', 'submitting', 'submission_unknown')",
+          [result.rows[0].job_id]
+        );
+        return { status: "manual_review", jobId: result.rows[0].job_id };
+      });
+    },
+
     async scheduleRetry({ outboxId, leaseToken, error, delaySeconds = 30, maxAttempts = 8 }) {
       validateId(outboxId, "outbox ID");
       validateId(leaseToken, "lease token");
