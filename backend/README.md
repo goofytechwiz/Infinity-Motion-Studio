@@ -41,3 +41,7 @@ The `storage/001_generation_records.sql` file is a PostgreSQL schema template fo
 - `storage/postgres-generation-store.mjs` defines the transactional PostgreSQL quote-consumption/job/spend-reservation operation. It is injected with a pool and is not connected to the HTTP routes.
 - Unit tests use mocks. No live database or identity provider has been configured or tested. The SQL migration remains a template and has not been applied.
 - The current HTTP server still uses its development shared bearer token. Never place that token in the static frontend. Do not enable the fal queue adapter until provider-specific auth, live database integration, durable job processing and spend settlement are complete.
+
+## Canonical request fingerprint helper
+
+`providers/request-fingerprint.mjs` creates a SHA-256 fingerprint from a complete JSON-compatible generation payload using recursively sorted object keys. It preserves array order, rejects non-JSON values and non-finite numbers, and is intended to run after model/settings validation. The quote-creation path must calculate the digest server-side and persist it with the quote; never trust a digest supplied by the browser. This helper is tested but is not yet wired into quote issuance or a live database.
