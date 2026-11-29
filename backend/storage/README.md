@@ -45,3 +45,5 @@ The adapter is deliberately not mounted in the HTTP server. It has no database c
 `../auth/authenticate.mjs` accepts only a bearer token verified by an injected cryptographic verifier, checks issuer/audience/expiry/subject, and maps the verified issuer/subject pair to an internal user UUID. It ignores user-editable metadata. No identity provider has been selected and this boundary is not mounted. See `../auth/README.md` for the mandatory signature-verification contract.
 
 Before any live job submission, also implement the provider-specific verifier, real database integration tests, job worker/outbox, settlement/release logic, safe output handling, and an operational review of concurrency and spend limits.
+
+The SQL template now enables row-level security on all five tables and creates no browser-facing policies; ordinary database roles therefore see no rows by default. It also revokes table privileges from `PUBLIC`. A real deployment must use a private server-only database role and verify its grants/RLS behavior against the selected database. This template has not been applied or integration-tested against a live PostgreSQL instance.
