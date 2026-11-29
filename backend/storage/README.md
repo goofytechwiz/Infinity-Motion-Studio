@@ -28,13 +28,15 @@ The SQL files in this folder are PostgreSQL migration templates for the future a
 - `postgres-generation-store.mjs` reserves an unused, unexpired quote and creates an idempotent job, spend reservation and pending outbox event in one transaction. It compares the server-computed request fingerprint with the fingerprint persisted on the quote.
 - `postgres-generation-settlement-store.mjs` locks a job, checks its original reservation, and writes a single terminal settlement. For either a completed or failed job it releases the full reservation and records any provider-reported actual charge, including partial charges on failures. A repeated identical settlement is harmless; conflicting billing data is rejected.
 - `002_generation_settlements.sql` adds a unique settlement record per job.
-- `003_generation_job_outbox.sql` adds a private outbox table with claim status, retry count, lease timestamp and availability time.
+- `003_generation_job_outbox.sql` adds a private outbox table with claim status, retry count, lease timestamp/token and availability time.
+- `postgres-outbox-store.mjs` claims batches with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, and requires the current lease token for acknowledgement/retry.
+- `workers/generation-outbox-worker.mjs` is a provider-neutral runner with bounded exponential retry. Its injected handler must use the stable job ID for provider idempotency or reconcile ambiguous submissions. It does not call a provider.
 
 These adapters are scaffolds, not connected to the API. Actual charges must come from trusted provider billing/usage data, never a browser-supplied value. A real database integration test and worker implementation are still required; current unit tests use mocked PostgreSQL-compatible clients.
 
 ## Not implemented yet
 
-- No database instance, credentials, migration runner, repository adapter, user login, provider-specific token verifier, background worker, durable rate limiter, or live spend-cap enforcement is connected.
+- No database instance, credentials, migration runner, repository adapter, user login, provider-specific token verifier, provider submission handler, deployed background worker, durable rate limiter, or live spend-cap enforcement is connected.
 - The migrations have not been applied or integration-tested against a live PostgreSQL database.
 - The schema requires adaptation to the selected identity provider and database host.
 - No provider request is submitted by this milestone. Generation remains disabled and no credits are spent.
