@@ -13,7 +13,7 @@ function fakePool({ limit = "1.0000", amount = "0.250000", used = "0", prior = n
       if (sql === "BEGIN" || sql === "COMMIT" || sql === "ROLLBACK") return { rows: [], rowCount: 0 };
       if (sql.includes("FROM user_spend_policies")) return { rows: [{ currency: "USD", daily_limit: limit, enabled: true }], rowCount: 1 };
       if (sql.includes("FROM generation_jobs")) return { rows: prior ? [prior] : [], rowCount: prior ? 1 : 0 };
-      if (sql.includes("FROM generation_quotes")) return { rows: [{ provider_id: "fal", model_id: "fal-ai/flux/schnell", amount, currency: "USD", expires_at: new Date(Date.now() + 60000).toISOString(), consumed_at: null }], rowCount: 1 };
+      if (sql.includes("FROM generation_quotes")) return { rows: [{ provider_id: "fal", model_id: "fal-ai/flux/schnell", request_fingerprint: fingerprint, amount, currency: "USD", expires_at: new Date(Date.now() + 60000).toISOString(), consumed_at: null }], rowCount: 1 };
       if (sql.includes("SUM(CASE entry_type")) return { rows: [{ used }], rowCount: 1 };
       if (sql.startsWith("UPDATE generation_quotes")) return { rows: [], rowCount: 1 };
       if (sql.startsWith("INSERT INTO generation_jobs")) return { rows: [], rowCount: 1 };
@@ -37,6 +37,24 @@ test("reserves a quote, creates a job and writes a spend reservation in one tran
   assert.equal(calls.at(-2).sql, "COMMIT");
   assert.equal(calls.at(-1).sql, "RELEASE");
   assert.equal(calls.filter(call => call.sql.startsWith("INSERT INTO")).length, 2);
+});
+
+test("rejects a quote whose fingerprint does not match the generation payload", async () => {
+  const { pool, calls } = fakePool();
+  const client = {
+    async query(sql, params = []) {
+      if (sql.includes("FROM user_spend_policies")) return { rows: [{ currency: "USD", daily_limit: "1.0000", enabled: true }], rowCount: 1 };
+      if (sql.includes("FROM generation_jobs")) return { rows: [], rowCount: 0 };
+      if (sql.includes("FROM generation_quotes")) return { rows: [{ provider_id: "fal", model_id: "fal-ai/flux/schnell", request_fingerprint: "c".repeat(64), amount: "0.25", currency: "USD", expires_at: new Date(Date.now() + 60000).toISOString(), consumed_at: null }], rowCount: 1 };
+      throw new Error("Unexpected SQL: " + sql);
+    },
+    release() {}
+  };
+  const mismatchStore = createPostgresGenerationStore({ connect: async () => client });
+  await assert.rejects(
+    () => mismatchStore.reserveJob({ userId, quoteId, idempotencyKey: "request-fingerprint-mismatch", requestFingerprint: fingerprint }),
+    error => error.status === 409 && /does not match/.test(error.message)
+  );
 });
 
 test("uses exact decimal arithmetic and rolls back when the daily cap would be exceeded", async () => {
