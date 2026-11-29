@@ -117,6 +117,22 @@
   }
   function moveScene(id,index,delta){const p=projects.find(x=>x.id===id);if(!p)return;const next=index+delta;if(next<0||next>=p.scenes.length)return;[p.scenes[index],p.scenes[next]]=[p.scenes[next],p.scenes[index]];saveProjects();renderScenes();}
   function removeScene(id,index){const p=projects.find(x=>x.id===id);if(!p)return;p.scenes.splice(index,1);saveProjects();renderScenes();notify("Scene removed.");}
+  function buildCharacterBible(character,project){
+    return [
+      "INFINITY MOTION STUDIO — CHARACTER IDENTITY SHEET",
+      "PRODUCTION: "+(project?.name||"Untitled production"),
+      "CHARACTER: "+(character.name||"Unnamed character"),
+      "ROLE: "+(character.role||"Not specified"),
+      "PERSONALITY & MOTIVATION: "+(character.bio||"Not specified"),
+      "APPEARANCE & VISUAL IDENTITY: "+(character.look||"Not specified"),
+      "WARDROBE & SIGNATURE DETAILS: "+(character.wardrobe||"Not specified"),
+      "VOICE & DELIVERY: "+(character.voice||"Not specified"),
+      "MOVEMENT & MANNERISMS: "+(character.movement||"Not specified"),
+      "CONTINUITY RULES: "+(character.continuity||"Not specified"),
+      "CROSS-SHOT CONSISTENCY: Preserve the same facial structure, age presentation, body proportions, hair, wardrobe, accessories, color palette, voice qualities and signature mannerisms unless the story explicitly changes them."
+    ].join("\n\n");
+  }
+
   function renderCharacters(){
     const project=selectedProject("#characterProject"),list=$("#characterList");
     if(!project){list.innerHTML='<div class="quiet-empty">Create a production first to build your cast.</div>';$("#castCount").textContent="0 characters";return;}
@@ -128,9 +144,11 @@
       const title=document.createElement("h3");title.textContent=character.name;
       const bio=document.createElement("p");bio.textContent=character.bio||"No character notes yet.";
       const look=document.createElement("p");look.textContent=character.look||"Visual direction not added yet.";
+      const wardrobe=document.createElement("p");wardrobe.textContent=character.wardrobe?"Wardrobe: "+character.wardrobe:"Wardrobe details not added yet.";
       const actions=document.createElement("div");actions.className="item-actions";
+      const load=document.createElement("button");load.textContent="Build identity sheet";load.onclick=()=>{$("#characterBibleOutput").value=buildCharacterBible(character,project);notify("Character identity sheet built.");};
       const remove=document.createElement("button");remove.textContent="Remove character";remove.onclick=()=>{project.characters.splice(index,1);saveProjects();renderCharacters();notify("Character removed.");};
-      actions.append(remove);card.append(meta,title,bio,look,actions);list.append(card);
+      actions.append(load,remove);card.append(meta,title,bio,look,wardrobe,actions);list.append(card);
     });
   }
 
@@ -258,6 +276,7 @@
     if(!action)return;
     if(action==="new-project")openNewProject();
     if(action==="export-scenes")exportScenes();
+    if(action==="export-character-bible"){const value=$("#characterBibleOutput").value;if(!value){notify("Build a character identity sheet first.");return;}exportText("infinity-character-identity.txt",value);notify("Character identity exported.");}
     if(action==="export-image-prompt")exportCurrentPrompt("image");
     if(action==="export-video-prompt")exportCurrentPrompt("video");
     if(action==="export-backup")exportBackup();
@@ -284,8 +303,8 @@
   });
   $("#characterForm").addEventListener("submit",event=>{
     event.preventDefault();const p=selectedProject("#characterProject");if(!p){notify("Create a production first.");return;}
-    p.characters=p.characters||[];p.characters.push({name:$("#characterName").value.trim(),role:$("#characterRole").value.trim(),bio:$("#characterBio").value.trim(),look:$("#characterLook").value.trim()});
-    saveProjects();event.target.reset();renderCharacters();notify("Character added to cast.");
+    p.characters=p.characters||[];const character={name:$("#characterName").value.trim(),role:$("#characterRole").value.trim(),bio:$("#characterBio").value.trim(),look:$("#characterLook").value.trim(),wardrobe:$("#characterWardrobe").value.trim(),voice:$("#characterVoice").value.trim(),movement:$("#characterMovement").value.trim(),continuity:$("#characterContinuity").value.trim()};p.characters.push(character);
+    saveProjects();$("#characterBibleOutput").value=buildCharacterBible(character,p);event.target.reset();renderCharacters();notify("Character identity saved and consistency sheet built.");
   });
   $("#imagePromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("image");});
   $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
