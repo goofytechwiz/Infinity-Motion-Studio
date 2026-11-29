@@ -58,7 +58,12 @@ test("HTTP quote and job routes remain fail-closed", async (t) => {
     method: "POST", headers,
     body: JSON.stringify({ quoteId: "not-a-real-quote", confirmed: true })
   });
-  assert.equal(job.status, 503);
+  assert.equal(job.status, 409);
   const jobBody = await job.json();
-  assert.match(jobBody.error, /No job was submitted and no provider was charged/);
+  assert.match(jobBody.error, /Quote not found or expired/);
+  const unconfirmedJob = await fetch(base + "/v1/jobs", {
+    method: "POST", headers,
+    body: JSON.stringify({ quoteId: "some-id", confirmed: false })
+  });
+  assert.equal(unconfirmedJob.status, 400);
 });
