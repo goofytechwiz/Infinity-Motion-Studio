@@ -8,6 +8,9 @@ This is a deliberately fail-closed Node.js backend starter. It is not deployed a
 - Set ALLOWED_ORIGIN to the exact frontend origin.
 - Export those variables in your shell or use a local environment loader, then run npm start.
 
+## Local checks
+Run `npm test` from the `backend/` directory to exercise the read-only catalog safety tests. These tests do not call a provider or incur charges.
+
 ## Routes
 - GET /health is public and reports generationEnabled: false.
 - GET /catalog is public, rate-limited and returns read-only model metadata. It exposes no credentials, account status or live prices.
