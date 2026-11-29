@@ -63,7 +63,7 @@ CREATE INDEX IF NOT EXISTS generation_jobs_user_created_idx
 CREATE TABLE IF NOT EXISTS generation_spend_ledger (
   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
-  job_id uuid NOT NULL UNIQUE REFERENCES generation_jobs(id) ON DELETE CASCADE,
+  job_id uuid NOT NULL REFERENCES generation_jobs(id) ON DELETE CASCADE,
   amount numeric(12, 6) NOT NULL CHECK (amount >= 0),
   currency char(3) NOT NULL,
   entry_type text NOT NULL CHECK (entry_type IN ('reservation', 'final_charge', 'release', 'adjustment')),
