@@ -1,6 +1,6 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), media=$("mediaStudio"), toast=$("toast");
+  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), media=$("mediaStudio"), develop=$("developStudio"), toast=$("toast");
   const productionScreens=[$("voiceStudio"),$("actingStudio"),$("motionStudio"),$("characterStudio")];
   let toastTimer=0, pendingFiles=[], previewUrls=[], activeProjectId="";
   const PROJECT_KEY="infinity-motion-studio-projects-v1";
@@ -8,8 +8,8 @@
   const showToast=(message)=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800)};
   const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
   const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
-  const showScreen=(screen)=>{[entrance,workspace,lab,media,...productionScreens].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-  const openLab=()=>showScreen(lab);
+  const showScreen=(screen)=>{[entrance,workspace,lab,media,develop,...productionScreens].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+  const openLab=()=>showScreen(lab);\n  const openDevelop=()=>{renderDevelopProjects();showScreen(develop);};
   const openMedia=()=>{renderMediaProjects();showScreen(media)};
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("backButton").addEventListener("click",()=>showScreen(entrance));
@@ -23,7 +23,7 @@
   $("openMotionStudio").addEventListener("click",()=>openProduction("motionStudio"));
   $("openCharacterStudio").addEventListener("click",()=>openCharacterStudio());
   document.querySelectorAll(".productionBack").forEach(button=>button.addEventListener("click",()=>{stopCamera();stopCharacterRender();showScreen(workspace)}));
-  $("openCreate").addEventListener("click",openLab);
+  $("openCreate").addEventListener("click",openLab);\n  $("openDevelop").addEventListener("click",openDevelop);\n  $("developBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
 
@@ -94,7 +94,36 @@
   function addProjectCard(container,project){const card=document.createElement("article");card.className="lab-project";const title=document.createElement("strong");title.textContent=project.name;const concept=document.createElement("p");concept.textContent=project.concept;const meta=document.createElement("small");meta.textContent=project.format+" · "+(project.referenceCount||0)+" reference image(s)";card.append(title,concept,meta);container.append(card)}
   function renderLabProjects(){const area=$("labSavedProjects");area.replaceChildren();const projects=readProjects();if(!projects.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="Your saved creative briefs will appear here.";area.append(p);return}projects.forEach(p=>addProjectCard(area,p))}
   function renderProjects(){const area=$("projectList");area.replaceChildren();const projects=readProjects();if(!projects.length){const empty=document.createElement("div");empty.className="empty-project";empty.innerHTML="<span>✧</span><p>Your creative journey begins with a project.</p>";area.append(empty);return}projects.forEach(p=>{const card=document.createElement("article");card.className="project-item";const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("small");meta.textContent="Created "+new Date(p.createdAt).toLocaleDateString()+" · "+(p.referenceCount||0)+" reference image(s)";card.append(name,meta);area.append(card)})}
-  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
+
+  // Stage 02: project-linked cast and storyboard development.
+  function selectedDevelopProject(){return readProjects().find(p=>p.id===$("developProjectSelect").value)||null;}
+  function renderDevelopProjects(){
+    const select=$("developProjectSelect"),projects=readProjects();select.replaceChildren();
+    if(!projects.length){const o=document.createElement("option");o.value="";o.textContent="Create a project first";select.append(o);$("developProjectStatus").textContent="Create a creative brief before developing a production.";renderDevelopment();return;}
+    projects.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;select.append(o)});
+    const chosen=activeProjectId&&projects.some(p=>p.id===activeProjectId)?activeProjectId:projects[0].id;select.value=chosen;activeProjectId=chosen;
+    $("developProjectStatus").textContent="Cast and storyboard notes are saved with this project on this device.";renderDevelopment();
+  }
+  $("developProjectSelect").addEventListener("change",e=>{activeProjectId=e.target.value;renderDevelopment();});
+  function renderDevelopment(){
+    const project=selectedDevelopProject(),cast=project?.developCharacters||[],scenes=project?.storyboard||[];
+    $("developSummary").querySelector("div strong").textContent=project?.name||"No project selected";
+    $("developCharacterCount").textContent=cast.length;$("developSceneCount").textContent=scenes.length;
+    $("castListCount").textContent=cast.length+" ENTRIES";$("storyboardListCount").textContent=scenes.length+" SCENES";
+    $("developCharacterList").replaceChildren();$("developSceneList").replaceChildren();
+    if(!project){$("developCharacterList").innerHTML='<p class="empty-reference">Create a project in the Creation Lab first.</p>';$("developSceneList").innerHTML='<p class="empty-reference">Create a project in the Creation Lab first.</p>';return;}
+    if(!cast.length){$("developCharacterList").innerHTML='<p class="empty-reference">Add your first character to begin the cast.</p>';}
+    cast.forEach((item,index)=>{const card=document.createElement("article");card.className="develop-item";const top=document.createElement("div");top.className="develop-item-top";const name=document.createElement("strong");name.textContent=item.name;const role=document.createElement("span");role.textContent=item.role;top.append(name,role);const desc=document.createElement("p");desc.textContent=[item.appearance,item.description].filter(Boolean).join(" · ")||"No additional character notes.";const remove=document.createElement("button");remove.type="button";remove.className="develop-remove";remove.textContent="REMOVE";remove.addEventListener("click",()=>removeDevelopmentItem("developCharacters",index));card.append(top,desc,remove);$("developCharacterList").append(card);});
+    if(!scenes.length){$("developSceneList").innerHTML='<p class="empty-reference">Your planned scenes will appear here in sequence.</p>';}
+    scenes.forEach((item,index)=>{const card=document.createElement("article");card.className="develop-item scene-item";const top=document.createElement("div");top.className="develop-item-top";const name=document.createElement("strong");name.textContent=String(index+1).padStart(2,"0")+" · "+item.title;const mood=document.createElement("span");mood.textContent=item.mood;top.append(name,mood);const meta=document.createElement("small");meta.textContent=[item.location,item.duration,item.camera].filter(Boolean).join(" · ");const desc=document.createElement("p");desc.textContent=item.action||"No action description added.";const notes=document.createElement("p");notes.className="scene-notes";notes.textContent=item.dialogue?"Dialogue / sound: "+item.dialogue:"";const actions=document.createElement("div");actions.className="scene-actions";if(index>0){const up=document.createElement("button");up.type="button";up.textContent="↑ MOVE UP";up.addEventListener("click",()=>moveScene(index,-1));actions.append(up);}if(index<scenes.length-1){const down=document.createElement("button");down.type="button";down.textContent="↓ MOVE DOWN";down.addEventListener("click",()=>moveScene(index,1));actions.append(down);}const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";remove.addEventListener("click",()=>removeDevelopmentItem("storyboard",index));actions.append(remove);card.append(top,meta,desc,notes,actions);$("developSceneList").append(card);});
+  }
+  function saveDevelopmentChange(project,field,items){const projects=readProjects(),i=projects.findIndex(p=>p.id===project.id);if(i<0)return;projects[i][field]=items;writeProjects(projects);renderDevelopment();}
+  function removeDevelopmentItem(field,index){const project=selectedDevelopProject();if(!project)return;const items=(project[field]||[]).slice();items.splice(index,1);saveDevelopmentChange(project,field,items);showToast("Development item removed.");}
+  function moveScene(index,direction){const project=selectedDevelopProject();if(!project)return;const scenes=(project.storyboard||[]).slice(),target=index+direction;if(target<0||target>=scenes.length)return;[scenes[index],scenes[target]]=[scenes[target],scenes[index]];saveDevelopmentChange(project,"storyboard",scenes);}
+  $("developCharacterForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const name=$("developCharacterName").value.trim();if(!name)return;const cast=(project.developCharacters||[]).slice();cast.push({id:crypto.randomUUID(),name,role:$("developCharacterRole").value,appearance:$("developCharacterAge").value.trim(),description:$("developCharacterDescription").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"developCharacters",cast);e.currentTarget.reset();showToast("Character added to your project cast.");});
+  $("developSceneForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const title=$("developSceneTitle").value.trim();if(!title)return;const scenes=(project.storyboard||[]).slice();scenes.push({id:crypto.randomUUID(),title,location:$("developSceneLocation").value.trim(),duration:$("developSceneDuration").value,action:$("developSceneAction").value.trim(),camera:$("developSceneCamera").value,mood:$("developSceneMood").value,dialogue:$("developSceneDialogue").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"storyboard",scenes);e.currentTarget.reset();showToast("Scene added to your storyboard.");});
+  $("exportDevelopment").addEventListener("click",()=>{const p=selectedDevelopProject();if(!p){showToast("Choose a project first.");return;}const cast=p.developCharacters||[],scenes=p.storyboard||[];const lines=["INFINITY MOTION STUDIO — DEVELOPMENT NOTES","PROJECT: "+p.name,"CONCEPT: "+p.concept,"","CHARACTER ROSTER",...(cast.length?cast.map((c,i)=>[String(i+1)+". "+c.name+" — "+c.role,c.appearance,c.description].filter(Boolean).join("\\n")):["No characters added."]),"","STORYBOARD",...(scenes.length?scenes.map((s,i)=>[String(i+1)+". "+s.title,"Location: "+(s.location||"Not set"),"Length: "+s.duration,"Camera: "+s.camera,"Mood: "+s.mood,"Action: "+(s.action||"Not set"),"Dialogue / sound: "+(s.dialogue||"None")].join("\\n")):["No scenes added."])];const blob=new Blob([lines.join("\\n\\n")],{type:"text/plain"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=(p.name.replace(/[^a-z0-9-_]+/gi,"-")||"project")+"-development.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Development notes exported.");});
+\n  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
 
   // Voice recording, character performance, and camera reference capture.
   const productionProjectIds=["voiceProjectSelect","actingProjectSelect","motionProjectSelect"];
