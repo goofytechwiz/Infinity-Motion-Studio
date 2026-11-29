@@ -10,7 +10,7 @@ This is a deliberately fail-closed Node.js backend starter. It is not deployed a
 
 ## Routes
 - GET /health is public and reports generationEnabled: false.
-- GET /v1/providers requires Bearer authentication and reports no configured adapters.
+- GET /v1/providers requires Bearer authentication and returns the server-side provider/model catalog, supported media types, and model-specific setting metadata. A present FAL_KEY is reported only as credentials-present; it does not enable generation.
 - POST /v1/quote requires authentication and returns 503 until provider adapters and a live pricing source are implemented.
 - POST /v1/jobs requires authentication and returns 503 until a quote-confirmed provider workflow is implemented.
 
@@ -23,3 +23,7 @@ This is a deliberately fail-closed Node.js backend starter. It is not deployed a
 - Do not enable generation until user authentication, durable rate limits, spend caps, provider-specific validation, live quote/confirm, job polling, and secure output handling are implemented.
 
 The in-memory rate limiter is only a starter guard; use a durable shared limiter before production deployment. This starter is not a production security audit.
+
+
+## Model catalog
+The initial catalog describes FLUX.1 Schnell for image work and MiniMax H3 Max Turbo for video work through fal.ai, plus planned provider entries for Kling, Runway, Luma, Pika, Ideogram, and Recraft. These are metadata entries only: no upstream API calls are implemented. Do not treat a configured credential as proof that an account is funded or a model is available.
