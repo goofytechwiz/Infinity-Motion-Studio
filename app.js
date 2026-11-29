@@ -427,10 +427,11 @@
   $("#imagePromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("image");});
   $("#videoPromptForm").addEventListener("submit",event=>{event.preventDefault();buildPrompt("video");});
   $("#imageProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("image");});
-  $("#imageEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"flux";
+  const preferredEngine=localStorage.getItem("infinity-motion-provider-preference-v1")||"";
+  $("#imageEngine").value=[...$("#imageEngine").options].some(option=>option.value===preferredEngine)?preferredEngine:"flux";
+  $("#videoEngine").value=[...$("#videoEngine").options].some(option=>option.value===preferredEngine)?preferredEngine:"kling";
   $("#imageEngine").addEventListener("change",()=>renderModelControls("image"));
   $("#videoEngine").addEventListener("change",()=>renderModelControls("video"));
-  $("#videoEngine").value=localStorage.getItem("infinity-motion-provider-preference-v1")||"kling";
   $("#videoProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("video");});
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
