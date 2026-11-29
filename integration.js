@@ -1,0 +1,44 @@
+(() => {
+  "use strict";
+  const KEY = "infinity-motion-backend-endpoint-v1";
+  const endpointInput = document.getElementById("backendEndpoint");
+  const status = document.getElementById("integrationStatus");
+  const saveButton = document.getElementById("saveBackendEndpoint");
+  const testButton = document.getElementById("testBackendEndpoint");
+  if (!endpointInput || !status || !saveButton || !testButton) return;
+  let endpoint = "";
+  try { endpoint = localStorage.getItem(KEY) || ""; } catch {}
+  endpointInput.value = endpoint;
+  function show(title, detail, state) {
+    status.className = "integration-status " + (state || "");
+    status.querySelector("b").textContent = title;
+    status.querySelector("small").textContent = detail;
+  }
+  saveButton.addEventListener("click", () => {
+    const value = endpointInput.value.trim().replace(/\/$/, "");
+    if (value) {
+      try { const parsed = new URL(value); if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("Use HTTPS for a deployed endpoint."); }
+      catch (error) { show("Endpoint not saved", error.message || "Enter a valid HTTPS URL.", "error"); return; }
+    }
+    endpoint = value;
+    try { if (endpoint) localStorage.setItem(KEY, endpoint); else localStorage.removeItem(KEY); }
+    catch { show("Could not save endpoint", "Browser storage is unavailable.", "error"); return; }
+    show(endpoint ? "Endpoint saved · not yet verified" : "Backend not configured", endpoint ? "Run the connection test to check its health response." : "No generation server endpoint has been saved in this browser.", "");
+  });
+  testButton.addEventListener("click", async () => {
+    endpoint = endpointInput.value.trim().replace(/\/$/, "");
+    if (!endpoint) { show("Backend not configured", "Enter and save your secure server endpoint first.", "error"); return; }
+    testButton.disabled = true;
+    show("Testing connection…", "Checking the secure backend health endpoint.", "");
+    try {
+      const response = await fetch(endpoint + "/health", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
+      if (!response.ok) throw new Error("Server returned HTTP " + response.status + ".");
+      const data = await response.json();
+      if (data?.ok !== true || data?.service !== "infinity-motion-api") throw new Error("The server responded, but it does not match the Infinity Motion API health contract.");
+      show("Backend reachable", "Health check passed. Provider generation still requires configured credentials and an enabled provider adapter.", "success");
+    } catch (error) {
+      show("Connection test failed", error.message || "Could not reach the backend. Check the URL, HTTPS and CORS settings.", "error");
+    } finally { testButton.disabled = false; }
+  });
+  if (endpoint) show("Endpoint saved · not yet verified", "Run the connection test to check its health response.", "");
+})();
