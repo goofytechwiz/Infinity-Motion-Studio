@@ -77,6 +77,10 @@ const server = http.createServer(async (req, res) => {
     return;
   }
   if (url.pathname === "/catalog" && req.method === "GET") {
+    if (!rateAllowed(req)) {
+      send(res, 429, { error: "Rate limit reached. Try again shortly." }, origin);
+      return;
+    }
     send(res, 200, {
       ...getProviderCatalog(),
       message: "Public model metadata only. Provider credentials, account status, pricing and generation are not exposed."
