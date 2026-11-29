@@ -49,3 +49,14 @@
 .model-controls>.quiet-empty{grid-column:1/-1}
 .model-control-note{grid-column:1/-1;margin:0;color:#91a8b0;font-size:9px;line-height:1.5}
 @media(max-width:760px){.model-controls{grid-template-columns:1fr}}
+
+
+/* Transparent pre-generation cost estimate panels */
+.cost-preview{margin-top:16px;padding:16px;border:1px solid #47616a;border-radius:12px;background:linear-gradient(145deg,#172b34,#13232c);display:grid;gap:9px}
+.cost-preview-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.cost-preview-top h3{font:600 15px "Space Grotesk";margin:5px 0 0}
+.cost-state{border:1px solid #6e5b3b;color:#e6c58e;background:#4a39231f;padding:5px 8px;border-radius:20px;font-size:8px;white-space:nowrap}
+.cost-total{font:600 27px "Space Grotesk";color:var(--mint);letter-spacing:-.5px}
+.cost-preview p{font-size:10px;color:#c1d2d7;line-height:1.6;margin:0}
+.cost-preview small{font-size:9px;color:#91a8b0;line-height:1.55}
+.cost-preview button:disabled{opacity:.55;cursor:not-allowed}
