@@ -34,9 +34,9 @@ The fal pricing adapter performs read-only price lookups. The separate fal queue
 ## Durable storage and authentication scaffolds
 - `storage/001_generation_records.sql` defines user, quote, job and spend-ledger tables.
 - `storage/002_generation_settlements.sql` adds one-time terminal settlement records.
-- `storage/003_generation_job_outbox.sql` adds a durable worker handoff table. The quote reservation transaction now inserts the pending outbox event atomically with the job and spend reservation.
-- `storage/postgres-outbox-store.mjs` claims rows with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, and fences acknowledgements with lease tokens.
-- `workers/generation-outbox-worker.mjs` provides a provider-neutral runner with bounded exponential retry. Its injected handler must implement provider idempotency or reconcile ambiguous submissions. No provider handler is configured.
+- `storage/003_generation_job_outbox.sql` adds a durable worker handoff table. The quote reservation transaction inserts the pending outbox event atomically with the job and spend reservation.
+- `storage/postgres-outbox-store.mjs` claims rows with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, fences acknowledgements with lease tokens, and can park ambiguous submissions for manual review.
+- `workers/generation-outbox-worker.mjs` retries only errors explicitly declared safe to retry. Unclassified failures are parked as `submission_unknown`; they are not automatically resubmitted.
 - `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server.
 - `storage/postgres-generation-store.mjs` reserves a quote and creates a job, spend reservation and outbox event transactionally.
 - `storage/postgres-generation-settlement-store.mjs` reconciles a completed or failed job exactly once by releasing the original reservation and recording actual charge (if any).
