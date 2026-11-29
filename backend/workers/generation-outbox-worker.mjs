@@ -1,11 +1,13 @@
 /**
- * Provider-neutral outbox runner. The injected handler must be idempotent
- * using event.job_id as its stable idempotency key, or reconcile an ambiguous
- * submission before returning/throwing. This module never calls a provider.
+ * Provider-neutral outbox runner. Only errors explicitly marked retryable may
+ * be retried. Ambiguous failures are parked for manual reconciliation so a
+ * timed-out billable provider submission is never blindly sent twice.
+ * This module never calls a provider.
  */
 export function createGenerationOutboxWorker({ store, handleEvent, maxAttempts = 8, baseDelaySeconds = 15, maxDelaySeconds = 3600 }) {
-  if (!store || typeof store.claimBatch !== "function" || typeof store.markDelivered !== "function" || typeof store.scheduleRetry !== "function") {
-    throw new TypeError("A compatible outbox store is required.");
+  if (!store || typeof store.claimBatch !== "function" || typeof store.markDelivered !== "function" ||
+      typeof store.scheduleRetry !== "function" || typeof store.markNeedsReview !== "function") {
+    throw new TypeError("A compatible outbox store with manual-review support is required.");
   }
   if (typeof handleEvent !== "function") throw new TypeError("An explicit event handler is required.");
   if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 50) throw new TypeError("maxAttempts must be between 1 and 50.");
@@ -23,18 +25,28 @@ export function createGenerationOutboxWorker({ store, handleEvent, maxAttempts =
           await store.markDelivered({ outboxId: event.id, leaseToken: event.lease_token });
           results.push({ outboxId: event.id, status: "delivered" });
         } catch (error) {
-          const permanent = error?.permanent === true;
           const attempts = Number(event.attempts) || 1;
-          const delaySeconds = Math.min(maxDelaySeconds, baseDelaySeconds * (2 ** Math.min(attempts - 1, 16)));
           try {
-            const scheduled = await store.scheduleRetry({
-              outboxId: event.id,
-              leaseToken: event.lease_token,
-              error: permanent ? "Permanent event validation failure." : error,
-              delaySeconds,
-              maxAttempts: permanent ? attempts : maxAttempts
-            });
-            results.push({ outboxId: event.id, status: scheduled.status, attempts: scheduled.attempts });
+            if (error?.permanent === true) {
+              const scheduled = await store.scheduleRetry({
+                outboxId: event.id, leaseToken: event.lease_token,
+                error: "Permanent event validation failure.", delaySeconds: 1, maxAttempts: attempts
+              });
+              results.push({ outboxId: event.id, status: scheduled.status, attempts: scheduled.attempts });
+            } else if (error?.retryable === true) {
+              const delaySeconds = Math.min(maxDelaySeconds, baseDelaySeconds * (2 ** Math.min(attempts - 1, 16)));
+              const scheduled = await store.scheduleRetry({
+                outboxId: event.id, leaseToken: event.lease_token, error,
+                delaySeconds, maxAttempts
+              });
+              results.push({ outboxId: event.id, status: scheduled.status, attempts: scheduled.attempts });
+            } else {
+              const parked = await store.markNeedsReview({
+                outboxId: event.id, leaseToken: event.lease_token,
+                error: error || "Unclassified worker failure; submission state is unknown."
+              });
+              results.push({ outboxId: event.id, status: parked.status });
+            }
           } catch (leaseError) {
             results.push({ outboxId: event.id, status: "lease_lost", error: leaseError.message });
           }
