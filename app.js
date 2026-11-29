@@ -1,208 +1,246 @@
 (() => {
-  const $ = (id) => document.getElementById(id);
-  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), media=$("mediaStudio"), develop=$("developStudio"), toast=$("toast");
-  const productionScreens=[$("voiceStudio"),$("actingStudio"),$("motionStudio"),$("characterStudio")];
-  let toastTimer=0, pendingFiles=[], previewUrls=[], activeProjectId="";
-  const PROJECT_KEY="infinity-motion-studio-projects-v1";
-  const DB_NAME="infinity-motion-studio-assets-v1";
-  const showToast=(message)=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800)};
-  const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
-  const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
-  const showScreen=(screen)=>{[entrance,workspace,lab,media,develop,...productionScreens].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-  const openLab=()=>showScreen(lab);
-  const openDevelop=()=>{renderDevelopProjects();showScreen(develop);};
-  const openMedia=()=>{renderMediaProjects();showScreen(media)};
-  $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
-  $("backButton").addEventListener("click",()=>showScreen(entrance));
-  $("brandHome").addEventListener("click",e=>{e.preventDefault();showScreen(entrance)});
-  $("newProject").addEventListener("click",openLab);
-  $("openImageStudio").addEventListener("click",()=>{openMedia();selectMedia("image")});
-  $("openVideoStudio").addEventListener("click",()=>{openMedia();selectMedia("video")});
-  $("mediaBack").addEventListener("click",()=>showScreen(workspace));
-  $("openVoiceStudio").addEventListener("click",()=>openProduction("voiceStudio"));
-  $("openActingStudio").addEventListener("click",()=>openProduction("actingStudio"));
-  $("openMotionStudio").addEventListener("click",()=>openProduction("motionStudio"));
-  $("openCharacterStudio").addEventListener("click",()=>openCharacterStudio());
-  document.querySelectorAll(".productionBack").forEach(button=>button.addEventListener("click",()=>{stopCamera();stopCharacterRender();showScreen(workspace)}));
-  $("openCreate").addEventListener("click",openLab);
-  $("openDevelop").addEventListener("click",openDevelop);
-  $("developBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
-  $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
-  $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
+  "use strict";
+  const $ = (selector, root=document) => root.querySelector(selector);
+  const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
+  const STORE = "infinity-motion-studio-fresh-v1";
+  const routes = ["home","productions","create","storyboard","characters","motion","sound","library","settings"];
+  let projects = loadProjects();
+  let mediaStream = null, cameraRecorder = null, audioRecorder = null;
+  let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
+  let toastHandle = null;
+  const sessionAssets = [];
 
-
-  function selectMedia(kind){const image=kind==="image";$("imageWorkbench").classList.toggle("hidden",!image);$("videoWorkbench").classList.toggle("hidden",image);$("imageTab").classList.toggle("selected",image);$("videoTab").classList.toggle("selected",!image);$("imageTab").setAttribute("aria-selected",String(image));$("videoTab").setAttribute("aria-selected",String(!image))}
-  $("imageTab").addEventListener("click",()=>selectMedia("image"));$("videoTab").addEventListener("click",()=>selectMedia("video"));
-  const imagePrompt=()=>{const subject=$("imageSubject").value.trim();if(!subject){showToast("Describe the image you want to create first.");return ""}return [subject,"Art direction: "+$("imageStyle").value+".","Composition: "+$("imageCamera").value+".","Lighting: "+$("imageLighting").value+".","Aspect ratio: "+$("imageAspect").value+".",$("imageDetails").value.trim()?"Additional visual details: "+$("imageDetails").value.trim()+".":"","Avoid: "+($("imageAvoid").value.trim()||"unintended text, watermarks, distorted anatomy, low-detail output")+".","High visual clarity, intentional composition, coherent perspective, refined textures, professional production quality."].filter(Boolean).join("\n\n")};
-  const videoPrompt=()=>{const scene=$("videoScene").value.trim();if(!scene){showToast("Describe the video scene first.");return ""}return ["SCENE: "+scene,mediaSourceFile?"UPLOADED VISUAL REFERENCE: "+mediaSourceFile.name+". Treat the uploaded image as the intended visual source / opening-frame reference; preserve its subject and scene continuity.":"", "ACTION: "+($("videoAction").value.trim()||"Natural, believable subject movement with consistent motion.") ,"VISUAL STYLE: "+$("videoStyle").value+".","CAMERA: "+$("videoCamera").value+".","DURATION: "+$("videoLength").value+".","FRAME: "+$("videoAspect").value+".",$("videoAtmosphere").value.trim()?"LIGHTING & ATMOSPHERE: "+$("videoAtmosphere").value.trim()+".":"",$("videoAudio").value.trim()?"SOUND DIRECTION: "+$("videoAudio").value.trim()+".":"","Maintain subject identity, spatial continuity, stable anatomy, smooth motion, coherent lighting, and a deliberate cinematic composition."].filter(Boolean).join("\n\n")};
-  $("buildImagePrompt").addEventListener("click",()=>{const value=imagePrompt();if(value){$("imagePromptOutput").textContent=value;$("copyImagePrompt").disabled=false;$("saveImagePrompt").disabled=false;$("sendImageToVideo").disabled=false}});
-  $("buildVideoPrompt").addEventListener("click",()=>{const value=videoPrompt();if(value){$("videoPromptOutput").textContent=value;$("copyVideoPrompt").disabled=false;$("saveVideoPrompt").disabled=false}});
-  async function copyPrompt(outputId){const value=$(outputId).textContent;if(!value||value.startsWith("Your finished"))return;try{await navigator.clipboard.writeText(value);showToast("Prompt copied to clipboard.");}catch{const area=document.createElement("textarea");area.value=value;document.body.append(area);area.select();document.execCommand("copy");area.remove();showToast("Prompt copied to clipboard.");}}
-  $("copyImagePrompt").addEventListener("click",()=>copyPrompt("imagePromptOutput"));$("copyVideoPrompt").addEventListener("click",()=>copyPrompt("videoPromptOutput"));
-  function renderMediaProjects(){const select=$("mediaProjectSelect"),projects=readProjects();select.replaceChildren();if(!projects.length){const option=document.createElement("option");option.value="";option.textContent="Create a project first";select.append(option);activeProjectId="";$("mediaProjectStatus").textContent="Create a project in the Creation Lab before saving prompts.";renderSavedMediaPrompts();return}if(!projects.some(p=>p.id===activeProjectId))activeProjectId=projects[0].id;projects.forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});select.value=activeProjectId;$("mediaProjectStatus").textContent="Image and video directions saved here stay attached to this project on this device.";renderSavedMediaPrompts();renderAssetLibrary()}
-  function renderSavedMediaPrompts(){const area=$("mediaSavedPrompts");if(!area)return;area.replaceChildren();const project=readProjects().find(p=>p.id===activeProjectId);const prompts=project?.mediaPrompts||[];if(!project||!prompts.length){const empty=document.createElement("p");empty.className="empty-reference";empty.textContent=project?"No saved creative directions yet. Build a prompt and choose SAVE TO PROJECT.":"Choose or create a project to keep prompts together.";area.append(empty);return}prompts.slice().reverse().forEach(item=>{const card=document.createElement("article");card.className="saved-media-prompt";const title=document.createElement("strong");title.textContent=item.type==="image"?"✧ IMAGE DIRECTION":"▶ VIDEO DIRECTION";const body=document.createElement("p");body.textContent=item.prompt;const date=document.createElement("small");date.textContent=new Date(item.savedAt).toLocaleString();card.append(title,body,date);area.append(card)})}
-  function saveMediaPrompt(type){const output=$(type==="image"?"imagePromptOutput":"videoPromptOutput"),prompt=output.textContent;if(!prompt||prompt.startsWith("Your finished")){showToast("Build a prompt first.");return}const projects=readProjects(),index=projects.findIndex(p=>p.id===activeProjectId);if(index<0){showToast("Create a project in the Creation Lab first.");return}projects[index].mediaPrompts=projects[index].mediaPrompts||[];projects[index].mediaPrompts.push({type,prompt,savedAt:new Date().toISOString()});writeProjects(projects);renderSavedMediaPrompts();showToast("Creative direction saved to "+projects[index].name+".")}
-  $("mediaProjectSelect").addEventListener("change",e=>{activeProjectId=e.target.value;renderSavedMediaPrompts();renderAssetLibrary()});
-  let mediaSourceFile=null,mediaSourceUrl="";
-  const isImageFile=file=>!!file&&/^image\/(png|jpeg|webp|gif)$/.test(file.type);
-  const isVideoFile=file=>!!file&&/^video\/(mp4|webm|quicktime)$/.test(file.type);
-  function showMediaSource(file){
-    if(mediaSourceUrl)URL.revokeObjectURL(mediaSourceUrl);
-    mediaSourceFile=file||null;mediaSourceUrl="";
-    const area=$("mediaSourcePreview");area.replaceChildren();
-    if(!file){const empty=document.createElement("span");empty.textContent="No media selected yet.";area.append(empty);$("saveSourceImage").disabled=true;$("useSourceInVideo").disabled=true;return}
-    mediaSourceUrl=URL.createObjectURL(file);
-    if(isImageFile(file)){const img=document.createElement("img");img.src=mediaSourceUrl;img.alt="Imported image";area.append(img)}
-    else if(isVideoFile(file)){const video=document.createElement("video");video.src=mediaSourceUrl;video.controls=true;video.playsInline=true;video.preload="metadata";area.append(video)}
-    const details=document.createElement("span");details.textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";area.append(details);
-    $("saveSourceImage").disabled=false;$("useSourceInVideo").disabled=!isImageFile(file);
+  function loadProjects(){
+    try { const value=JSON.parse(localStorage.getItem(STORE)||"[]"); return Array.isArray(value)?value:[]; }
+    catch { return []; }
   }
-  $("mediaSourceFile").addEventListener("change",e=>{
-    const file=e.target.files&&e.target.files[0];if(!file)return;
-    if(!isImageFile(file)&&!isVideoFile(file)){showToast("Choose a JPG, PNG, WEBP, GIF, MP4, or WEBM file.");e.target.value="";return}
-    const limit=isVideoFile(file)?100:12;
-    if(file.size>limit*1024*1024){showToast("This file is over the "+limit+" MB limit.");e.target.value="";return}
-    showMediaSource(file);showToast("Media loaded into the studio preview.");e.target.value="";
+  function saveProjects(){
+    try { localStorage.setItem(STORE,JSON.stringify(projects)); return true; }
+    catch { notify("Browser storage is full. Export your backup and remove large project notes."); return false; }
+  }
+  function notify(message){
+    const node=$("#toast"); if(!node)return;
+    node.textContent=message; node.classList.add("show");
+    clearTimeout(toastHandle); toastHandle=setTimeout(()=>node.classList.remove("show"),2600);
+  }
+  function currentRoute(){
+    const key=(location.hash||"#home").slice(1);
+    return routes.includes(key)?key:"home";
+  }
+  function navigate(route){
+    if(!routes.includes(route))route="home";
+    if(location.hash==="#"+route)showRoute(route); else location.hash=route;
+  }
+  function showRoute(route){
+    $$(".screen").forEach(section=>section.classList.toggle("active",section.id==="screen-"+route));
+    $$("[data-route]").forEach(link=>link.classList.toggle("active",link.dataset.route===route));
+    const names={home:"Overview",productions:"Productions",create:"Creation Lab",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
+    $("#currentSection").textContent=names[route]||"Overview";
+    if(route==="productions")renderProjects();
+    if(route==="create")renderProjectSelects();
+    if(route==="storyboard"){renderProjectSelects();renderScenes();}
+    if(route==="characters"){renderProjectSelects();renderCharacters();}
+    window.scrollTo({top:0,behavior:"instant"});
+  }
+  function openNewProject(){
+    $("#newProjectName").value="";
+    const dialog=$("#newProjectDialog");
+    if(dialog.showModal)dialog.showModal(); else createProject("Untitled production","Film");
+    setTimeout(()=>$("#newProjectName")?.focus(),50);
+  }
+  function createProject(name,type){
+    const project={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:name.trim()||"Untitled production",type,created:new Date().toISOString(),brief:null,scenes:[],characters:[]};
+    projects.unshift(project); saveProjects(); renderProjects(); renderProjectSelects();
+    $("#briefProject").value=project.id;
+    $("#storyProject").value=project.id;
+    $("#characterProject").value=project.id;
+    notify("Production created.");
+    navigate("create");
+  }
+  function projectOptions(select,selected){
+    if(!select)return;
+    const previous=selected||select.value;
+    select.replaceChildren();
+    if(!projects.length){
+      const option=document.createElement("option");option.value="";option.textContent="Create a production first";select.append(option);select.disabled=true;return;
+    }
+    select.disabled=false;
+    projects.forEach(project=>{
+      const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option);
+    });
+    select.value=projects.some(p=>p.id===previous)?previous:projects[0].id;
+  }
+  function renderProjectSelects(){
+    ["#briefProject","#storyProject","#characterProject"].forEach(selector=>projectOptions($(selector)));
+  }
+  function projectCard(project){
+    const article=document.createElement("article");article.className="project-card";
+    const type=document.createElement("div");type.className="project-type";type.textContent=project.type||"Production";
+    const title=document.createElement("h3");title.textContent=project.name;
+    const date=document.createElement("p");date.textContent="Updated "+new Date(project.created).toLocaleDateString();
+    const open=document.createElement("button");open.className="project-open";open.type="button";open.textContent="Open production ↗";open.addEventListener("click",()=>{ $("#briefProject").value=project.id; navigate("create"); });
+    article.append(type,title,date,open);return article;
+  }
+  function renderProjects(){
+    const home=$("#homeProjects"),all=$("#allProjects");if(!home||!all)return;
+    home.replaceChildren();all.replaceChildren();
+    const query=($("#projectSearch")?.value||"").trim().toLowerCase();
+    const visible=projects.filter(p=>p.name.toLowerCase().includes(query));
+    if(!projects.length){
+      const empty='<div class="empty-card"><span class="empty-icon">✧</span><h3>Your next film starts here.</h3><p>Create a production to bring its ideas, scenes and assets together.</p><button class="text-button" type="button" data-action="new-project">＋ Create your first production</button></div>';
+      home.innerHTML=empty;all.innerHTML=empty;return;
+    }
+    projects.slice(0,3).forEach(p=>home.append(projectCard(p)));
+    if(!visible.length){all.innerHTML='<div class="quiet-empty">No productions match that search.</div>';return;}
+    visible.forEach(p=>all.append(projectCard(p)));
+  }
+  function selectedProject(selector){return projects.find(p=>p.id===$(selector)?.value)||null;}
+  function renderScenes(){
+    const project=selectedProject("#storyProject"),list=$("#sceneList");
+    if(!project){list.innerHTML='<div class="quiet-empty">Create a production first to add scenes.</div>';$("#sceneCount").textContent="0 scenes";return;}
+    const scenes=project.scenes||[];$("#sceneCount").textContent=scenes.length+" scene"+(scenes.length===1?"":"s");
+    list.replaceChildren();
+    if(!scenes.length){list.innerHTML='<div class="quiet-empty">Your scenes will appear here.</div>';return;}
+    scenes.forEach((scene,index)=>{
+      const card=document.createElement("article");card.className="scene-item";
+      const meta=document.createElement("div");meta.className="item-meta";meta.textContent="SCENE "+String(index+1).padStart(2,"0")+" · "+(scene.location||"LOCATION TBD")+(scene.mood?" · "+scene.mood:"");
+      const title=document.createElement("h3");title.textContent=scene.title;
+      const body=document.createElement("p");body.textContent=scene.action||"No scene notes yet.";
+      const actions=document.createElement("div");actions.className="item-actions";
+      const up=document.createElement("button");up.textContent="Move up";up.disabled=index===0;up.onclick=()=>moveScene(project.id,index,-1);
+      const down=document.createElement("button");down.textContent="Move down";down.disabled=index===scenes.length-1;down.onclick=()=>moveScene(project.id,index,1);
+      const remove=document.createElement("button");remove.textContent="Remove";remove.onclick=()=>removeScene(project.id,index);
+      actions.append(up,down,remove);card.append(meta,title,body,actions);list.append(card);
+    });
+  }
+  function moveScene(id,index,delta){const p=projects.find(x=>x.id===id);if(!p)return;const next=index+delta;if(next<0||next>=p.scenes.length)return;[p.scenes[index],p.scenes[next]]=[p.scenes[next],p.scenes[index]];saveProjects();renderScenes();}
+  function removeScene(id,index){const p=projects.find(x=>x.id===id);if(!p)return;p.scenes.splice(index,1);saveProjects();renderScenes();notify("Scene removed.");}
+  function renderCharacters(){
+    const project=selectedProject("#characterProject"),list=$("#characterList");
+    if(!project){list.innerHTML='<div class="quiet-empty">Create a production first to build your cast.</div>';$("#castCount").textContent="0 characters";return;}
+    const cast=project.characters||[];$("#castCount").textContent=cast.length+" character"+(cast.length===1?"":"s");list.replaceChildren();
+    if(!cast.length){list.innerHTML='<div class="quiet-empty">Your cast will appear here.</div>';return;}
+    cast.forEach((character,index)=>{
+      const card=document.createElement("article");card.className="character-item";
+      const meta=document.createElement("div");meta.className="item-meta";meta.textContent=character.role||"CHARACTER";
+      const title=document.createElement("h3");title.textContent=character.name;
+      const bio=document.createElement("p");bio.textContent=character.bio||"No character notes yet.";
+      const look=document.createElement("p");look.textContent=character.look||"Visual direction not added yet.";
+      const actions=document.createElement("div");actions.className="item-actions";
+      const remove=document.createElement("button");remove.textContent="Remove character";remove.onclick=()=>{project.characters.splice(index,1);saveProjects();renderCharacters();notify("Character removed.");};
+      actions.append(remove);card.append(meta,title,bio,look,actions);list.append(card);
+    });
+  }
+  function exportText(filename,text){
+    const blob=new Blob([text],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function exportScenes(){
+    const p=selectedProject("#storyProject");if(!p){notify("Create or select a production first.");return;}
+    const content=(p.scenes||[]).map((s,i)=>"SCENE "+(i+1)+": "+s.title+"\nLocation: "+s.location+"\nMood: "+s.mood+"\n"+s.action).join("\n\n");
+    exportText((p.name||"production").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-scenes.txt",content||"No scenes added yet.");
+  }
+  function exportBackup(){
+    const data={app:"Infinity Motion Studio",version:1,exportedAt:new Date().toISOString(),projects};
+    exportText("infinity-motion-studio-backup.json",JSON.stringify(data,null,2));notify("Workspace backup exported.");
+  }
+  function addAsset(file){
+    const url=URL.createObjectURL(file);sessionAssets.push({file,url});
+    const grid=$("#assetGrid");if(sessionAssets.length===1)grid.replaceChildren();
+    const card=document.createElement("article");card.className="asset-card";
+    let preview;
+    if(file.type.startsWith("image/")){preview=document.createElement("img");preview.src=url;preview.alt=file.name;}
+    else if(file.type.startsWith("video/")){preview=document.createElement("video");preview.src=url;preview.controls=true;preview.playsInline=true;}
+    else{preview=document.createElement("audio");preview.src=url;preview.controls=true;}
+    const name=document.createElement("b");name.textContent=file.name;
+    const size=document.createElement("small");size.textContent=(file.size/1024/1024).toFixed(2)+" MB";
+    card.append(preview,name,size);grid.append(card);
+  }
+  async function enableCamera(){
+    try{
+      mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+      const video=$("#motionPreview");video.srcObject=mediaStream;await video.play();
+      $('[data-action="record-motion"]').disabled=false;$("#motionStatus").textContent="Camera enabled. Ready to record.";
+    }catch(error){$("#motionStatus").textContent="Camera unavailable or permission denied. Check browser permissions and try again.";notify("Could not access the camera.");}
+  }
+  function recordMotion(){
+    if(!mediaStream)return;
+    try{
+      cameraChunks=[];cameraRecorder=new MediaRecorder(mediaStream);
+      cameraRecorder.ondataavailable=e=>{if(e.data.size)cameraChunks.push(e.data);};
+      cameraRecorder.onstop=()=>{
+        const blob=new Blob(cameraChunks,{type:cameraRecorder.mimeType||"video/webm"}),url=URL.createObjectURL(blob);
+        const a=document.createElement("a");a.href=url;a.download="motion-reference.webm";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+        $("#motionStatus").textContent="Reference clip saved to your device.";
+      };
+      cameraRecorder.start();$('[data-action="record-motion"]').disabled=true;$('[data-action="stop-motion"]').disabled=false;$("#motionStatus").textContent="Recording movement reference…";
+    }catch(error){notify("Recording is not supported in this browser.");}
+  }
+  function stopMotion(){
+    if(cameraRecorder&&cameraRecorder.state!=="inactive")cameraRecorder.stop();
+    $('[data-action="record-motion"]').disabled=false;$('[data-action="stop-motion"]').disabled=true;
+  }
+  async function startAudio(){
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      audioChunks=[];audioRecorder=new MediaRecorder(stream);
+      audioRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data);};
+      audioRecorder.onstop=()=>{
+        const blob=new Blob(audioChunks,{type:audioRecorder.mimeType||"audio/webm"}),url=URL.createObjectURL(blob);
+        const player=$("#audioPlayback");player.src=url;player.hidden=false;
+        const a=document.createElement("a");a.href=url;a.download=(($("#takeName").value||"voice-take").replace(/[^a-z0-9]+/gi,"-").toLowerCase())+".webm";a.click();
+        stream.getTracks().forEach(track=>track.stop());$("#recordStatus").textContent="Take ready";$("#audioStatus").textContent="Your recording is ready to play and was downloaded to your device.";
+      };
+      audioRecorder.start();audioStarted=Date.now();$("#recordStatus").textContent="Recording…";$('[data-action="start-audio"]').disabled=true;$('[data-action="stop-audio"]').disabled=false;
+      timerHandle=setInterval(()=>{const seconds=Math.floor((Date.now()-audioStarted)/1000);$("#recordTimer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");},250);
+    }catch(error){$("#audioStatus").textContent="Microphone unavailable or permission denied. Check browser permissions and try again.";notify("Could not access the microphone.");}
+  }
+  function stopAudio(){
+    if(audioRecorder&&audioRecorder.state!=="inactive")audioRecorder.stop();
+    clearInterval(timerHandle);$('[data-action="start-audio"]').disabled=false;$('[data-action="stop-audio"]').disabled=true;
+  }
+
+  document.addEventListener("click",event=>{
+    const link=event.target.closest("a[data-route]");
+    if(link){event.preventDefault();navigate(link.dataset.route);return;}
+    const action=event.target.closest("[data-action]")?.dataset.action;
+    if(!action)return;
+    if(action==="new-project")openNewProject();
+    if(action==="export-scenes")exportScenes();
+    if(action==="export-backup")exportBackup();
+    if(action==="enable-camera")enableCamera();
+    if(action==="record-motion")recordMotion();
+    if(action==="stop-motion")stopMotion();
+    if(action==="start-audio")startAudio();
+    if(action==="stop-audio")stopAudio();
   });
-  $("saveSourceImage").addEventListener("click",async()=>{
-    if(!mediaSourceFile){showToast("Import an image or video first.");return}
-    if(!activeProjectId){showToast("Choose or create a project first.");return}
-    try{await saveAssets(activeProjectId,[mediaSourceFile]);const projects=readProjects(),project=projects.find(p=>p.id===activeProjectId);if(project){project.referenceCount=(project.referenceCount||0)+1;writeProjects(projects);renderProjects();renderLabProjects()}await renderAssetLibrary();showToast("Media saved with this project on this device.");}
-    catch(error){showToast(error.message||"Could not save this media.")}
+  window.addEventListener("hashchange",()=>showRoute(currentRoute()));
+  $("#newProjectForm").addEventListener("submit",event=>{
+    event.preventDefault();const name=$("#newProjectName").value.trim();if(!name){notify("Add a production name first.");return;}
+    const type=$("#newProjectType").value;$("#newProjectDialog").close();createProject(name,type);
   });
-  $("useSourceInVideo").addEventListener("click",()=>{
-    if(!mediaSourceFile||!isImageFile(mediaSourceFile))return;
-    const intro="Use the uploaded image file \""+mediaSourceFile.name+"\" as the visual reference and intended opening frame. Preserve the subject's identity, appearance, environment, color palette, lighting, and composition. Do not redesign the scene.";
-    const current=$("videoScene").value.trim();$("videoScene").value=(current?current+"\n\n":"")+intro+"\n\nDescribe the motion to add:";
-    selectMedia("video");$("videoScene").focus();showToast("Image reference added to the Video Studio direction. Add the movement you want.");
+  $("#briefForm").addEventListener("submit",event=>{
+    event.preventDefault();const p=selectedProject("#briefProject");if(!p){notify("Create a production first.");return;}
+    p.brief={title:$("#briefTitle").value,format:$("#briefFormat").value,ratio:$("#briefRatio").value,concept:$("#briefConcept").value,visual:$("#briefVisual").value,notes:$("#briefNotes").value};
+    p.name=p.brief.title.trim()||p.name;saveProjects();renderProjects();notify("Creative brief saved to this browser.");
   });
-  $("saveImagePrompt").addEventListener("click",()=>saveMediaPrompt("image"));$("saveVideoPrompt").addEventListener("click",()=>saveMediaPrompt("video"));
-  $("sendImageToVideo").addEventListener("click",()=>{const prompt=$("imagePromptOutput").textContent;if(!prompt||prompt.startsWith("Your finished"))return;$("videoScene").value="Use this image direction as the visual source and preserve its subject, setting, art direction, lighting, and composition:\\n\\n"+prompt+"\\n\\nAnimate this visual into a coherent cinematic shot.";selectMedia("video");$("videoScene").focus();showToast("Image direction transferred to Video Studio. Add the motion you want.");});
-
-
-  function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("Local image storage is unavailable in this browser."));return}const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("assets"))db.createObjectStore("assets",{keyPath:"id"})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
-  async function saveAssets(projectId,files){if(!files.length)return;const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite"),store=tx.objectStore("assets");files.forEach(file=>store.put({id:projectId+"-"+crypto.randomUUID(),projectId,name:file.name,type:file.type,blob:file,createdAt:new Date().toISOString()}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
-  async function getAssets(projectId){const db=await openDB();const values=await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readonly"),request=tx.objectStore("assets").getAll();request.onsuccess=()=>resolve(request.result.filter(item=>item.projectId===projectId));request.onerror=()=>reject(request.error)});db.close();return values}
-  async function renderAssetLibrary(){const select=$("savedAssetSelect");if(!select)return;select.replaceChildren();if(!activeProjectId){const o=document.createElement("option");o.value="";o.textContent="Choose a project first";select.append(o);return}try{const assets=await getAssets(activeProjectId);if(!assets.length){const o=document.createElement("option");o.value="";o.textContent="No saved images found";select.append(o);return}const first=document.createElement("option");first.value="";first.textContent="Choose a saved image…";select.append(first);assets.forEach(asset=>{const o=document.createElement("option");o.value=asset.id;o.textContent=(asset.type.startsWith("video/")?"▶ ":"✧ ")+asset.name;select.append(o)})}catch{const o=document.createElement("option");o.value="";o.textContent="Could not load saved images";select.append(o)}}
-  $("savedAssetSelect").addEventListener("change",async e=>{const id=e.target.value;if(!id)return;try{const assets=await getAssets(activeProjectId);const asset=assets.find(item=>item.id===id);if(!asset)return;showMediaSource(new File([asset.blob],asset.name,{type:asset.type}));showToast("Saved project media loaded into the studio.")}catch(error){showToast("Could not load that saved media.")}});
-
-  function clearPreviews(){previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[]}
-  function renderPending(){clearPreviews();const area=$("pendingImages");area.replaceChildren();if(!pendingFiles.length){const empty=document.createElement("div");empty.className="empty-reference";empty.textContent="Your visual references will appear here.";area.append(empty);return}pendingFiles.forEach((file,index)=>{const card=document.createElement("div");card.className="reference-thumb";const img=document.createElement("img");const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;img.alt=file.name;const caption=document.createElement("span");caption.textContent=file.name;card.append(img,caption);area.append(card)})}
-  $("imageFiles").addEventListener("change",e=>{const accepted=[...e.target.files].filter(file=>/^image\/(png|jpeg|webp|gif)$/.test(file.type));const tooLarge=accepted.filter(file=>file.size>12*1024*1024);pendingFiles=[...pendingFiles,...accepted.filter(file=>file.size<=12*1024*1024)].slice(0,12);renderPending();if(tooLarge.length)showToast("Images over 12 MB were skipped.");else if(accepted.length)showToast("Reference images added. Save the brief to keep them.");e.target.value=""});
-
-  function makeBrief(){return {name:$("projectName").value.trim(),concept:$("concept").value.trim(),format:$("format").value,aspect:$("aspect").value,visualStyle:$("visualStyle").value,script:$("scriptText").value.trim()}}
-  function briefText(b){return ["INFINITY MOTION STUDIO — CREATIVE BRIEF","PROJECT: "+b.name,"PROJECT TYPE: "+b.format,"FRAME FORMAT: "+b.aspect,"VISUAL DIRECTION: "+b.visualStyle,"","CONCEPT",b.concept,"", "SCRIPT / NOTES",b.script||"None added."].join("\n")}
-  $("copyBrief").addEventListener("click",async()=>{const b=makeBrief();if(!b.name||!b.concept){showToast("Add a project title and idea first.");return}try{await navigator.clipboard.writeText(briefText(b));showToast("Creative brief copied.");}catch{const area=document.createElement("textarea");area.value=briefText(b);document.body.append(area);area.select();document.execCommand("copy");area.remove();showToast("Creative brief copied.")}});
-  $("briefForm").addEventListener("submit",async e=>{e.preventDefault();const b=makeBrief();if(!b.name||!b.concept){showToast("Add a project title and idea first.");return}const projects=readProjects();const project={id:crypto.randomUUID(),...b,createdAt:new Date().toISOString(),referenceCount:pendingFiles.length};projects.unshift(project);try{writeProjects(projects);await saveAssets(project.id,pendingFiles);pendingFiles=[];renderPending();renderLabProjects();renderProjects();showToast("Creative brief saved. Your project is ready for its next stage.");}catch(error){showToast(error.message||"Could not save this project in this browser.");}});
-  function addProjectCard(container,project){const card=document.createElement("article");card.className="lab-project";const title=document.createElement("strong");title.textContent=project.name;const concept=document.createElement("p");concept.textContent=project.concept;const meta=document.createElement("small");meta.textContent=project.format+" · "+(project.referenceCount||0)+" reference image(s)";card.append(title,concept,meta);container.append(card)}
-  function renderLabProjects(){const area=$("labSavedProjects");area.replaceChildren();const projects=readProjects();if(!projects.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="Your saved creative briefs will appear here.";area.append(p);return}projects.forEach(p=>addProjectCard(area,p))}
-  function renderProjects(){const area=$("projectList");area.replaceChildren();const projects=readProjects();if(!projects.length){const empty=document.createElement("div");empty.className="empty-project";empty.innerHTML="<span>✧</span><p>Your creative journey begins with a project.</p>";area.append(empty);return}projects.forEach(p=>{const card=document.createElement("article");card.className="project-item";const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("small");meta.textContent="Created "+new Date(p.createdAt).toLocaleDateString()+" · "+(p.referenceCount||0)+" reference image(s)";card.append(name,meta);area.append(card)})}
-
-  // Stage 02: project-linked cast and storyboard development.
-  function selectedDevelopProject(){return readProjects().find(p=>p.id===$("developProjectSelect").value)||null;}
-  function renderDevelopProjects(){
-    const select=$("developProjectSelect"),projects=readProjects();select.replaceChildren();
-    if(!projects.length){const o=document.createElement("option");o.value="";o.textContent="Create a project first";select.append(o);$("developProjectStatus").textContent="Create a creative brief before developing a production.";renderDevelopment();return;}
-    projects.forEach(p=>{const o=document.createElement("option");o.value=p.id;o.textContent=p.name;select.append(o)});
-    const chosen=activeProjectId&&projects.some(p=>p.id===activeProjectId)?activeProjectId:projects[0].id;select.value=chosen;activeProjectId=chosen;
-    $("developProjectStatus").textContent="Cast and storyboard notes are saved with this project on this device.";renderDevelopment();
-  }
-  $("developProjectSelect").addEventListener("change",e=>{activeProjectId=e.target.value;renderDevelopment();});
-  function renderDevelopment(){
-    const project=selectedDevelopProject(),cast=project?.developCharacters||[],scenes=project?.storyboard||[];
-    $("developSummary").querySelector("div strong").textContent=project?.name||"No project selected";
-    $("developCharacterCount").textContent=cast.length;$("developSceneCount").textContent=scenes.length;
-    $("castListCount").textContent=cast.length+" ENTRIES";$("storyboardListCount").textContent=scenes.length+" SCENES";
-    $("developCharacterList").replaceChildren();$("developSceneList").replaceChildren();
-    if(!project){$("developCharacterList").innerHTML='<p class="empty-reference">Create a project in the Creation Lab first.</p>';$("developSceneList").innerHTML='<p class="empty-reference">Create a project in the Creation Lab first.</p>';return;}
-    if(!cast.length){$("developCharacterList").innerHTML='<p class="empty-reference">Add your first character to begin the cast.</p>';}
-    cast.forEach((item,index)=>{const card=document.createElement("article");card.className="develop-item";const top=document.createElement("div");top.className="develop-item-top";const name=document.createElement("strong");name.textContent=item.name;const role=document.createElement("span");role.textContent=item.role;top.append(name,role);const desc=document.createElement("p");desc.textContent=[item.appearance,item.description].filter(Boolean).join(" · ")||"No additional character notes.";const remove=document.createElement("button");remove.type="button";remove.className="develop-remove";remove.textContent="REMOVE";remove.addEventListener("click",()=>removeDevelopmentItem("developCharacters",index));card.append(top,desc,remove);$("developCharacterList").append(card);});
-    if(!scenes.length){$("developSceneList").innerHTML='<p class="empty-reference">Your planned scenes will appear here in sequence.</p>';}
-    scenes.forEach((item,index)=>{const card=document.createElement("article");card.className="develop-item scene-item";const top=document.createElement("div");top.className="develop-item-top";const name=document.createElement("strong");name.textContent=String(index+1).padStart(2,"0")+" · "+item.title;const mood=document.createElement("span");mood.textContent=item.mood;top.append(name,mood);const meta=document.createElement("small");meta.textContent=[item.location,item.duration,item.camera].filter(Boolean).join(" · ");const desc=document.createElement("p");desc.textContent=item.action||"No action description added.";const notes=document.createElement("p");notes.className="scene-notes";notes.textContent=item.dialogue?"Dialogue / sound: "+item.dialogue:"";const actions=document.createElement("div");actions.className="scene-actions";if(index>0){const up=document.createElement("button");up.type="button";up.textContent="↑ MOVE UP";up.addEventListener("click",()=>moveScene(index,-1));actions.append(up);}if(index<scenes.length-1){const down=document.createElement("button");down.type="button";down.textContent="↓ MOVE DOWN";down.addEventListener("click",()=>moveScene(index,1));actions.append(down);}const remove=document.createElement("button");remove.type="button";remove.textContent="REMOVE";remove.addEventListener("click",()=>removeDevelopmentItem("storyboard",index));actions.append(remove);card.append(top,meta,desc,notes,actions);$("developSceneList").append(card);});
-  }
-  function saveDevelopmentChange(project,field,items){const projects=readProjects(),i=projects.findIndex(p=>p.id===project.id);if(i<0)return;projects[i][field]=items;writeProjects(projects);renderDevelopment();}
-  function removeDevelopmentItem(field,index){const project=selectedDevelopProject();if(!project)return;const items=(project[field]||[]).slice();items.splice(index,1);saveDevelopmentChange(project,field,items);showToast("Development item removed.");}
-  function moveScene(index,direction){const project=selectedDevelopProject();if(!project)return;const scenes=(project.storyboard||[]).slice(),target=index+direction;if(target<0||target>=scenes.length)return;[scenes[index],scenes[target]]=[scenes[target],scenes[index]];saveDevelopmentChange(project,"storyboard",scenes);}
-  $("developCharacterForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const name=$("developCharacterName").value.trim();if(!name)return;const cast=(project.developCharacters||[]).slice();cast.push({id:crypto.randomUUID(),name,role:$("developCharacterRole").value,appearance:$("developCharacterAge").value.trim(),description:$("developCharacterDescription").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"developCharacters",cast);e.currentTarget.reset();showToast("Character added to your project cast.");});
-  $("developSceneForm").addEventListener("submit",e=>{e.preventDefault();const project=selectedDevelopProject();if(!project){showToast("Create a project first.");return;}const title=$("developSceneTitle").value.trim();if(!title)return;const scenes=(project.storyboard||[]).slice();scenes.push({id:crypto.randomUUID(),title,location:$("developSceneLocation").value.trim(),duration:$("developSceneDuration").value,action:$("developSceneAction").value.trim(),camera:$("developSceneCamera").value,mood:$("developSceneMood").value,dialogue:$("developSceneDialogue").value.trim(),createdAt:new Date().toISOString()});saveDevelopmentChange(project,"storyboard",scenes);e.currentTarget.reset();showToast("Scene added to your storyboard.");});
-  $("exportDevelopment").addEventListener("click",()=>{const p=selectedDevelopProject();if(!p){showToast("Choose a project first.");return;}const cast=p.developCharacters||[],scenes=p.storyboard||[];const lines=["INFINITY MOTION STUDIO — DEVELOPMENT NOTES","PROJECT: "+p.name,"CONCEPT: "+p.concept,"","CHARACTER ROSTER",...(cast.length?cast.map((c,i)=>[String(i+1)+". "+c.name+" — "+c.role,c.appearance,c.description].filter(Boolean).join("\\n")):["No characters added."]),"","STORYBOARD",...(scenes.length?scenes.map((s,i)=>[String(i+1)+". "+s.title,"Location: "+(s.location||"Not set"),"Length: "+s.duration,"Camera: "+s.camera,"Mood: "+s.mood,"Action: "+(s.action||"Not set"),"Dialogue / sound: "+(s.dialogue||"None")].join("\\n")):["No scenes added."])];const blob=new Blob([lines.join("\\n\\n")],{type:"text/plain"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download=(p.name.replace(/[^a-z0-9-_]+/gi,"-")||"project")+"-development.txt";link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);showToast("Development notes exported.");});
-
-  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
-
-  // Voice recording, character performance, and camera reference capture.
-  const productionProjectIds=["voiceProjectSelect","actingProjectSelect","motionProjectSelect"];
-  let voiceRecorder=null,actingRecorder=null,motionRecorder=null,cameraStream=null;
-  let voiceBlob=null,actingBlob=null,motionBlob=null,voiceUrl="",actingUrl="",motionUrl="";
-  let poseLandmarker=null,poseTracking=false,poseRaf=0,lastPoseSample=0,poseFrames=[];
-  function openProduction(id){renderProductionProjects();showScreen($(id));}
-  function renderProductionProjects(){
-    const projects=readProjects();
-    productionProjectIds.forEach(id=>{const select=$(id);select.replaceChildren();if(!projects.length){const option=document.createElement("option");option.value="";option.textContent="Create a project first";select.append(option);return}projects.forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option)});select.value=activeProjectId&&projects.some(p=>p.id===activeProjectId)?activeProjectId:projects[0].id;});
-    if(!activeProjectId&&projects.length)activeProjectId=projects[0].id;
-    renderProductionAssets("voiceProjectSelect","voiceSavedTakes","audio/");
-    renderProductionAssets("actingProjectSelect","actingSavedTakes","audio/");
-    renderProductionAssets("motionProjectSelect","motionSavedTakes","video/");
-  }
-  productionProjectIds.forEach(id=>$(id).addEventListener("change",e=>{activeProjectId=e.target.value;renderProductionAssets("voiceProjectSelect","voiceSavedTakes","audio/");renderProductionAssets("actingProjectSelect","actingSavedTakes","audio/");renderProductionAssets("motionProjectSelect","motionSavedTakes","video/")}));
-  async function renderProductionAssets(selectId,areaId,prefix){const projectId=$(selectId).value;const area=$(areaId);if(!area)return;area.replaceChildren();if(!projectId){const p=document.createElement("p");p.className="empty-reference";p.textContent="Create a project to save and organize recordings.";area.append(p);return}try{const assets=(await getAssets(projectId)).filter(item=>item.type.startsWith(prefix)||(prefix==="video/"&&item.name.endsWith(".pose.json")));if(!assets.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="No recordings saved to this project yet.";area.append(p);return}assets.slice().reverse().forEach(asset=>{const card=document.createElement("article");card.className="saved-production-item";const name=document.createElement("strong");name.textContent=asset.name;const date=document.createElement("small");date.textContent=new Date(asset.createdAt).toLocaleString();if(asset.name.endsWith(".pose.json")){const link=document.createElement("a");link.href=URL.createObjectURL(asset.blob);link.download=asset.name;link.textContent="DOWNLOAD LANDMARK DATA";link.className="pose-download";card.append(name,date,link)}else{const player=document.createElement(prefix==="audio/"?"audio":"video");player.controls=true;player.playsInline=true;player.src=URL.createObjectURL(asset.blob);card.append(name,date,player)}area.append(card)})}catch{const p=document.createElement("p");p.className="empty-reference";p.textContent="Could not load saved recordings in this browser.";area.append(p)}}
-  function preferredMime(kind){const options=kind==="audio"?["audio/webm;codecs=opus","audio/webm","audio/mp4"]:["video/webm;codecs=vp9,opus","video/webm","video/mp4"];return options.find(type=>window.MediaRecorder&&MediaRecorder.isTypeSupported(type))||""}
-  async function startRecorder(kind,stream,buttonStart,buttonStop,status,preview,saveButton){
-    if(!window.MediaRecorder){showToast("Recording is not supported by this browser.");return null}
-    const mimeType=preferredMime(kind);const recorder=new MediaRecorder(stream,mimeType?{mimeType}:undefined);const chunks=[];
-    recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-    recorder.onstop=()=>{const blob=new Blob(chunks,{type:recorder.mimeType|| (kind==="audio"?"audio/webm":"video/webm")});if(kind==="audio"&&buttonStart==="voiceRecord"){voiceBlob=blob;if(voiceUrl)URL.revokeObjectURL(voiceUrl);voiceUrl=URL.createObjectURL(blob);$("voicePreview").src=voiceUrl;$("voicePreview").classList.remove("hidden");}else if(kind==="audio"){actingBlob=blob;if(actingUrl)URL.revokeObjectURL(actingUrl);actingUrl=URL.createObjectURL(blob);$("actingPreview").src=actingUrl;$("actingPreview").classList.remove("hidden");}else{motionBlob=blob;if(motionUrl)URL.revokeObjectURL(motionUrl);motionUrl=URL.createObjectURL(blob);$("motionPreview").src=motionUrl;$("motionPreview").classList.remove("hidden");}
-      $(saveButton).disabled=false;$(buttonStart).disabled=false;$(buttonStop).disabled=true;$(status).textContent="Recording ready. Play it back, then save it to your project.";};
-    recorder.start();$(buttonStart).disabled=true;$(buttonStop).disabled=false;$(status).textContent="Recording… tap STOP when your performance is complete.";return recorder;
-  }
-  async function requestMicrophone(){if(!navigator.mediaDevices?.getUserMedia)throw new Error("Microphone access requires a supported browser and secure HTTPS page.");return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-  $("voiceRecord").addEventListener("click",async()=>{try{voiceBlob=null;$("saveVoiceTake").disabled=true;const stream=await requestMicrophone();voiceRecorder=await startRecorder("audio",stream,"voiceRecord","voiceStop","voiceStatus","voicePreview","saveVoiceTake");if(voiceRecorder)voiceRecorder.addEventListener("stop",()=>stream.getTracks().forEach(track=>track.stop()),{once:true});else stream.getTracks().forEach(track=>track.stop())}catch(error){$("voiceStatus").textContent=error.message;showToast("Could not start microphone recording.")}});
-  $("voiceStop").addEventListener("click",()=>{if(voiceRecorder?.state==="recording")voiceRecorder.stop()});
-  async function saveRecordedTake(blob,name,projectSelect,areaId,prefix){const projectId=$(projectSelect).value;if(!projectId){showToast("Create or choose a project first.");return}if(!blob){showToast("Record a take first.");return}const safe=(name||"Untitled take").trim().replace(/[\\/:*?"<>|]+/g,"-");const extension=blob.type.includes("mp4")?"mp4":"webm";const file=new File([blob],safe+"."+extension,{type:blob.type||prefix+"webm"});try{await saveAssets(projectId,[file]);await renderProductionAssets(projectSelect,areaId,prefix);showToast("Recording saved to this project on this device.")}catch(error){showToast(error.message||"Could not save recording.")}}
-  $("saveVoiceTake").addEventListener("click",()=>saveRecordedTake(voiceBlob,$("voiceTakeName").value||"Voice-over take", "voiceProjectSelect","voiceSavedTakes","audio/"));
-  function populateDeviceVoices(){const select=$("actingDeviceVoice");if(!("speechSynthesis" in window)){select.innerHTML="<option value=\"\">Speech preview unavailable</option>";$("previewDeviceVoice").disabled=true;return}const voices=speechSynthesis.getVoices();const previous=select.value;select.replaceChildren();if(!voices.length){const option=document.createElement("option");option.value="";option.textContent="Use device default voice";select.append(option);return}voices.forEach((voice,index)=>{const option=document.createElement("option");option.value=String(index);option.textContent=voice.name+" ("+voice.lang+")"+(voice.default?" · default":"");select.append(option)});if(previous&&Number(previous)<voices.length)select.value=previous}
-  populateDeviceVoices();if("speechSynthesis" in window)speechSynthesis.addEventListener?.("voiceschanged",populateDeviceVoices);
-  $("previewDeviceVoice").addEventListener("click",()=>{const line=$("characterLine").value.trim();if(!line){showToast("Write a dialogue line to preview.");return}if(!("speechSynthesis" in window)){showToast("Speech preview is not supported in this browser.");return}speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(line);const voices=speechSynthesis.getVoices();const selected=voices[Number($("actingDeviceVoice").value)];if(selected)utterance.voice=selected;const emotion=$("characterEmotion").value,delivery=$("characterDelivery").value;utterance.pitch=emotion.includes("Fearful")?1.25:emotion.includes("Angry")?0.82:emotion.includes("Mysterious")?0.78:1;utterance.rate=delivery.includes("Slow")?0.78:delivery.includes("Fast")?1.2:delivery.includes("Whispered")?0.88:1;utterance.onstart=()=>$("actingStatus").textContent="Previewing the selected device voice. Record your own performance when ready.";utterance.onerror=e=>$("actingStatus").textContent="Device voice preview failed: "+e.error;speechSynthesis.speak(utterance)});
-  $("buildCharacterCue").addEventListener("click",()=>{const character=$("characterName").value.trim(),line=$("characterLine").value.trim();if(!character||!line){showToast("Add a character name and dialogue line first.");return}const cue="CHARACTER: "+character+"\nEMOTION: "+$("characterEmotion").value+"\nDELIVERY: "+$("characterDelivery").value+"\nDIALOGUE: "+line+"\nPERFORMANCE: Make the emotion clear while keeping the character's vocal identity consistent."; $("characterCueOutput").textContent=cue;const projects=readProjects(),project=projects.find(p=>p.id===$("actingProjectSelect").value);if(project){project.actingCues=project.actingCues||[];project.actingCues.push({cue,savedAt:new Date().toISOString()});writeProjects(projects)}showToast("Character performance cue created.")});
-  $("actingRecord").addEventListener("click",async()=>{try{actingBlob=null;$("saveActingTake").disabled=true;const stream=await requestMicrophone();actingRecorder=await startRecorder("audio",stream,"actingRecord","actingStop","actingStatus","actingPreview","saveActingTake");if(actingRecorder)actingRecorder.addEventListener("stop",()=>stream.getTracks().forEach(track=>track.stop()),{once:true});else stream.getTracks().forEach(track=>track.stop())}catch(error){$("actingStatus").textContent=error.message;showToast("Could not start microphone recording.")}});
-  $("actingStop").addEventListener("click",()=>{if(actingRecorder?.state==="recording")actingRecorder.stop()});
-  $("saveActingTake").addEventListener("click",()=>saveRecordedTake(actingBlob,$("actingTakeName").value||($("characterName").value||"Character")+" take","actingProjectSelect","actingSavedTakes","audio/"));
-  $("startCamera").addEventListener("click",async()=>{try{if(!navigator.mediaDevices?.getUserMedia)throw new Error("Camera access requires a supported browser and secure HTTPS page.");cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});$("motionCamera").srcObject=cameraStream;$("cameraPlaceholder").classList.add("hidden");$("motionRecord").disabled=false;$("enablePoseTracking").disabled=false;$("motionStatus").textContent="Camera is on. Frame your whole body, then start recording or enable body tracking.";showToast("Camera ready. Your video stays on this device until you save it.")}catch(error){$("motionStatus").textContent=error.message;showToast("Could not access the camera.")}});
-  $("enablePoseTracking").addEventListener("click",enablePoseTracking);
-  $("savePoseData").addEventListener("click",savePoseTrackingData);
-  $("motionRecord").addEventListener("click",async()=>{if(!cameraStream)return;motionBlob=null;poseFrames=[];$("savePoseData").disabled=true;$("saveMotionTake").disabled=true;motionRecorder=await startRecorder("video",cameraStream,"motionRecord","motionStop","motionStatus","motionPreview","saveMotionTake")});
-  $("motionStop").addEventListener("click",()=>{if(motionRecorder?.state==="recording")motionRecorder.stop()});
-  $("saveMotionTake").addEventListener("click",()=>saveRecordedTake(motionBlob,$("motionTakeName").value||"Movement reference","motionProjectSelect","motionSavedTakes","video/"));
-  async function enablePoseTracking(){const button=$("enablePoseTracking");button.disabled=true;$("poseStatus").textContent="Loading the free pose model and browser vision runtime… The first load needs an internet connection.";try{if(!poseLandmarker){const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"CPU"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});}poseTracking=true;poseFrames=[];$("savePoseData").disabled=true;$("poseStatus").textContent="Body tracking is active. Move into full view; the skeleton overlay follows your detected pose.";trackPoseFrame();}catch(error){$("poseStatus").textContent="Could not load pose tracking: "+error.message+". Check your connection and try again.";button.disabled=false;}}
-  const poseLinks=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]];
-  function trackPoseFrame(){if(!poseTracking||!cameraStream)return;const video=$("motionCamera");if(video.readyState>=2){const now=performance.now();try{const result=poseLandmarker.detectForVideo(video,now);const points=result.landmarks?.[0];const canvas=$("poseOverlay"),ctx=canvas.getContext("2d");const w=video.videoWidth||canvas.clientWidth,h=video.videoHeight||canvas.clientHeight;if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.clearRect(0,0,w,h);if(points){ctx.lineWidth=Math.max(2,w/360);ctx.strokeStyle="#72e7ff";ctx.fillStyle="#f2c4ff";ctx.shadowColor="#58dfff";ctx.shadowBlur=9;poseLinks.forEach(([a,b])=>{const p=points[a],q=points[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*w,p.y*h);ctx.lineTo(q.x*w,q.y*h);ctx.stroke()}});points.forEach(p=>{if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*w,p.y*h,Math.max(3,w/150),0,Math.PI*2);ctx.fill()}});ctx.shadowBlur=0;if(now-lastPoseSample>100){poseFrames.push({t:Math.round(now),landmarks:points.map(p=>({x:+p.x.toFixed(5),y:+p.y.toFixed(5),z:+p.z.toFixed(5),visibility:+(p.visibility??0).toFixed(4)}))});lastPoseSample=now;$("savePoseData").disabled=false}}else{ctx.clearRect(0,0,w,h)}}catch(error){$("poseStatus").textContent="Tracking paused: "+error.message;poseTracking=false;return}}poseRaf=requestAnimationFrame(trackPoseFrame)}
-  async function savePoseTrackingData(){const projectId=$("motionProjectSelect").value;if(!projectId||!poseFrames.length){showToast("Capture some tracked movement first.");return}const data={format:"Infinity Motion Studio pose landmarks v1",model:"MediaPipe Pose Landmarker Lite",coordinateSpace:"normalized 2D image coordinates with relative depth estimate",frames:poseFrames};const file=new File([JSON.stringify(data)],(($("motionTakeName").value||"Movement reference").trim().replace(/[\\/:*?"<>|]+/g,"-"))+".pose.json",{type:"application/json"});try{await saveAssets(projectId,[file]);await renderProductionAssets("motionProjectSelect","motionSavedTakes","video/");showToast("Pose landmark data saved locally with your project.")}catch(error){showToast(error.message||"Could not save pose data.")}}
-  function stopCamera(){poseTracking=false;cancelAnimationFrame(poseRaf);if(poseLandmarker){try{poseLandmarker.close()}catch{}poseLandmarker=null}poseFrames=[];if($("poseOverlay"))$("poseOverlay").getContext("2d").clearRect(0,0,$("poseOverlay").width,$("poseOverlay").height);if(cameraStream)cameraStream.getTracks().forEach(track=>track.stop());cameraStream=null;if($("enablePoseTracking"))$("enablePoseTracking").disabled=true;if($("motionCamera"))$("motionCamera").srcObject=null;if($("cameraPlaceholder"))$("cameraPlaceholder").classList.remove("hidden");if($("motionRecord"))$("motionRecord").disabled=true;if($("savePoseData"))$("savePoseData").disabled=true;}
-
-
-  // 3D Character Studio: browser-side GLB/GLTF preview and project-local model storage.
-  let characterEngine=null,characterModel=null,characterMixer=null,characterClock=null,characterFrame=0,characterPlaying=false,characterObjectUrl="",characterCurrentFile=null,characterAnimations=[];
-  let characterScene=null,characterCamera=null,characterRenderer=null,characterControls=null;
-  function openCharacterStudio(){renderCharacterProjects();showScreen($("characterStudio"));renderCharacterLibrary();}
-  function renderCharacterProjects(){const select=$("characterProjectSelect"),projects=readProjects();select.replaceChildren();if(!projects.length){const o=document.createElement("option");o.value="";o.textContent="Create a project first";select.append(o);$("characterProjectStatus").textContent="Create a project in the Creation Lab before saving models.";return}projects.forEach(project=>{const o=document.createElement("option");o.value=project.id;o.textContent=project.name;select.append(o)});const chosen=activeProjectId&&projects.some(p=>p.id===activeProjectId)?activeProjectId:projects[0].id;select.value=chosen;activeProjectId=chosen;$("characterProjectStatus").textContent="Models and motion references stay in this browser on this device."}
-  $("characterProjectSelect").addEventListener("change",e=>{activeProjectId=e.target.value;renderCharacterLibrary()});
-  async function initCharacterViewport(){if(characterEngine)return;const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");const [{GLTFLoader},{OrbitControls}]=await Promise.all([import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"),import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js")]);const canvas=$("characterCanvas");characterScene=new THREE.Scene();characterScene.background=new THREE.Color(0x080e20);characterScene.fog=new THREE.Fog(0x080e20,12,30);characterCamera=new THREE.PerspectiveCamera(38,1,.1,100);characterCamera.position.set(4,2.8,6);characterRenderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});characterRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));characterRenderer.outputColorSpace=THREE.SRGBColorSpace;characterRenderer.toneMapping=THREE.ACESFilmicToneMapping;characterRenderer.toneMappingExposure=1.15;characterScene.add(new THREE.HemisphereLight(0xbad9ff,0x17152d,2.1));const key=new THREE.DirectionalLight(0x9feaff,3.2);key.position.set(4,7,5);characterScene.add(key);const rim=new THREE.DirectionalLight(0xa78bfa,2.2);rim.position.set(-5,3,-4);characterScene.add(rim);const floor=new THREE.GridHelper(12,24,0x285b7a,0x172640);floor.position.y=-1.35;characterScene.add(floor);characterControls=new OrbitControls(characterCamera,canvas);characterControls.enableDamping=true;characterControls.target.set(0,.1,0);characterClock=new THREE.Clock();characterEngine={THREE,GLTFLoader};resizeCharacterViewport();characterFrame=requestAnimationFrame(renderCharacterFrame);window.addEventListener("resize",resizeCharacterViewport,{passive:true})}
-  function resizeCharacterViewport(){if(!characterRenderer||!characterCamera)return;const box=$("characterViewport").getBoundingClientRect();const w=Math.max(1,box.width),h=Math.max(1,box.height);characterRenderer.setSize(w,h,false);characterCamera.aspect=w/h;characterCamera.updateProjectionMatrix()}
-  function renderCharacterFrame(){if(!characterRenderer)return;characterFrame=requestAnimationFrame(renderCharacterFrame);const delta=Math.min(characterClock.getDelta(),.05);if(characterMixer&&characterPlaying)characterMixer.update(delta);characterControls?.update();characterRenderer.render(characterScene,characterCamera)}
-  function stopCharacterRender(){if(characterFrame)cancelAnimationFrame(characterFrame);characterFrame=0}
-  async function loadCharacterFile(file){if(!file)return;if(!/\.(glb|gltf)$/i.test(file.name)){showToast("Choose a .glb or .gltf character model.");return}if(file.size>150*1024*1024){showToast("This model is over the 150 MB limit.");return}try{$("characterViewportStatus").textContent="LOADING MODEL…";await initCharacterViewport();if(characterModel){characterScene.remove(characterModel);characterModel=null}if(characterObjectUrl)URL.revokeObjectURL(characterObjectUrl);characterCurrentFile=file;characterObjectUrl=URL.createObjectURL(file);const loader=new characterEngine.GLTFLoader();const gltf=await loader.loadAsync(characterObjectUrl);characterModel=gltf.scene;characterScene.add(characterModel);const THREE=characterEngine.THREE;const box=new THREE.Box3().setFromObject(characterModel);const size=box.getSize(new THREE.Vector3());const center=box.getCenter(new THREE.Vector3());characterModel.position.sub(center);const maxDim=Math.max(size.x,size.y,size.z)||1;const scale=3.2/maxDim;characterModel.scale.setScalar(scale);characterModel.position.y-=box.min.y*scale;characterControls.target.set(0,Math.min(1.2,size.y*scale*.48),0);characterCamera.position.set(4.1,2.5,6.5);characterControls.update();characterAnimations=gltf.animations||[];characterMixer=characterAnimations.length?new THREE.AnimationMixer(characterModel):null;characterPlaying=false;$("characterPlay").disabled=!characterAnimations.length;$("characterPlay").textContent=characterAnimations.length?"▶ PLAY ANIMATION":"NO ANIMATION CLIPS";$("characterReset").disabled=false;$("saveCharacterModel").disabled=false;$("characterEmpty").classList.add("hidden");$("characterViewportStatus").textContent="MODEL LOADED";const info=$("characterModelInfo");info.replaceChildren();const title=document.createElement("strong");title.textContent=file.name;const detail=document.createElement("span");detail.textContent="Animations: "+characterAnimations.length+" · Approx. dimensions: "+size.x.toFixed(2)+" × "+size.y.toFixed(2)+" × "+size.z.toFixed(2)+" model units";info.append(title,detail);if(characterAnimations.length){const clips=document.createElement("div");clips.className="character-clips";characterAnimations.forEach((clip,index)=>{const row=document.createElement("span");row.textContent=(index+1)+". "+clip.name;clips.append(row)});info.append(clips)}showToast("3D character loaded into the viewport.");}catch(error){$("characterViewportStatus").textContent="MODEL COULD NOT LOAD";$("characterModelInfo").textContent="Could not load this model: "+error.message;showToast("Could not load this 3D model. Try a self-contained GLB file.");}}
-  $("characterModelFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(file)loadCharacterFile(file);e.target.value=""});
-  $("characterPlay").addEventListener("click",()=>{if(!characterMixer||!characterAnimations.length)return;if(characterPlaying){characterMixer.timeScale=0;characterPlaying=false;$("characterPlay").textContent="▶ RESUME ANIMATION"}else{if(characterMixer.timeScale===0){characterMixer.timeScale=1}else{characterMixer.stopAllAction();characterMixer.clipAction(characterAnimations[0]).reset().play()}characterPlaying=true;$("characterPlay").textContent="Ⅱ PAUSE ANIMATION"}});
-  $("characterReset").addEventListener("click",()=>{if(!characterModel)return;characterControls.reset();characterCamera.position.set(4.1,2.5,6.5);characterControls.target.set(0,.6,0);characterControls.update()});
-  $("saveCharacterModel").addEventListener("click",async()=>{if(!characterCurrentFile||!$("characterProjectSelect").value){showToast("Load a model and choose a project first.");return}try{await saveAssets($("characterProjectSelect").value,[characterCurrentFile]);await renderCharacterLibrary();showToast("Character model saved with this project on this device.")}catch(error){showToast(error.message||"Could not save this model.")}});
-  async function renderCharacterLibrary(){const select=$("savedCharacterSelect");if(!select)return;select.replaceChildren();const projectId=$("characterProjectSelect").value;if(!projectId){const o=document.createElement("option");o.textContent="Choose a project first";select.append(o);return}try{const assets=await getAssets(projectId);const models=assets.filter(a=>/\.(glb|gltf)$/i.test(a.name));if(!models.length){const o=document.createElement("option");o.textContent="No saved character models";select.append(o);return}const first=document.createElement("option");first.value="";first.textContent="Choose a saved model…";select.append(first);models.forEach(asset=>{const o=document.createElement("option");o.value=asset.id;o.textContent=asset.name;select.append(o)})}catch{const o=document.createElement("option");o.textContent="Could not load models";select.append(o)}}
-  $("savedCharacterSelect").addEventListener("change",async e=>{if(!e.target.value)return;try{const asset=(await getAssets($("characterProjectSelect").value)).find(a=>a.id===e.target.value);if(asset)await loadCharacterFile(new File([asset.blob],asset.name,{type:asset.type||"model/gltf-binary"}))}catch(error){showToast("Could not open that saved model.")}});
-  $("characterPoseFile").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const frames=Array.isArray(data.frames)?data.frames.length:0;const landmarks=data.frames?.[0]?.landmarks?.length||0;const info=$("characterPoseInfo");info.replaceChildren();const title=document.createElement("strong");title.textContent=file.name;const detail=document.createElement("span");detail.textContent=frames+" recorded frames · "+landmarks+" landmarks per frame · "+(data.model||"Pose data");const note=document.createElement("span");note.textContent="Data inspected successfully. Coordinates are reference data only; they have not been applied to the 3D character.";info.append(title,detail,note);showToast("Motion reference loaded for inspection.")}catch(error){$("characterPoseInfo").textContent="That file is not a valid pose-data JSON file.";showToast("Could not read the pose JSON.")}e.target.value=""});
-  $("openMotionFromCharacter").addEventListener("click",()=>openProduction("motionStudio"));
-
-  renderProjects();renderLabProjects();renderPending();
-
-  const canvas=$("starfield"),ctx=canvas.getContext("2d"),reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let stars=[],width=0,height=0,frame=0,raf=0;
-  function draw(){cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);stars.forEach(s=>{const pulse=reduced||document.body.classList.contains("reduce-motion")?1:.72+Math.sin(frame*s.speed+s.phase)*.28;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle="rgba(173,215,255,"+(s.a*pulse)+")";ctx.shadowBlur=s.r>1?8:0;ctx.shadowColor="#73cfff";ctx.fill()});ctx.shadowBlur=0;if(!reduced&&!document.body.classList.contains("reduce-motion")){frame++;raf=requestAnimationFrame(draw)}}
-  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(110,Math.floor(width*height/10500))},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.35+.25,a:Math.random()*.55+.15,speed:Math.random()*.006+.002,phase:Math.random()*6.28}));draw()}
-  addEventListener("resize",resize,{passive:true});resize();
+  $("#sceneForm").addEventListener("submit",event=>{
+    event.preventDefault();const p=selectedProject("#storyProject");if(!p){notify("Create a production first.");return;}
+    p.scenes=p.scenes||[];p.scenes.push({title:$("#sceneTitle").value.trim(),location:$("#sceneLocation").value.trim(),mood:$("#sceneMood").value.trim(),action:$("#sceneAction").value.trim()});
+    saveProjects();event.target.reset();renderScenes();notify("Scene added.");
+  });
+  $("#characterForm").addEventListener("submit",event=>{
+    event.preventDefault();const p=selectedProject("#characterProject");if(!p){notify("Create a production first.");return;}
+    p.characters=p.characters||[];p.characters.push({name:$("#characterName").value.trim(),role:$("#characterRole").value.trim(),bio:$("#characterBio").value.trim(),look:$("#characterLook").value.trim()});
+    saveProjects();event.target.reset();renderCharacters();notify("Character added to cast.");
+  });
+  $("#storyProject").addEventListener("change",renderScenes);
+  $("#characterProject").addEventListener("change",renderCharacters);
+  $("#projectSearch").addEventListener("input",renderProjects);
+  $("#assetInput").addEventListener("change",event=>{
+    [...event.target.files].forEach(file=>{if(file.size>100*1024*1024){notify(file.name+" is larger than 100 MB and was skipped.");return;}addAsset(file);});
+    if(event.target.files.length)notify("Media preview added. Files remain local to this session.");
+  });
+  window.addEventListener("beforeunload",()=>{if(mediaStream)mediaStream.getTracks().forEach(track=>track.stop());sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));});
+  renderProjects();renderProjectSelects();showRoute(currentRoute());
 })();
