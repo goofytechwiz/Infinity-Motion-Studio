@@ -1,21 +1,31 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), toast=$("toast");
+  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), media=$("mediaStudio"), toast=$("toast");
   let toastTimer=0, pendingFiles=[], previewUrls=[];
   const PROJECT_KEY="infinity-motion-studio-projects-v1";
   const DB_NAME="infinity-motion-studio-assets-v1";
   const showToast=(message)=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800)};
   const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
   const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
-  const showScreen=(screen)=>{[entrance,workspace,lab].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
-  const openLab=()=>showScreen(lab);
+  const showScreen=(screen)=>{[entrance,workspace,lab,media].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+  const openLab=()=>showScreen(lab);\n  const openMedia=()=>showScreen(media);
   $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("backButton").addEventListener("click",()=>showScreen(entrance));
   $("brandHome").addEventListener("click",e=>{e.preventDefault();showScreen(entrance)});
-  $("newProject").addEventListener("click",openLab);
+  $("newProject").addEventListener("click",openLab);\n  $("openImageStudio").addEventListener("click",()=>{openMedia();selectMedia("image")});\n  $("openVideoStudio").addEventListener("click",()=>{openMedia();selectMedia("video")});\n  $("mediaBack").addEventListener("click",()=>showScreen(workspace));
   $("openCreate").addEventListener("click",openLab);
   $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
   $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
+
+
+  function selectMedia(kind){const image=kind==="image";$("imageWorkbench").classList.toggle("hidden",!image);$("videoWorkbench").classList.toggle("hidden",image);$("imageTab").classList.toggle("selected",image);$("videoTab").classList.toggle("selected",!image);$("imageTab").setAttribute("aria-selected",String(image));$("videoTab").setAttribute("aria-selected",String(!image))}
+  $("imageTab").addEventListener("click",()=>selectMedia("image"));$("videoTab").addEventListener("click",()=>selectMedia("video"));
+  const imagePrompt=()=>{const subject=$("imageSubject").value.trim();if(!subject){showToast("Describe the image you want to create first.");return ""}return [subject,"Art direction: "+$("imageStyle").value+".","Composition: "+$("imageCamera").value+".","Lighting: "+$("imageLighting").value+".","Aspect ratio: "+$("imageAspect").value+".",$("imageDetails").value.trim()?"Additional visual details: "+$("imageDetails").value.trim()+".":"","Avoid: "+($("imageAvoid").value.trim()||"unintended text, watermarks, distorted anatomy, low-detail output")+".","High visual clarity, intentional composition, coherent perspective, refined textures, professional production quality."].filter(Boolean).join("\\n\\n")};
+  const videoPrompt=()=>{const scene=$("videoScene").value.trim();if(!scene){showToast("Describe the video scene first.");return ""}return ["SCENE: "+scene,"ACTION: "+($("videoAction").value.trim()||"Natural, believable subject movement with consistent motion.") ,"VISUAL STYLE: "+$("videoStyle").value+".","CAMERA: "+$("videoCamera").value+".","DURATION: "+$("videoLength").value+".","FRAME: "+$("videoAspect").value+".",$("videoAtmosphere").value.trim()?"LIGHTING & ATMOSPHERE: "+$("videoAtmosphere").value.trim()+".":"",$("videoAudio").value.trim()?"SOUND DIRECTION: "+$("videoAudio").value.trim()+".":"","Maintain subject identity, spatial continuity, stable anatomy, smooth motion, coherent lighting, and a deliberate cinematic composition."].filter(Boolean).join("\\n\\n")};
+  $("buildImagePrompt").addEventListener("click",()=>{const value=imagePrompt();if(value){$("imagePromptOutput").textContent=value;$("copyImagePrompt").disabled=false}});
+  $("buildVideoPrompt").addEventListener("click",()=>{const value=videoPrompt();if(value){$("videoPromptOutput").textContent=value;$("copyVideoPrompt").disabled=false}});
+  async function copyPrompt(outputId){const value=$(outputId).textContent;if(!value||value.startsWith("Your finished"))return;try{await navigator.clipboard.writeText(value);showToast("Prompt copied to clipboard.");}catch{const area=document.createElement("textarea");area.value=value;document.body.append(area);area.select();document.execCommand("copy");area.remove();showToast("Prompt copied to clipboard.");}}
+  $("copyImagePrompt").addEventListener("click",()=>copyPrompt("imagePromptOutput"));$("copyVideoPrompt").addEventListener("click",()=>copyPrompt("videoPromptOutput"));
 
   function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("Local image storage is unavailable in this browser."));return}const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("assets"))db.createObjectStore("assets",{keyPath:"id"})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
   async function saveAssets(projectId,files){if(!files.length)return;const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite"),store=tx.objectStore("assets");files.forEach(file=>store.put({id:projectId+"-"+crypto.randomUUID(),projectId,name:file.name,type:file.type,blob:file,createdAt:new Date().toISOString()}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
