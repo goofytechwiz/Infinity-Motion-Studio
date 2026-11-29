@@ -1,119 +1,41 @@
 (() => {
   const $ = (id) => document.getElementById(id);
-  const entrance = $("entrance");
-  const workspace = $("workspace");
-  const toast = $("toast");
-  let toastTimer;
-  const showToast = (message) => {
-    toast.textContent = message;
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
-  };
+  const entrance=$("entrance"), workspace=$("workspace"), lab=$("creationLab"), toast=$("toast");
+  let toastTimer=0, pendingFiles=[], previewUrls=[];
+  const PROJECT_KEY="infinity-motion-studio-projects-v1";
+  const DB_NAME="infinity-motion-studio-assets-v1";
+  const showToast=(message)=>{toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2800)};
+  const readProjects=()=>{try{return JSON.parse(localStorage.getItem(PROJECT_KEY)||"[]")}catch{return []}};
+  const writeProjects=(items)=>localStorage.setItem(PROJECT_KEY,JSON.stringify(items));
+  const showScreen=(screen)=>{[entrance,workspace,lab].forEach(el=>el.classList.add("hidden"));screen.classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})};
+  const openLab=()=>showScreen(lab);
+  $("enterButton").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
+  $("backButton").addEventListener("click",()=>showScreen(entrance));
+  $("brandHome").addEventListener("click",e=>{e.preventDefault();showScreen(entrance)});
+  $("newProject").addEventListener("click",openLab);
+  $("openCreate").addEventListener("click",openLab);
+  $("labBack").addEventListener("click",()=>{renderProjects();showScreen(workspace)});
+  $("motionToggle").addEventListener("click",e=>{const on=document.body.classList.toggle("reduce-motion");e.currentTarget.setAttribute("aria-pressed",String(on));e.currentTarget.innerHTML=on?"✧ <span>Effects off</span>":"✦ <span>Effects</span>"});
 
-  $("enterButton").addEventListener("click", () => {
-    entrance.classList.add("hidden");
-    workspace.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  });
-  const returnHome = () => {
-    workspace.classList.add("hidden");
-    entrance.classList.remove("hidden");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-  $("backButton").addEventListener("click", returnHome);
-  $("brandHome").addEventListener("click", (event) => {
-    event.preventDefault();
-    returnHome();
-  });
+  function openDB(){return new Promise((resolve,reject)=>{if(!("indexedDB" in window)){reject(new Error("Local image storage is unavailable in this browser."));return}const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("assets"))db.createObjectStore("assets",{keyPath:"id"})};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+  async function saveAssets(projectId,files){if(!files.length)return;const db=await openDB();await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readwrite"),store=tx.objectStore("assets");files.forEach(file=>store.put({id:projectId+"-"+crypto.randomUUID(),projectId,name:file.name,type:file.type,blob:file,createdAt:new Date().toISOString()}));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()}
+  async function getAssets(projectId){const db=await openDB();const values=await new Promise((resolve,reject)=>{const tx=db.transaction("assets","readonly"),request=tx.objectStore("assets").getAll();request.onsuccess=()=>resolve(request.result.filter(item=>item.projectId===projectId));request.onerror=()=>reject(request.error)});db.close();return values}
+  function clearPreviews(){previewUrls.forEach(url=>URL.revokeObjectURL(url));previewUrls=[]}
+  function renderPending(){clearPreviews();const area=$("pendingImages");area.replaceChildren();if(!pendingFiles.length){const empty=document.createElement("div");empty.className="empty-reference";empty.textContent="Your visual references will appear here.";area.append(empty);return}pendingFiles.forEach((file,index)=>{const card=document.createElement("div");card.className="reference-thumb";const img=document.createElement("img");const url=URL.createObjectURL(file);previewUrls.push(url);img.src=url;img.alt=file.name;const caption=document.createElement("span");caption.textContent=file.name;card.append(img,caption);area.append(card)})}
+  $("imageFiles").addEventListener("change",e=>{const accepted=[...e.target.files].filter(file=>/^image\/(png|jpeg|webp|gif)$/.test(file.type));const tooLarge=accepted.filter(file=>file.size>12*1024*1024);pendingFiles=[...pendingFiles,...accepted.filter(file=>file.size<=12*1024*1024)].slice(0,12);renderPending();if(tooLarge.length)showToast("Images over 12 MB were skipped.");else if(accepted.length)showToast("Reference images added. Save the brief to keep them.");e.target.value=""});
 
-  const storageKey = "infinity-motion-studio-projects-v1";
-  const loadProjects = () => {
-    try { return JSON.parse(localStorage.getItem(storageKey) || "[]"); }
-    catch { return []; }
-  };
-  const renderProjects = () => {
-    const list = $("projectList");
-    const projects = loadProjects();
-    if (!projects.length) {
-      list.innerHTML = '<div class="empty-project"><span>✧</span><p>Your creative journey begins with a project.</p></div>';
-      return;
-    }
-    list.replaceChildren();
-    projects.forEach((project) => {
-      const card = document.createElement("article");
-      card.className = "project-item";
-      const name = document.createElement("strong");
-      name.textContent = project.name;
-      const meta = document.createElement("small");
-      meta.textContent = "Created " + new Date(project.createdAt).toLocaleDateString();
-      card.append(name, meta);
-      list.append(card);
-    });
-  };
-  $("newProject").addEventListener("click", () => {
-    const name = window.prompt("What would you like to call your project?");
-    if (name === null) return;
-    const cleanName = name.trim();
-    if (!cleanName) {
-      showToast("Give your project a name to begin.");
-      return;
-    }
-    const projects = loadProjects();
-    projects.unshift({ name: cleanName.slice(0, 80), createdAt: new Date().toISOString() });
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(projects));
-      renderProjects();
-      showToast("Your project has been created on this device.");
-    } catch {
-      showToast("This browser could not save the project.");
-    }
-  });
-  renderProjects();
+  function makeBrief(){return {name:$("projectName").value.trim(),concept:$("concept").value.trim(),format:$("format").value,aspect:$("aspect").value,visualStyle:$("visualStyle").value,script:$("scriptText").value.trim()}}
+  function briefText(b){return ["INFINITY MOTION STUDIO — CREATIVE BRIEF","PROJECT: "+b.name,"PROJECT TYPE: "+b.format,"FRAME FORMAT: "+b.aspect,"VISUAL DIRECTION: "+b.visualStyle,"","CONCEPT",b.concept,"", "SCRIPT / NOTES",b.script||"None added."].join("\n")}
+  $("copyBrief").addEventListener("click",async()=>{const b=makeBrief();if(!b.name||!b.concept){showToast("Add a project title and idea first.");return}try{await navigator.clipboard.writeText(briefText(b));showToast("Creative brief copied.");}catch{const area=document.createElement("textarea");area.value=briefText(b);document.body.append(area);area.select();document.execCommand("copy");area.remove();showToast("Creative brief copied.")}});
+  $("briefForm").addEventListener("submit",async e=>{e.preventDefault();const b=makeBrief();if(!b.name||!b.concept){showToast("Add a project title and idea first.");return}const projects=readProjects();const project={id:crypto.randomUUID(),...b,createdAt:new Date().toISOString(),referenceCount:pendingFiles.length};projects.unshift(project);try{writeProjects(projects);await saveAssets(project.id,pendingFiles);pendingFiles=[];renderPending();renderLabProjects();renderProjects();showToast("Creative brief saved. Your project is ready for its next stage.");}catch(error){showToast(error.message||"Could not save this project in this browser.");}});
+  function addProjectCard(container,project){const card=document.createElement("article");card.className="lab-project";const title=document.createElement("strong");title.textContent=project.name;const concept=document.createElement("p");concept.textContent=project.concept;const meta=document.createElement("small");meta.textContent=project.format+" · "+(project.referenceCount||0)+" reference image(s)";card.append(title,concept,meta);container.append(card)}
+  function renderLabProjects(){const area=$("labSavedProjects");area.replaceChildren();const projects=readProjects();if(!projects.length){const p=document.createElement("p");p.className="empty-reference";p.textContent="Your saved creative briefs will appear here.";area.append(p);return}projects.forEach(p=>addProjectCard(area,p))}
+  function renderProjects(){const area=$("projectList");area.replaceChildren();const projects=readProjects();if(!projects.length){const empty=document.createElement("div");empty.className="empty-project";empty.innerHTML="<span>✧</span><p>Your creative journey begins with a project.</p>";area.append(empty);return}projects.forEach(p=>{const card=document.createElement("article");card.className="project-item";const name=document.createElement("strong");name.textContent=p.name;const meta=document.createElement("small");meta.textContent="Created "+new Date(p.createdAt).toLocaleDateString()+" · "+(p.referenceCount||0)+" reference image(s)";card.append(name,meta);area.append(card)})}
+  $("labViewProjects").addEventListener("click",()=>{renderLabProjects();$("labSavedProjects").scrollIntoView({behavior:"smooth",block:"start"})});
+  renderProjects();renderLabProjects();renderPending();
 
-  $("motionToggle").addEventListener("click", (event) => {
-    const enabled = document.body.classList.toggle("reduce-motion");
-    event.currentTarget.setAttribute("aria-pressed", String(enabled));
-    event.currentTarget.innerHTML = enabled ? "✧ <span>Effects off</span>" : "✦ <span>Effects</span>";
-  });
-
-  // Lightweight ambient starfield; automatically stays still for reduced-motion users.
-  const canvas = $("starfield");
-  const ctx = canvas.getContext("2d");
-  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let stars = [];
-  let width = 0, height = 0, frame = 0;
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    width = window.innerWidth; height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const count = Math.min(110, Math.floor(width * height / 10500));
-    stars = Array.from({ length: count }, () => ({
-      x: Math.random() * width, y: Math.random() * height,
-      r: Math.random() * 1.35 + .25, a: Math.random() * .55 + .15,
-      speed: Math.random() * .006 + .002, phase: Math.random() * 6.28
-    }));
-    draw();
-  }
-  function draw() {
-    ctx.clearRect(0, 0, width, height);
-    stars.forEach((s) => {
-      const pulse = reduced || document.body.classList.contains("reduce-motion") ? 1 : .72 + Math.sin(frame * s.speed + s.phase) * .28;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(173,215,255," + (s.a * pulse) + ")";
-      ctx.shadowBlur = s.r > 1 ? 8 : 0;
-      ctx.shadowColor = "#73cfff";
-      ctx.fill();
-    });
-    ctx.shadowBlur = 0;
-    if (!reduced && !document.body.classList.contains("reduce-motion")) {
-      frame++;
-      requestAnimationFrame(draw);
-    }
-  }
-  window.addEventListener("resize", resize, { passive: true });
-  resize();
+  const canvas=$("starfield"),ctx=canvas.getContext("2d"),reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;let stars=[],width=0,height=0,frame=0,raf=0;
+  function draw(){cancelAnimationFrame(raf);ctx.clearRect(0,0,width,height);stars.forEach(s=>{const pulse=reduced||document.body.classList.contains("reduce-motion")?1:.72+Math.sin(frame*s.speed+s.phase)*.28;ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle="rgba(173,215,255,"+(s.a*pulse)+")";ctx.shadowBlur=s.r>1?8:0;ctx.shadowColor="#73cfff";ctx.fill()});ctx.shadowBlur=0;if(!reduced&&!document.body.classList.contains("reduce-motion")){frame++;raf=requestAnimationFrame(draw)}}
+  function resize(){const dpr=Math.min(window.devicePixelRatio||1,2);width=innerWidth;height=innerHeight;canvas.width=Math.floor(width*dpr);canvas.height=Math.floor(height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);stars=Array.from({length:Math.min(110,Math.floor(width*height/10500))},()=>({x:Math.random()*width,y:Math.random()*height,r:Math.random()*1.35+.25,a:Math.random()*.55+.15,speed:Math.random()*.006+.002,phase:Math.random()*6.28}));draw()}
+  addEventListener("resize",resize,{passive:true});resize();
 })();
