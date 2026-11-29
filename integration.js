@@ -29,6 +29,8 @@
   testButton.addEventListener("click", async () => {
     endpoint = endpointInput.value.trim().replace(/\/$/, "");
     if (!endpoint) { show("Backend not configured", "Enter and save your secure server endpoint first.", "error"); return; }
+    try { const parsed = new URL(endpoint); if (parsed.protocol !== "https:" && parsed.hostname !== "localhost") throw new Error("Use HTTPS for a deployed endpoint."); }
+    catch (error) { show("Invalid endpoint", error.message || "Enter a valid HTTPS URL.", "error"); return; }
     testButton.disabled = true;
     show("Testing connection…", "Checking the secure backend health endpoint.", "");
     try {
@@ -40,6 +42,7 @@
       if (!catalogResponse.ok) throw new Error("Health passed, but the model catalog returned HTTP " + catalogResponse.status + ".");
       const catalog = await catalogResponse.json();
       if (!Array.isArray(catalog.providers) || catalog.generationEnabled !== false) throw new Error("The model catalog did not match the safe, read-only contract.");
+      try { localStorage.setItem(KEY, endpoint); } catch { throw new Error("Connection passed, but this browser could not save the endpoint."); }
       show("Backend reachable · catalog verified", "Health check and read-only model catalog passed. Generation remains disabled; no provider credits were used.", "success");
       window.dispatchEvent(new Event("infinity:backend-endpoint-changed"));
     } catch (error) {
