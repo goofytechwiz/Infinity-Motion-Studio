@@ -29,3 +29,10 @@ Build the character and scene development workflow, then connect the creative pi
 ## Image and video generation workflow
 
 The static GitHub Pages app builds prompts, stores local project references, and can hand an uploaded image direction to the video prompt builder. It does not contain an embedded generation API or store provider credentials. The Image Studio and Video Studio include links to Google Flow as an external creation destination; users copy the prompt and complete generation there. Google Flow availability, credit limits, and account eligibility are controlled by Google and may change. Project data and reference images remain in the current browser/device unless exported by the user.
+
+
+## Free-first generation route
+- The studio includes a guided external workflow for Google Flow.
+- Google's current help/pricing pages list 50 free Flow credits per day for eligible non-subscribers. Basic image generation is available without a subscription; video generation may be unavailable during peak hours. Eligibility, regional access, credit costs, and limits can change.
+- To use image-to-video, upload the image separately into Google Flow. An image uploaded to this studio remains local and is not transmitted to Google.
+- Actual generation occurs on Google's service, not inside this static GitHub Pages app. No provider API key, paid API, or subscription is configured by this project.
