@@ -47,3 +47,13 @@ The static GitHub Pages app builds prompts, stores local project references, and
 - **Motion Capture Studio:** Records camera reference video. When explicitly enabled, MediaPipe Pose Landmarker Lite estimates 33 2D body landmarks in the browser and draws a live skeleton overlay. Timestamped normalized landmark coordinates can be saved as a pose JSON file alongside the recorded clip.
 - Camera and microphone access require browser permission and a secure context (GitHub Pages HTTPS). Camera remains off until the user enables it. Pose tracking requires an internet connection on first load to fetch the public model/runtime; inference is performed locally in the browser.
 - True 3D motion capture, skeletal retargeting, automatic character animation, AI voice generation/cloning, multi-track audio mixing, and final film rendering are not implemented yet.
+
+
+
+## 3D Character Studio — first milestone
+- Import and preview local .glb and .gltf 3D models using Three.js in the browser.
+- Orbit, zoom, and pan around the character; inspect model dimensions and any animation clips embedded in the file.
+- Play or pause the first embedded animation clip when available.
+- Save imported model files in the selected project's browser-local IndexedDB library and reopen them later.
+- Load and inspect pose JSON exported by Motion Capture Studio, including frame and landmark counts.
+- This is a model viewer and asset-preparation stage, not a character sculpting tool. It does not yet generate rigs, edit meshes, retarget pose data, or animate a character from captured motion. GLTF files with external textures may need their companion files; a self-contained GLB is recommended. Three.js modules are loaded from jsDelivr when the viewport is first opened.
