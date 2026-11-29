@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildFalModelInput, submitFalJob } from "../providers/fal-jobs.mjs";
+import { buildFalModelInput, submitFalJob, getFalJobStatus } from "../providers/fal-jobs.mjs";
 
 const videoValidation = {
   providerId: "fal",
@@ -74,4 +74,40 @@ test("rejects unsupported models, missing prompts, and unsafe provider URLs", as
       })
     })
   }), /incomplete or contained unsafe URLs/);
+});
+
+test("polls a fal job and fetches the result only after completion", async () => {
+  const calls = [];
+  const status = await getFalJobStatus({
+    statusUrl: "https://queue.fal.run/minimax/h3-max-turbo/requests/request-123/status",
+    resultUrl: "https://queue.fal.run/minimax/h3-max-turbo/requests/request-123",
+    apiKey: "server-only-secret",
+    fetchImpl: async (url, options) => {
+      calls.push({ url, authorization: options.headers.Authorization });
+      if (url.endsWith("/status")) return { ok: true, json: async () => ({ status: "IN_PROGRESS" }) };
+      return { ok: true, json: async () => ({ video: { url: "https://cdn.example/video.mp4" } }) };
+    }
+  });
+  assert.equal(status.status, "IN_PROGRESS");
+  assert.equal(calls.length, 1);
+
+  const completed = await getFalJobStatus({
+    statusUrl: "https://queue.fal.run/minimax/h3-max-turbo/requests/request-123/status",
+    resultUrl: "https://queue.fal.run/minimax/h3-max-turbo/requests/request-123",
+    apiKey: "server-only-secret",
+    fetchImpl: async (url) => url.endsWith("/status")
+      ? { ok: true, json: async () => ({ status: "COMPLETED" }) }
+      : { ok: true, json: async () => ({ video: { url: "https://cdn.example/video.mp4" } }) }
+  });
+  assert.equal(completed.status, "COMPLETED");
+  assert.equal(completed.result.video.url, "https://cdn.example/video.mp4");
+});
+
+test("rejects unsafe fal job polling URLs", async () => {
+  await assert.rejects(() => getFalJobStatus({
+    statusUrl: "https://evil.example/status",
+    resultUrl: "https://queue.fal.run/result",
+    apiKey: "secret",
+    fetchImpl: async () => { throw new Error("must not call"); }
+  }), /valid fal queue status and result URL/);
 });
