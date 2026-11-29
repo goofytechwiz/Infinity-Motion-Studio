@@ -76,7 +76,7 @@ test("rejects manual review after lease ownership changed", async () => {
 test("schedules retry and permanently fails after the attempt limit", async () => {
   const { pool, calls } = poolFor({ rows: [{ status: "failed", attempts: 8 }] });
   const result = await createPostgresOutboxStore(pool).scheduleRetry({
-    outboxId: id, leaseToken: lease, error: "temporary provider issue\\nwith details", delaySeconds: 45, maxAttempts: 8
+    outboxId: id, leaseToken: lease, error: "temporary provider issue\nwith details", delaySeconds: 45, maxAttempts: 8
   });
   assert.deepEqual(result, { status: "failed", attempts: 8 });
   assert.match(calls[0].sql, /attempts >= \$5/);
