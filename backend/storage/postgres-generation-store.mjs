@@ -52,12 +52,13 @@ export function createPostgresGenerationStore(pool) {
         }
 
         const quoteResult = await client.query(
-          "SELECT provider_id, model_id, amount, currency, expires_at, consumed_at FROM generation_quotes WHERE id = $1 AND user_id = $2 FOR UPDATE",
+          "SELECT provider_id, model_id, request_fingerprint, amount, currency, expires_at, consumed_at FROM generation_quotes WHERE id = $1 AND user_id = $2 FOR UPDATE",
           [quoteId, userId]
         );
         const quote = quoteResult.rows[0];
         if (!quote) throw problem("Quote not found for this account.", 404);
         if (quote.consumed_at) throw problem("Quote has already been used.", 409);
+        if (quote.request_fingerprint !== requestFingerprint) throw problem("Quote does not match the requested generation payload.", 409);
         const expiresAt = new Date(quote.expires_at).getTime();
         if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) throw problem("Quote has expired or has an invalid expiry.", 409);
         if (quote.currency !== policy.currency) throw problem("Quote currency does not match the account spend policy.", 409);
