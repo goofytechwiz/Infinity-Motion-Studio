@@ -3,7 +3,7 @@
 const $=id=>document.getElementById(id);
 let cancelled=false,activeRecorder=null,activeStream=null,activeAudio=null,activeUrls=[];
 function waitEvent(el,ok,fail,timeout=15000){
- return new Promise((resolve,reject)=>{if(ok())return resolve();let timer=setTimeout(()=>done(new Error("Media loading timed out.")),timeout);function done(err){clearTimeout(timer);el.removeEventListener("loadeddata",loaded);el.removeEventListener("canplay",loaded);el.removeEventListener("error",bad);err?reject(err):resolve()}function loaded(){done()}function bad(){done(new Error("A media file could not be decoded."))}el.addEventListener("loadeddata",loaded,{once:true});el.addEventListener("canplay",loaded,{once:true});el.addEventListener("error",bad,{once:true})});
+ return new Promise((resolve,reject)=>{if(ok())return resolve();let timer=setTimeout(()=>done(new Error("Media loading timed out.")),timeout);function done(err){clearTimeout(timer);el.removeEventListener("loadeddata",loaded);el.removeEventListener("canplay",loaded);el.removeEventListener("load",loaded);el.removeEventListener("error",bad);err?reject(err):resolve()}function loaded(){done()}function bad(){done(new Error("A media file could not be decoded."))}el.addEventListener("loadeddata",loaded,{once:true});el.addEventListener("canplay",loaded,{once:true});el.addEventListener("load",loaded,{once:true});el.addEventListener("error",bad,{once:true})});
 }
 function overlay(title,total){
  const box=document.createElement("div");box.id="filmRenderOverlay";box.style.cssText="position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;background:#030711eF;backdrop-filter:blur(12px);";
@@ -103,7 +103,7 @@ async function render(project,assets,toast){
   }
   if(recorder.state!=="inactive")recorder.stop();
   await finished;
-  if(cancelled){toast("Render cancelled. No video was saved.");return}
+  if(cancelled){cleanup();toast("Render cancelled. No video was saved.");return}
   const blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});
   if(!blob.size)throw new Error("The export was empty. Please try again.");
   const url=URL.createObjectURL(blob);activeUrls.push(url);
