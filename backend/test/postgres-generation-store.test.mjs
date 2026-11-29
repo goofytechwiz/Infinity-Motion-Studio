@@ -18,6 +18,7 @@ function fakePool({ limit = "1.0000", amount = "0.250000", used = "0", prior = n
       if (sql.startsWith("UPDATE generation_quotes")) return { rows: [], rowCount: 1 };
       if (sql.startsWith("INSERT INTO generation_jobs")) return { rows: [], rowCount: 1 };
       if (sql.startsWith("INSERT INTO generation_spend_ledger")) return { rows: [], rowCount: 1 };
+      if (sql.startsWith("INSERT INTO generation_job_outbox")) return { rows: [], rowCount: 1 };
       throw new Error("Unexpected SQL: " + sql);
     },
     release() { calls.push({ sql: "RELEASE", params: [] }); }
@@ -36,7 +37,10 @@ test("reserves a quote, creates a job and writes a spend reservation in one tran
   assert.equal(calls[0].sql, "BEGIN");
   assert.equal(calls.at(-2).sql, "COMMIT");
   assert.equal(calls.at(-1).sql, "RELEASE");
-  assert.equal(calls.filter(call => call.sql.startsWith("INSERT INTO")).length, 2);
+  assert.equal(calls.filter(call => call.sql.startsWith("INSERT INTO")).length, 3);
+  const outbox = calls.find(call => call.sql.startsWith("INSERT INTO generation_job_outbox"));
+  assert.ok(outbox, "outbox handoff is created in the same transaction");
+  assert.equal(JSON.parse(outbox.params[2]).jobId, result.jobId);
 });
 
 test("rejects a quote whose fingerprint does not match the generation payload", async () => {
