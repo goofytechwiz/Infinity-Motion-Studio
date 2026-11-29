@@ -26,7 +26,7 @@ CREATE TABLE IF NOT EXISTS generation_quotes (
   model_id text NOT NULL,
   media_type text NOT NULL CHECK (media_type IN ('image', 'video')),
   settings jsonb NOT NULL DEFAULT '{}'::jsonb CHECK (jsonb_typeof(settings) = 'object'),
-  prompt_fingerprint text NOT NULL,
+  request_fingerprint text NOT NULL,
   amount numeric(12, 6) NOT NULL CHECK (amount >= 0),
   currency char(3) NOT NULL,
   billing_unit text NOT NULL,
