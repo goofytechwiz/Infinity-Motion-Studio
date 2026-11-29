@@ -24,11 +24,22 @@ test("HTTP quote and job routes remain fail-closed", async (t) => {
   assert.equal(ready, true, "backend server did not become ready");
 
   const headers = { "Content-Type": "application/json", Authorization: `Bearer ${token}` };
+
+  const unauthorized = await fetch(base + "/v1/providers");
+  assert.equal(unauthorized.status, 401);
+  const blockedOrigin = await fetch(base + "/catalog", { headers: { Origin: "https://untrusted.example" } });
+  assert.equal(blockedOrigin.status, 403);
+  const wrongContentType = await fetch(base + "/v1/quote", {
+    method: "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": "text/plain" }, body: "{}"
+  });
+  assert.equal(wrongContentType.status, 415);
   const validQuote = await fetch(base + "/v1/quote", {
     method: "POST", headers,
     body: JSON.stringify({ providerId: "fal", modelId: "fal-ai/flux/schnell", mediaType: "image", settings: { outputs: 1 } })
   });
   const quoteBody = await validQuote.json();
+  assert.equal(validQuote.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(validQuote.headers.get("x-frame-options"), "DENY");
   assert.equal(validQuote.status, 503);
   assert.equal(quoteBody.quoteIssued, false);
   assert.equal(quoteBody.requestValidated, true);
