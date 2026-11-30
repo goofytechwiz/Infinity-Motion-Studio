@@ -140,3 +140,13 @@
 .timeline-clip-actions button{white-space:nowrap}
 @media(max-width:1100px){.timeline-independent-clip{grid-template-columns:repeat(3,minmax(0,1fr))}.timeline-independent-clip label:first-child{grid-column:1/-1}.timeline-clip-actions{grid-column:1/-1}}
 @media(max-width:520px){.timeline-independent-clip{grid-template-columns:1fr}.timeline-independent-clip label:first-child{grid-column:auto}.timeline-clip-actions{grid-column:auto}}
+
+/* Sequence transition preview overlays */
+.sequence-stage{position:relative;overflow:hidden}
+.sequence-transition-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;background:#000}
+.sequence-transition-overlay.fade-to-black{animation:sequenceFadeOut .65s ease-in forwards}
+.sequence-transition-overlay.fade-from-black{animation:sequenceFadeIn .65s ease-out forwards}
+.sequence-transition-overlay.wipe-transition{animation:sequenceWipe .65s ease-in-out forwards}
+@keyframes sequenceFadeOut{from{opacity:0}to{opacity:1}}
+@keyframes sequenceFadeIn{from{opacity:1}to{opacity:0}}
+@keyframes sequenceWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
