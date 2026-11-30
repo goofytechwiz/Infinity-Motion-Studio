@@ -114,3 +114,11 @@ See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundarie
 
 ### Picture timeline scene duration
 Each picture-track scene clip includes touch-friendly minus/plus controls to adjust its duration in half-second increments (0.5–3600 seconds). The duration is saved with the scene and changes its proportional timeline width and sequence runtime. This edits the storyboard scene duration; it is not frame-accurate source-media trimming.
+
+
+## Experimental imported-character motion preview
+
+- Imported GLB/GLTF rigs can now be assigned to the landmark roles in the motion mapper.
+- After capturing a pose sequence, use **Preview mapped motion** to apply approximate segment rotations to mapped bones and replay the take in the imported character viewer.
+- This is an early retargeting experiment, not a production motion-capture retargeter. It assumes a humanoid hierarchy with usable child-bone directions; unusual rest poses, nonstandard axes, twist bones, facial rigs, root motion, IK and joint constraints are not solved. Expect orientation and limb artifacts and inspect the result before any production use.
+- The transfer is local to the browser session. It does not alter or export the original GLB/GLTF file.
