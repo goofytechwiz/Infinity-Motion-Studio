@@ -129,3 +129,17 @@ Each picture-track scene clip includes touch-friendly minus/plus controls to adj
 - Video Studio now accepts optional start-frame and end-frame image references and previews them locally.
 - The selected image filenames are included in the saved video shot direction so the creator can attach the matching source images when manually submitting a prompt to a provider.
 - The image files are not uploaded, persisted in cloud storage or submitted to Kling/another provider. This is a planning handoff, not a live image-to-video integration.
+
+
+## Voice recording handoff to the editing timeline
+
+- Audio Stage recordings are now automatically added to the session Media Library as named WebM audio assets.
+- The recording can be auditioned immediately and is also downloaded as a separate copy.
+- The session asset event makes the take available to the timeline's existing dialogue, music and sound-effects clip workflows.
+- The browser session still owns the media binary. It is not persisted in the project JSON or uploaded to cloud storage; download the copy and re-import it after a reload.
+
+
+## Workspace storage health
+
+- Settings now reports the number of locally saved productions and the approximate size of project metadata stored in this browser.
+- This is an informational estimate, not a quota guarantee or cloud backup. Export a workspace backup regularly; source media remains outside the project JSON.
