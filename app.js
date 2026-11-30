@@ -39,7 +39,7 @@
     $$("[data-route]").forEach(link=>link.classList.toggle("active",link.dataset.route===route));
     const names={timeline:"Timeline & Shot Planner",home:"Overview",productions:"Productions",create:"Creation Lab","generator-hub":"AI Generator Hub","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
     $("#currentSection").textContent=names[route]||"Overview";
-    if(route==="productions")renderProjects();
+    if(route==="productions")renderProjects();renderProductionReadiness();
     if(route==="settings")updateStorageHealth();
     if(route==="timeline")window.renderInfinityTimeline?.();
     if(route==="create"||route==="image-studio"||route==="video-studio")renderProjectSelects();
@@ -80,6 +80,39 @@
   function renderProjectSelects(){
     ["#briefProject","#storyProject","#characterProject","#imageProject","#videoProject"].forEach(selector=>projectOptions($(selector)));
     renderCharacterSelects();
+  }
+  const READINESS_ITEMS=[
+    ["script","Script and creative brief reviewed"],
+    ["storyboard","Storyboard and scene order reviewed"],
+    ["cast","Characters, wardrobe and continuity checked"],
+    ["visuals","Visual references and image assets gathered"],
+    ["motion","Motion and performance requirements reviewed"],
+    ["sound","Dialogue, music and sound effects prepared"],
+    ["rights","Asset rights, licenses and releases checked"],
+    ["delivery","Export format, resolution and delivery plan confirmed"]
+  ];
+  function renderProductionReadiness(){
+    const select=$("#readinessProject"),host=$("#readinessChecklist"),bar=$("#readinessProgress"),label=$("#readinessPercent");
+    if(!select||!host)return;
+    const previous=select.value;
+    select.replaceChildren();
+    projects.forEach(project=>{const option=document.createElement("option");option.value=project.id;option.textContent=project.name;select.append(option);});
+    if(!projects.length){select.disabled=true;host.textContent="Create a production to start its readiness checklist.";if(bar)bar.style.width="0%";if(label)label.textContent="0% complete";return;}
+    select.disabled=false;select.value=projects.some(p=>p.id===previous)?previous:projects[0].id;
+    const project=selectedProject("#readinessProject");
+    project.readiness=project.readiness&&typeof project.readiness==="object"?project.readiness:{};
+    host.replaceChildren();
+    let complete=0;
+    READINESS_ITEMS.forEach(([key,title])=>{
+      const row=document.createElement("label");row.className="readiness-item";
+      const input=document.createElement("input");input.type="checkbox";input.checked=project.readiness[key]===true;input.dataset.readinessKey=key;input.setAttribute("aria-label",title);
+      if(input.checked)complete++;
+      const text=document.createElement("span");text.textContent=title;
+      row.append(input,text);host.append(row);
+    });
+    const percent=Math.round(complete/READINESS_ITEMS.length*100);
+    if(bar)bar.style.width=percent+"%";
+    if(label)label.textContent=complete+" of "+READINESS_ITEMS.length+" milestones · "+percent+"% complete";
   }
   function projectCard(project){
     const article=document.createElement("article");article.className="project-card";
@@ -1025,6 +1058,15 @@
   }
 
   $("#motionCharacterFile")?.addEventListener("change",event=>loadMotionCharacter(event.target.files?.[0]));
+  $("#readinessProject")?.addEventListener("change",renderProductionReadiness);
+  $("#readinessChecklist")?.addEventListener("change",event=>{
+    const input=event.target.closest("[data-readiness-key]");if(!input)return;
+    const project=selectedProject("#readinessProject");if(!project)return;
+    project.readiness=project.readiness&&typeof project.readiness==="object"?project.readiness:{};
+    project.readiness[input.dataset.readinessKey]=input.checked;
+    if(!saveProjects()){project.readiness[input.dataset.readinessKey]=!input.checked;input.checked=!input.checked;return;}
+    renderProductionReadiness();updateStorageHealth();
+  });
   document.addEventListener("click",event=>{
     const preset=event.target.closest("[data-vfx-preset]");
     if(preset){const field=$("#videoVfx");if(field){const text=preset.dataset.vfxPreset;field.value=field.value.trim()?field.value.trim()+" "+text:text;field.focus();}return;}
