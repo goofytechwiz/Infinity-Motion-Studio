@@ -573,14 +573,14 @@
     $('[data-action="record-motion"]').disabled=false;$('[data-action="stop-motion"]').disabled=true;
   }
 
-  let poseLandmarker=null,poseLoop=0,poseLastSample=0,poseSamples=[],poseLibraryPromise=null;
+  let poseLandmarker=null,poseLoop=0,poseLastSample=0,poseSamples=[],poseLibraryPromise=null,poseStartedAt=0;
   const POSE_CONNECTIONS=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]];
   async function loadPoseTracker(){
     if(poseLandmarker)return poseLandmarker;
     if(!poseLibraryPromise)poseLibraryPromise=(async()=>{
       const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
       const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
-      poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+      const options={baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5};try{poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{...options,baseOptions:{...options.baseOptions,delegate:"GPU"}});}catch{poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{...options,baseOptions:{...options.baseOptions,delegate:"CPU"}});}
       return poseLandmarker;
     })().catch(error=>{poseLibraryPromise=null;throw error;});
     return poseLibraryPromise;
@@ -591,7 +591,7 @@
     $('[data-action="start-pose"]').disabled=true;
     try{
       const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
-      poseSamples=[];poseLastSample=0;$("#poseCount").textContent="0 pose samples captured.";
+      poseSamples=[];poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";
       const tick=now=>{
         if(!poseLandmarker||!mediaStream)return;
         if(video.readyState>=2){
@@ -603,7 +603,7 @@
             ctx.lineWidth=Math.max(2,width/320);ctx.strokeStyle="#63f2dc";ctx.fillStyle="#ffdf75";
             for(const [a,b] of POSE_CONNECTIONS){const p=landmarks[a],q=landmarks[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}}
             for(const p of landmarks){if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*width,p.y*height,Math.max(3,width/180),0,Math.PI*2);ctx.fill();}}
-            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";}
+            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now-poseStartedAt),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";$("[data-action=\\\"export-pose\\\"]").disabled=false;}
             status.textContent="Tracking body landmarks live. Keep your full body in frame.";
           }else status.textContent="Looking for a body… step back so your full body is visible.";
         }
