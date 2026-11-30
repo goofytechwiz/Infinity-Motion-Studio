@@ -9,6 +9,8 @@ on:
       - "generator-hub.js"
       - "integration.js"
       - "timeline.js"
+      - "install.js"
+      - "service-worker.js"
       - "index.html"
       - ".github/workflows/backend-tests.yml"
   pull_request:
@@ -40,5 +42,7 @@ jobs:
           node --check ../generator-hub.js
           node --check ../integration.js
           node --check ../timeline.js
+          node --check ../install.js
+          node --check ../service-worker.js
       - name: Run backend tests
         run: npm test
