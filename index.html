@@ -9,10 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=production-dossier-restore-20261129">
-  <script src="app.js?v=production-dossier-restore-20261129" defer></script>
+  <link rel="stylesheet" href="styles.css?v=timeline-shot-planner-20261130">
+  <script src="app.js?v=timeline-shot-planner-20261130" defer></script>
   <script src="generator-hub.js?v=model-specific-controls-20261129" defer></script>
   <script src="integration.js?v=save-and-verify-catalog-20261129" defer></script>
+  <script src="timeline.js?v=shot-planner-20261130" defer></script>
 </head>
 <body>
   <div class="app-shell">
@@ -29,6 +30,7 @@
         <a class="nav-link" href="#image-studio" data-route="image-studio"><span>▧</span>Image Studio</a>
         <a class="nav-link" href="#video-studio" data-route="video-studio"><span>▶</span>Video Studio</a>
         <a class="nav-link" href="#storyboard" data-route="storyboard"><span>▧</span>Storyboards</a>
+        <a class="nav-link" href="#timeline" data-route="timeline"><span>▤</span>Timeline & Shot Planner</a>
         <a class="nav-link" href="#characters" data-route="characters"><span>♙</span>Characters</a>
         <a class="nav-link" href="#motion" data-route="motion"><span>◉</span>Motion Capture</a>
         <a class="nav-link" href="#sound" data-route="sound"><span>♫</span>Audio & Voice</a>
@@ -184,6 +186,15 @@
         </div>
         <div class="generation-disclosure"><b>Cost & connection status</b><span>Prompt planning is free. Live video generation is not connected, so no provider credits are used.</span></div>
         <div class="panel prompt-result"><div class="panel-title"><div><span class="panel-kicker">READY-TO-USE PROMPT</span><h2>Video direction</h2></div><button class="secondary-btn" type="button" data-action="export-video-prompt">Export prompt</button></div><textarea id="videoPromptOutput" rows="8" readonly placeholder="Your complete video direction will appear here after you build it."></textarea><div id="videoPromptHistory" class="prompt-history"><div class="quiet-empty">Saved video briefs for this production will appear here.</div></div></div>
+      </section>
+
+      <section class="screen" id="screen-timeline">
+        <div class="page-heading"><div class="eyebrow">STAGE 06 · EDIT & ASSEMBLY</div><h1>Timeline <em>& Shot Planner</em></h1><p>Turn storyboard scenes into a timed, production-ready shot plan. Changes are saved locally with the selected production.</p></div>
+        <div class="toolbar"><label class="compact-select">Production<select id="timelineProject"></select></label><div class="button-row"><button class="secondary-btn" type="button" data-timeline-export="csv">Export shot list CSV</button><button class="primary-btn" type="button" data-timeline-export="edl">Export edit decision list</button></div></div>
+        <div class="timeline-summary"><div><small>PLANNED RUNTIME</small><b id="timelineRuntime">00:00</b></div><div><small>SCENES</small><b id="timelineSceneCount">0</b></div><div><small>ESTIMATED SHOTS</small><b id="timelineShotCount">0</b></div><p id="timelineHint">Add scenes in Storyboard Studio to start building your edit.</p></div>
+        <div class="timeline-ruler" id="timelineRuler" aria-label="Timeline overview"><span class="quiet-empty">Your scene timeline will appear here.</span></div>
+        <div class="panel timeline-panel"><div class="panel-title"><div><span class="panel-kicker">EDIT DECISION WORKSPACE</span><h2>Scene timing & shot direction</h2></div><span class="count-pill">LOCAL EDIT PLAN</span></div><div id="timelineSceneList" class="timeline-scene-list"><div class="quiet-empty">Select a production with storyboard scenes.</div></div></div>
+        <p class="settings-help">This is an editable planning timeline, not a video renderer or non-linear editor. It does not alter source media. Exported CSV and EDL files can be used as handoff references when assembling footage in a separate editor.</p>
       </section>
 
       <section class="screen" id="screen-storyboard">
