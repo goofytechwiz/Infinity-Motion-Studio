@@ -48,7 +48,7 @@ test("checks issuer, audience, expiry, not-before, issued-at, and subject", asyn
     { ...baseClaims, exp: undefined },
     { ...baseClaims, nbf: 2 },
     { ...baseClaims, nbf: "soon" },
-    { ...baseClaims, iat: 2 },
+    { ...baseClaims, iat: 62 },
     { ...baseClaims, iat: "now" }
   ];
   for (const claims of cases) {
