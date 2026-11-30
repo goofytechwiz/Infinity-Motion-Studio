@@ -175,3 +175,9 @@ Video Studio includes editable quick-note presets for fog, sparks/embers, rain, 
 - Add up to 100 named markers at the current sequence-preview playhead position (or at the current seek position while paused).
 - Markers are saved with the selected production in this browser. Select a marker to seek the sequence preview to that time; remove markers when they are no longer needed.
 - Markers are editorial navigation points, not rendered chapter markers or embedded metadata in exported video.
+
+
+## Timeline snapping
+- The Timeline screen includes a per-production Snap clips toggle, enabled by default.
+- When enabled, moving a video, title, or audio clip start by keyboard, numeric start-time field, or audio-lane drag will snap to the nearest scene boundary or clip edge when within 0.35 seconds.
+- Disable the toggle for free placement. The setting is saved with the production; resizing clips is not affected.
