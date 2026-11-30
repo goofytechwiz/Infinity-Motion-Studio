@@ -285,3 +285,12 @@
 
 /* Timeline snapping control */
 .timeline-snap-toggle{display:flex;align-items:center;gap:10px;margin:12px 0;padding:11px 13px;border:1px solid rgba(99,242,220,.2);border-radius:10px;background:rgba(12,27,39,.62);cursor:pointer}.timeline-snap-toggle input{width:18px;height:18px;flex:none;accent-color:var(--mint)}.timeline-snap-toggle span{display:grid;gap:3px}.timeline-snap-toggle b{font-size:11px;color:var(--text)}.timeline-snap-toggle small{font-size:10px;line-height:1.45;color:var(--muted)}
+
+/* Source-aware timeline trim handles */
+.timeline-trim-handle{position:absolute;top:0;bottom:0;width:12px;z-index:4;cursor:ew-resize;touch-action:none;background:linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.42));border:1px solid rgba(255,255,255,.45);}
+.timeline-trim-start{left:0;border-radius:7px 0 0 7px;background:linear-gradient(90deg,rgba(255,255,255,.42),rgba(255,255,255,.06));}
+.timeline-trim-end{right:0;border-radius:0 7px 7px 0;}
+.timeline-trim-handle:after{content:"";position:absolute;top:35%;bottom:35%;left:5px;border-left:2px solid rgba(255,255,255,.9);}
+.video-track-clip:has(.timeline-trim-handle),.audio-track-clip:has(.timeline-trim-handle){padding-left:15px;padding-right:15px;}
+.video-track-clip .timeline-trim-handle,.audio-track-clip .timeline-trim-handle{opacity:.72;}
+.video-track-clip .timeline-trim-handle:hover,.audio-track-clip .timeline-trim-handle:hover{opacity:1;background-color:rgba(94,207,255,.32);}
