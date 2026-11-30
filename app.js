@@ -1001,6 +1001,8 @@
 
   $("#motionCharacterFile")?.addEventListener("change",event=>loadMotionCharacter(event.target.files?.[0]));
   document.addEventListener("click",event=>{
+    const preset=event.target.closest("[data-vfx-preset]");
+    if(preset){const field=$("#videoVfx");if(field){const text=preset.dataset.vfxPreset;field.value=field.value.trim()?field.value.trim()+" "+text:text;field.focus();}return;}
     const link=event.target.closest("a[data-route]");
     if(link){event.preventDefault();navigate(link.dataset.route);return;}
     const action=event.target.closest("[data-action]")?.dataset.action;
