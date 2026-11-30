@@ -150,3 +150,13 @@
 @keyframes sequenceFadeOut{from{opacity:0}to{opacity:1}}
 @keyframes sequenceFadeIn{from{opacity:1}to{opacity:0}}
 @keyframes sequenceWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+
+/* Direct manipulation and audio waveform editor */
+.timeline-audio-lane{position:relative;min-height:68px;overflow:visible;touch-action:pan-y}
+.audio-track-clip{cursor:grab;user-select:none;touch-action:pan-y;display:flex;flex-direction:column;justify-content:center;gap:2px;overflow:hidden;padding:5px 13px 5px 8px}
+.audio-track-clip:active{cursor:grabbing}
+.audio-track-clip b,.audio-track-clip small{position:relative;z-index:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.audio-clip-waveform{display:block;width:100%;height:23px;max-width:100%;opacity:.9;pointer-events:none}
+.audio-clip-resize{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38));border-radius:0 7px 7px 0;touch-action:none}
+.audio-clip-resize:after{content:"";position:absolute;left:5px;top:35%;height:30%;border-left:2px solid rgba(255,255,255,.8)}
+.timeline-independent-clip{touch-action:pan-y}
