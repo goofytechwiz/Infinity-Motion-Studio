@@ -44,3 +44,9 @@ The fal pricing adapter performs read-only price lookups. The separate fal queue
 - Unit tests use mocks. No live database, identity provider, API hosting, or worker has been configured or tested. None of these adapters is mounted in the HTTP server.
 
 Generation remains disabled. Do not connect the fal queue adapter until provider-specific authentication, live database integration tests, durable worker processing, safe result handling, spend settlement, and operational controls are complete.
+
+## Cloud workspace foundation
+- `cloud/README.md` defines the proposed authenticated project/sync API, offline queue, revision-conflict behavior and private asset upload contract.
+- `storage/004_cloud_workspace.sql` defines owner-scoped projects, immutable JSON revisions, private asset metadata and an ordered sync event feed.
+- This is schema/design scaffolding only. It has not been applied to PostgreSQL, is not mounted in the HTTP API, and does not create user accounts or cloud sync. The existing local browser workspace remains unchanged.
+- A production identity provider, verified token adapter, database host/connection, private object storage, migration runner, API handlers and real integration tests are still required. Do not expose database or identity-provider service keys to the browser.
