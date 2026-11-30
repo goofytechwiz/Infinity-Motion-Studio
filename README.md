@@ -3,6 +3,7 @@
 A fresh, responsive creative-production workspace for planning films, animations, characters, scenes, motion references and sound.
 
 ## Current foundation
+- Timeline track controls support renaming, audio mute/solo, visual-track hide, and track locking. These settings are saved with each production and affect sequence preview playback/visibility.
 - Timeline undo/redo history for edits made through the timeline workspace, with up to 60 prior saved states per page session. Project edits autosave locally; undo/redo history resets when the page reloads.
 - Per-production readiness checklist with eight persistent milestones covering creative brief, storyboard, cast continuity, visual assets, motion, sound, rights and delivery planning. Progress is saved with the production in this browser; it is a planning aid, not a certification or export validation.
 
