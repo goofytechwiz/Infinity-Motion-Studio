@@ -607,8 +607,77 @@
     }
     return clean;
   }
+  const BACKUP_MAGIC="IMS-BACKUP-1\\n";
+  const BACKUP_LIMIT=1024*1024*1024;
+  function downloadBlob(filename,blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
+  async function exportCompleteBackup(){
+    try{
+      await Promise.all(sessionAssets.filter(asset=>!asset.saved).map(storeMediaAsset));
+      const media=await readStoredMedia();if(media.length>5000)throw new Error("There are too many media files for one backup.");
+      let offset=0,total=0;
+      const files=media.map(record=>{const size=record.blob?.size||0;total+=size;const item={id:String(record.id),name:String(record.name||"media"),type:String(record.type||"application/octet-stream"),size,offset,lastModified:Number(record.lastModified)||Date.now()};offset+=size;return item;});
+      if(total>BACKUP_LIMIT)throw new Error("Media exceeds the 1 GB complete-backup limit. Download selected files separately.");
+      const manifest={app:"Infinity Motion Studio",format:"ims-complete-backup",version:1,exportedAt:new Date().toISOString(),projects,media:files};
+      const json=new TextEncoder().encode(JSON.stringify(manifest)),prefix=new TextEncoder().encode(BACKUP_MAGIC),length=new Uint8Array(4);
+      new DataView(length.buffer).setUint32(0,json.length,true);
+      downloadBlob("infinity-motion-studio-complete-backup.imsbackup",new Blob([prefix,length,json,...media.map(record=>record.blob)],{type:"application/vnd.infinity-motion.backup"}));
+      notify("Complete backup exported with "+projects.length+" production(s) and "+media.length+" media file(s).");
+    }catch(error){notify(error.message||"Could not create complete backup.");}
+  }
+  async function writeMediaRecords(records,replace){
+    const db=await openMediaDb();
+    return new Promise((resolve,reject)=>{const tx=db.transaction("media","readwrite"),store=tx.objectStore("media");if(replace)store.clear();records.forEach(record=>store.put(record));tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Media restore failed"));tx.onabort=()=>reject(tx.error||new Error("Media restore was cancelled"));});
+  }
+  function validateBackupProjects(parsed){
+    if(parsed?.app!=="Infinity Motion Studio"||!Array.isArray(parsed.projects))throw new Error("This is not a valid Infinity Motion Studio backup.");
+    if(parsed.version!==1)throw new Error("This backup version is not supported by this build.");
+    if(parsed.projects.length>500)throw new Error("The backup contains too many productions.");
+    const backup=sanitizeBackupValue(parsed,{nodes:0},0),ids=new Set();
+    const valid=backup.projects.every(project=>{if(!project||typeof project!=="object"||Array.isArray(project)||typeof project.id!=="string"||!project.id.trim()||project.id.length>128||typeof project.name!=="string"||!project.name.trim()||project.name.length>180||ids.has(project.id))return false;if(project.scenes!==undefined&&(!Array.isArray(project.scenes)||project.scenes.length>20000))return false;if(project.characters!==undefined&&(!Array.isArray(project.characters)||project.characters.length>5000))return false;if(project.brief!==undefined&&project.brief!==null&&(typeof project.brief!=="object"||Array.isArray(project.brief)))return false;ids.add(project.id);return true;});
+    if(!valid)throw new Error("One or more production records are invalid, oversized or have duplicate IDs.");
+    return backup.projects;
+  }
+  async function importCompleteBackup(file,backupMode){
+    if(file.size>BACKUP_LIMIT+50*1024*1024)throw new Error("Complete backup exceeds the 1 GB media limit.");
+    if(file.size<16)throw new Error("The selected complete backup is too small or incomplete.");
+    const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),prefix=new TextEncoder().encode(BACKUP_MAGIC);
+    if(prefix.some((value,index)=>bytes[index]!==value))throw new Error("This is not a recognized complete backup file.");
+    const view=new DataView(buffer),jsonLength=view.getUint32(prefix.length,true),jsonStart=prefix.length+4,jsonEnd=jsonStart+jsonLength;
+    if(jsonLength<2||jsonEnd>bytes.length)throw new Error("The backup manifest is damaged or incomplete.");
+    const manifest=JSON.parse(new TextDecoder().decode(bytes.subarray(jsonStart,jsonEnd)));
+    if(manifest?.app!=="Infinity Motion Studio"||manifest.format!=="ims-complete-backup"||manifest.version!==1||!Array.isArray(manifest.media))throw new Error("This complete backup format is not supported.");
+    const backupProjects=validateBackupProjects(manifest);
+    if(manifest.media.length>5000)throw new Error("The backup contains too many media files.");
+    const dataStart=jsonEnd,totalBytes=bytes.length-dataStart,mediaRecords=[],seen=new Set();let expectedOffset=0;
+    for(const item of manifest.media){
+      if(!item||typeof item.id!=="string"||!item.id||item.id.length>512||seen.has(item.id)||typeof item.name!=="string"||item.name.length>255||!Number.isSafeInteger(item.size)||item.size<0||item.size>250*1024*1024||item.offset!==expectedOffset)throw new Error("A media entry in this backup is invalid.");
+      if(item.offset+item.size>totalBytes)throw new Error("The backup is missing media data.");
+      const blob=new Blob([bytes.slice(dataStart+item.offset,dataStart+item.offset+item.size)],{type:item.type||"application/octet-stream"});
+      mediaRecords.push({id:item.id,name:item.name,type:item.type||blob.type,size:item.size,lastModified:item.lastModified||Date.now(),blob});
+      expectedOffset+=item.size;seen.add(item.id);
+    }
+    if(expectedOffset!==totalBytes)throw new Error("The backup contains unexpected or incomplete media data.");
+    let nextProjects;
+    if(backupMode==="merge"){
+      const current=new Set(projects.map(project=>project.id)),additions=backupProjects.filter(project=>!current.has(project.id));
+      if(projects.length+additions.length>500)throw new Error("Merging this backup would exceed the 500-production limit.");
+      nextProjects=[...projects,...additions];
+      if(!window.confirm("Merge "+additions.length+" new production(s) and add "+mediaRecords.length+" media file(s)? Existing matching productions and media IDs will be kept."))return;
+      const existingMedia=new Set((await readStoredMedia()).map(record=>record.id));
+      await writeMediaRecords(mediaRecords.filter(record=>!existingMedia.has(record.id)),false);
+    }else{
+      if(!window.confirm("Replace all productions and all saved media in this browser with this complete backup? Export your current work first if you want to keep it."))return;
+      await writeMediaRecords(mediaRecords,true);nextProjects=backupProjects;
+    }
+    const previous=projects;projects=nextProjects;
+    if(!saveProjects()){projects=previous;throw new Error("Projects could not be saved. Your previous project list has been kept; check browser storage space.");}
+    sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));sessionAssets.splice(0,sessionAssets.length);$("#assetGrid")?.replaceChildren();
+    await restoreStoredMedia();renderProjects();renderProjectSelects();renderScenes();renderCharacters();updateStorageHealth();
+    notify("Complete backup restored: "+projects.length+" production(s), "+mediaRecords.length+" packaged media file(s).");
+  }
   function importWorkspaceBackup(file){
     if(!file)return;
+    if(/\\.imsbackup$/i.test(file.name)){importCompleteBackup(file,backupImportMode).catch(error=>notify(error.message||"Could not restore complete backup.")).finally(()=>{$("#backupImportInput").value="";backupImportMode="replace";});return;}
     if(file.size>10*1024*1024){notify("Backup is larger than 10 MB.");return;}
     if(file.size===0){notify("The selected backup is empty.");return;}
     const mode=backupImportMode;
@@ -653,10 +722,7 @@
     reader.readAsText(file);
   }
 
-  function exportBackup(){
-    const data={app:"Infinity Motion Studio",version:1,exportedAt:new Date().toISOString(),projects};
-    exportText("infinity-motion-studio-backup.json",JSON.stringify(data,null,2));notify("Workspace backup exported.");
-  }
+  function exportBackup(){exportCompleteBackup();}
   function updateStorageHealth(){
     const host=$("#storageHealth");if(!host)return;
     let bytes=0,available=true;
