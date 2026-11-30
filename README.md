@@ -155,3 +155,8 @@ Video Studio's shot brief now includes camera rig, camera height/angle, focus be
 ### VFX direction quick presets
 
 Video Studio includes editable quick-note presets for fog, sparks/embers, rain, magical energy, creature reveals and debris. Selecting a preset appends the direction to the VFX notes field; creators can edit it before building the shot prompt. These are prompt-writing helpers and do not render visual effects in the browser.
+
+## Timeline editor: video framing transforms
+- Video overlay clips now include editable zoom, horizontal/vertical positioning, and rotation controls alongside framing, opacity, fades, color adjustments, and blend modes.
+- Transform values are saved with each production's timeline clip and applied in the browser sequence preview and experimental WebM preview renderer.
+- These are clip-level 2D transforms; they are not keyframed, tracked, or a substitute for a full compositing/NLE engine.
