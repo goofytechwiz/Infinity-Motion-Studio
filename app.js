@@ -40,6 +40,7 @@
     const names={timeline:"Timeline & Shot Planner",home:"Overview",productions:"Productions",create:"Creation Lab","generator-hub":"AI Generator Hub","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
     $("#currentSection").textContent=names[route]||"Overview";
     if(route==="productions")renderProjects();
+    if(route==="settings")updateStorageHealth();
     if(route==="timeline")window.renderInfinityTimeline?.();
     if(route==="create"||route==="image-studio"||route==="video-studio")renderProjectSelects();
     if(route==="image-studio")renderPromptHistory("image");
@@ -546,6 +547,16 @@
     const data={app:"Infinity Motion Studio",version:1,exportedAt:new Date().toISOString(),projects};
     exportText("infinity-motion-studio-backup.json",JSON.stringify(data,null,2));notify("Workspace backup exported.");
   }
+  function updateStorageHealth(){
+    const host=$("#storageHealth");if(!host)return;
+    let bytes=0,available=true;
+    try{const raw=localStorage.getItem(STORE)||"[]";bytes=new Blob([raw]).size;}catch{available=false;}
+    const pretty=bytes<1024?" "+bytes+" bytes":bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";
+    const detail=host.querySelector("small"),heading=host.querySelector("b");
+    if(heading)heading.textContent=available?"Local workspace saved":"Workspace storage unavailable";
+    if(detail)detail.textContent=available?projects.length+" production(s) · "+pretty+" of project metadata in this browser. Media files are session-only.":"This browser could not read the saved workspace. Export or restore a backup after checking browser storage permissions.";
+    host.classList.toggle("storage-warning",!available);
+  }
   function addAsset(file){
     const url=URL.createObjectURL(file);
     const id=[file.name,file.size,file.lastModified].join("::");
@@ -968,10 +979,16 @@
       audioChunks=[];audioRecorder=new MediaRecorder(stream);
       audioRecorder.ondataavailable=e=>{if(e.data.size)audioChunks.push(e.data);};
       audioRecorder.onstop=()=>{
-        const blob=new Blob(audioChunks,{type:audioRecorder.mimeType||"audio/webm"}),url=URL.createObjectURL(blob);
-        const player=$("#audioPlayback");player.src=url;player.hidden=false;
-        const a=document.createElement("a");a.href=url;a.download=(($("#takeName").value||"voice-take").replace(/[^a-z0-9]+/gi,"-").toLowerCase())+".webm";a.click();
-        stream.getTracks().forEach(track=>track.stop());$("#recordStatus").textContent="Take ready";$("#audioStatus").textContent="Your recording is ready to play and was downloaded to your device.";
+        const blob=new Blob(audioChunks,{type:audioRecorder.mimeType||"audio/webm"});
+        const base=(($("#takeName").value||"voice-take").replace(/[^a-z0-9]+/gi,"-").toLowerCase()||"voice-take");
+        const file=new File([blob],base+".webm",{type:blob.type||"audio/webm",lastModified:Date.now()});
+        addAsset(file);
+        const asset=sessionAssets[sessionAssets.length-1];
+        const player=$("#audioPlayback");player.src=asset.url;player.hidden=false;
+        stream.getTracks().forEach(track=>track.stop());
+        $("#recordStatus").textContent="Take ready";
+        $("#audioStatus").textContent="Saved to this session’s Media Library and available to assign to a timeline audio lane. Download a separate copy if you want to keep it after this session.";
+        const a=document.createElement("a");a.href=asset.url;a.download=file.name;a.click();
       };
       audioRecorder.start();audioStarted=Date.now();$("#recordStatus").textContent="Recording…";$('[data-action="start-audio"]').disabled=true;$('[data-action="stop-audio"]').disabled=false;
       timerHandle=setInterval(()=>{const seconds=Math.floor((Date.now()-audioStarted)/1000);$("#recordTimer").textContent=String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0");},250);
@@ -993,7 +1010,7 @@
     if(action==="export-character-bible"){const value=$("#characterBibleOutput").value;if(!value){notify("Build a character identity sheet first.");return;}exportText("infinity-character-identity.txt",value);notify("Character identity exported.");}
     if(action==="export-image-prompt")exportCurrentPrompt("image");
     if(action==="export-video-prompt")exportCurrentPrompt("video");
-    if(action==="export-backup")exportBackup();
+    if(action==="export-backup"){exportBackup();updateStorageHealth();}
     if(action==="import-backup"){backupImportMode="replace";$("#backupImportInput").click();}
     if(action==="merge-backup"){backupImportMode="merge";$("#backupImportInput").click();}
     if(action==="enable-camera")enableCamera();
