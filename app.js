@@ -678,8 +678,10 @@
     else{preview=document.createElement("audio");preview.src=asset.url;preview.controls=true;}
     const name=document.createElement("b");name.textContent=asset.name;
     const size=document.createElement("small");size.textContent=(asset.size/1024/1024).toFixed(2)+" MB · saved on this device";
+    const actions=document.createElement("div");actions.className="asset-actions";
+    const download=document.createElement("a");download.className="asset-download";download.href=asset.url;download.download=asset.name;download.textContent="Download";
     const remove=document.createElement("button");remove.type="button";remove.className="asset-remove";remove.dataset.assetDelete=asset.id;remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+asset.name);
-    card.append(preview,name,size,remove);grid.append(card);
+    actions.append(download,remove);card.append(preview,name,size,actions);grid.append(card);
   }
   function addAsset(file,options={}){
     const id=options.id||[file.name,file.size,file.lastModified].join("::");
@@ -1118,7 +1120,7 @@
         const player=$("#audioPlayback");player.src=asset.url;player.hidden=false;
         stream.getTracks().forEach(track=>track.stop());
         $("#recordStatus").textContent="Take ready";
-        $("#audioStatus").textContent="Saved to this session’s Media Library and available to assign to a timeline audio lane. Download a separate copy if you want to keep it after this session.";
+        $("#audioStatus").textContent="Added to your device’s Media Library and available to assign to a timeline audio lane. A separate download is also provided.";
         const a=document.createElement("a");a.href=asset.url;a.download=file.name;a.click();
       };
       audioRecorder.start();audioStarted=Date.now();$("#recordStatus").textContent="Recording…";$('[data-action="start-audio"]').disabled=true;$('[data-action="stop-audio"]').disabled=false;
