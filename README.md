@@ -12,6 +12,7 @@ A fresh, responsive creative-production workspace for planning films, animations
 - Local camera recording for motion-reference clips (browser permission required).
 - Experimental browser-local pose tracking with a live 33-landmark skeleton overlay and timestamped JSON landmark export. The first use downloads MediaPipe code and its pose model; camera frames are processed in the browser and are not uploaded. This is landmark data, not a rigged animation or motion-retargeting system.
 - Experimental BVH motion export from captured pose landmarks, using an approximate 17-joint skeleton for import into compatible 3D animation tools. Joint rotations are image-space estimates and will usually need retargeting, orientation correction and cleanup.
+- Character retargeting profile export with Generic, Mixamo-style, Unreal Manny-style and Blender Rigify-style bone-name presets, target height, forward-axis and left/right mirroring settings. This exports a setup/mapping guide; it does not bind a model or perform automatic retargeting.
 - Local microphone recording with playback and download (browser permission required).
 - Session-only image, video and audio previews in the media library.
 - JSON workspace backup export.
