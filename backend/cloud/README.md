@@ -55,5 +55,9 @@ Archive with expected revision and idempotency key. Keep a retention window and 
 - Backup/restore drills, migration rollback and real PostgreSQL integration tests.
 - No public launch until security review, concurrency tests and two-device offline/reconnect tests pass.
 
+## Additional sync safeguards
+- Migration 005 adds per-device server cursors and idempotent mutation receipts. A retry with the same mutation ID and payload returns the prior result; a reused ID with a different payload is rejected.
+- The detailed rollout and privacy contract is documented in docs/CLOUD_SYNC_ARCHITECTURE.md.
+
 ## Current limitations
 The SQL migration is a template and has not been applied. The Node API does not mount these routes. There is no account UI or live sign-in. The public site continues to store projects locally in the browser. No cloud data is created by this scaffold.
