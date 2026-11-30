@@ -11,6 +11,12 @@
 - The returned request identity contains only the internal user ID and verified issuer/subject. User-editable profile metadata is never an authorization source.
 - Token verification errors fail closed with 401; unavailable account lookup fails with 503; an identity without a provisioned internal account fails with 403.
 
+## Internal account mapping
+
+- `postgres-user-resolver.mjs` performs a parameterized lookup by the verified `(identity_issuer, identity_subject)` pair in `app_users`.
+- Unknown identities return no account and fail authentication with 403. This helper never silently provisions or links accounts; a separately reviewed onboarding flow must create the internal account after successful provider verification.
+- The helper expects a trusted server-side query function and is not connected to a database or HTTP route.
+
 ## Required provider implementation safeguards
 
 - Use the provider's maintained server SDK or a vetted JOSE/JWT library; never implement cryptographic verification by hand.
