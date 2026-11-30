@@ -772,7 +772,7 @@
     host.querySelectorAll("[data-bone-role]").forEach(select=>{
       if(select.value==="")return;
       const bone=importedCharacterBones[Number(select.value)];
-      if(bone)map.set(select.dataset.boneRole,bone);
+      if(bone&&!Array.from(map.values()).includes(bone))map.set(select.dataset.boneRole,bone);
     });
     return map;
   }
