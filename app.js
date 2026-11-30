@@ -552,7 +552,7 @@
     try{
       mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
       const video=$("#motionPreview");video.srcObject=mediaStream;await video.play();
-      $('[data-action="record-motion"]').disabled=false;$("#motionStatus").textContent="Camera enabled. Ready to record.";$("[data-action=\\"disable-camera\\"]").disabled=false;$("[data-action=\\"start-pose\\"]").disabled=false;
+      $('[data-action="record-motion"]').disabled=false;$("#motionStatus").textContent="Camera enabled. Ready to record.";$('[data-action="disable-camera"]').disabled=false;$('[data-action="start-pose"]').disabled=false;
     }catch(error){$("#motionStatus").textContent="Camera unavailable or permission denied. Check browser permissions and try again.";notify("Could not access the camera.");}
   }
   function recordMotion(){
