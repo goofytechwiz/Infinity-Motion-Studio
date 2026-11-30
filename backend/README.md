@@ -40,6 +40,9 @@ The fal pricing adapter performs read-only price lookups. The separate fal queue
 - `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It independently checks issuer, audience, expiry, optional not-before/issued-at claims and bounded subject; the provider adapter must still verify JWT signatures with trusted keys. It is not mounted in the server.
 - `auth/README.md` documents the identity-provider adapter contract, key rotation, session policy, immutable issuer/subject mapping and per-resource authorization requirements.
 - `auth/postgres-user-resolver.mjs` performs a parameterized lookup for an already-provisioned account using the verified issuer/subject pair; it never creates or links accounts implicitly. Its tests verify query parameterization and fail-closed behavior.
+- `auth/postgres-account-provisioner.mjs` atomically creates or returns an internal account for a verified issuer/subject pair within a trusted database transaction; repeated sign-in does not create duplicate accounts.
+- `test/postgres-account-provisioner.test.mjs` covers first sign-in, repeat sign-in, transaction use and malformed identity rejection.
+- `docs/ACCOUNT_SECURITY_LIFECYCLE.md` defines provider-managed sessions, secure recovery, explicit identity linking, account deletion, owner-scoped authorization and the prerequisites before enabling real accounts.
 - `test/authenticate.test.mjs` covers malformed/oversized tokens, claim validation, editable-metadata isolation, unprovisioned users, lookup outages and fail-closed behavior. Its verifier is mocked; it does not prove a live provider integration.
 - `storage/postgres-generation-store.mjs` reserves a quote and creates a job, spend reservation and outbox event transactionally.
 - `storage/postgres-generation-settlement-store.mjs` reconciles a completed or failed job exactly once by releasing the original reservation and recording actual charge (if any).
