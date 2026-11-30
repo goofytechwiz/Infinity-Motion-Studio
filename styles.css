@@ -253,3 +253,5 @@
 .bone-map-row{display:flex;flex-direction:column;gap:5px;min-width:0;color:#b9d4e6;font-size:.82rem}
 .bone-map-row select{width:100%;min-width:0;padding:9px;border:1px solid rgba(120,190,230,.24);border-radius:8px;background:#101d31;color:#effaff}
 @media(max-width:640px){.bone-map-grid{grid-template-columns:1fr}.character-bone-mapper{padding:12px}}
+
+.motion-3d-stage canvas{touch-action:none;cursor:grab}.motion-3d-stage canvas:active{cursor:grabbing}
