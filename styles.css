@@ -100,3 +100,11 @@
 .timeline-media-preview audio{width:100%;margin:0}
 .timeline-media-preview small,.timeline-media-missing{font-size:9px;color:#9db4bd;line-height:1.5}
 .timeline-media-missing{grid-column:1/-1;padding:10px;border:1px dashed rgba(255,255,255,.16);border-radius:8px}
+
+
+/* Timeline trim and split controls */
+.timeline-trim-panel{display:flex;align-items:end;flex-wrap:wrap;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.timeline-trim-panel label{display:grid;gap:4px;min-width:95px;color:#a9c1ca;font-size:9px;letter-spacing:.08em}
+.timeline-trim-panel input{width:100%;min-height:34px;padding:6px 8px;border:1px solid rgba(128,207,240,.24);border-radius:7px;background:rgba(4,12,18,.75);color:inherit;font:inherit}
+.timeline-trim-panel button{min-height:34px;padding:7px 10px;border:1px solid rgba(128,207,240,.24);border-radius:7px;background:rgba(38,102,129,.18);color:inherit;font-size:10px;cursor:pointer}
+.timeline-trim-panel button:hover{background:rgba(38,150,185,.3)}
