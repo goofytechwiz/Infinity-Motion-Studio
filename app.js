@@ -502,23 +502,48 @@
     exportText(filename+"-production-dossier.md",buildProductionDossier(project));
     notify("Production dossier exported.");
   }
+  function sanitizeBackupValue(value,state,depth){
+    if(depth>30)throw new Error("This backup is nested too deeply to import safely.");
+    state.nodes++;
+    if(state.nodes>100000)throw new Error("This backup contains too much structured data.");
+    if(value===null||typeof value==="boolean")return value;
+    if(typeof value==="number"){if(!Number.isFinite(value))throw new Error("This backup contains an invalid number.");return value;}
+    if(typeof value==="string"){if(value.length>1000000)throw new Error("A text field in this backup is too large.");return value;}
+    if(Array.isArray(value)){
+      if(value.length>20000)throw new Error("A list in this backup is too large.");
+      return value.map(item=>sanitizeBackupValue(item,state,depth+1));
+    }
+    if(typeof value!=="object")throw new Error("This backup contains an unsupported value.");
+    const clean={};
+    for(const key of Object.keys(value)){
+      if(key==="__proto__"||key==="prototype"||key==="constructor")throw new Error("This backup contains an unsafe object property.");
+      if(key.length>200)throw new Error("This backup contains an invalid property name.");
+      clean[key]=sanitizeBackupValue(value[key],state,depth+1);
+    }
+    return clean;
+  }
   function importWorkspaceBackup(file){
     if(!file)return;
     if(file.size>10*1024*1024){notify("Backup is larger than 10 MB.");return;}
+    if(file.size===0){notify("The selected backup is empty.");return;}
     const mode=backupImportMode;
     const reader=new FileReader();
     reader.onload=()=>{
       try{
-        const backup=JSON.parse(String(reader.result||""));
-        if(backup?.app!=="Infinity Motion Studio"||!Array.isArray(backup.projects))throw new Error("This is not a valid Infinity Motion Studio backup.");
-        if(backup.version!==1)throw new Error("This backup version is not supported by this build.");
-        if(backup.projects.length>500)throw new Error("The backup contains too many productions.");
+        const parsed=JSON.parse(String(reader.result||""));
+        if(parsed?.app!=="Infinity Motion Studio"||!Array.isArray(parsed.projects))throw new Error("This is not a valid Infinity Motion Studio backup.");
+        if(parsed.version!==1)throw new Error("This backup version is not supported by this build.");
+        if(parsed.projects.length>500)throw new Error("The backup contains too many productions.");
+        const backup=sanitizeBackupValue(parsed,{nodes:0},0);
         const ids=new Set();
         const valid=backup.projects.every(project=>{
           if(!project||typeof project!=="object"||Array.isArray(project)||typeof project.id!=="string"||!project.id.trim()||project.id.length>128||typeof project.name!=="string"||!project.name.trim()||project.name.length>180||ids.has(project.id))return false;
+          if(project.scenes!==undefined&&(!Array.isArray(project.scenes)||project.scenes.length>20000))return false;
+          if(project.characters!==undefined&&(!Array.isArray(project.characters)||project.characters.length>5000))return false;
+          if(project.brief!==undefined&&project.brief!==null&&(typeof project.brief!=="object"||Array.isArray(project.brief)))return false;
           ids.add(project.id);return true;
         });
-        if(!valid)throw new Error("One or more production records are invalid or have duplicate IDs.");
+        if(!valid)throw new Error("One or more production records are invalid, oversized or have duplicate IDs.");
         let nextProjects;
         if(mode==="merge"){
           const existingIds=new Set(projects.map(project=>project.id));
@@ -534,7 +559,7 @@
         const previous=projects;
         projects=nextProjects;
         if(!saveProjects()){projects=previous;return;}
-        renderProjects();renderProjectSelects();renderScenes();renderCharacters();
+        renderProjects();renderProjectSelects();renderScenes();renderCharacters();updateStorageHealth();
         notify(mode==="merge"?"Backup merged. Existing productions were preserved.":"Workspace backup restored.");
       }catch(error){notify(error.message||"Could not read this backup.");}
       finally{$("#backupImportInput").value="";backupImportMode="replace";}
