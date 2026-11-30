@@ -607,7 +607,7 @@
     }
     return clean;
   }
-  const BACKUP_MAGIC="IMS-BACKUP-1\\n";
+  const BACKUP_MAGIC="IMS-BACKUP-1\n";
   const BACKUP_LIMIT=1024*1024*1024;
   function downloadBlob(filename,blob){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);}
   async function exportCompleteBackup(){
@@ -677,7 +677,7 @@
   }
   function importWorkspaceBackup(file){
     if(!file)return;
-    if(/\\.imsbackup$/i.test(file.name)){importCompleteBackup(file,backupImportMode).catch(error=>notify(error.message||"Could not restore complete backup.")).finally(()=>{$("#backupImportInput").value="";backupImportMode="replace";});return;}
+    if(/\.imsbackup$/i.test(file.name)){importCompleteBackup(file,backupImportMode).catch(error=>notify(error.message||"Could not restore complete backup.")).finally(()=>{$("#backupImportInput").value="";backupImportMode="replace";});return;}
     if(file.size>10*1024*1024){notify("Backup is larger than 10 MB.");return;}
     if(file.size===0){notify("The selected backup is empty.");return;}
     const mode=backupImportMode;
