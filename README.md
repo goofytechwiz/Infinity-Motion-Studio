@@ -9,7 +9,7 @@ A fresh, responsive creative-production workspace for planning films, animations
 - Creative brief builder.
 - Storyboard scene breakdown with reorder and text export.
 - Character roster linked to productions.
-- Local camera recording for motion-reference clips (browser permission required).
+- Local camera recording for motion-reference clips (browser permission required).\n- Experimental browser-local pose tracking with a live 33-landmark skeleton overlay and timestamped JSON landmark export. The first use downloads MediaPipe code and its pose model; camera frames are processed in the browser and are not uploaded. This is landmark data, not a rigged animation or motion-retargeting system.
 - Local microphone recording with playback and download (browser permission required).
 - Session-only image, video and audio previews in the media library.
 - JSON workspace backup export.
@@ -27,7 +27,7 @@ This is the new functional foundation, not a finished AI movie-generation platfo
 - AI image generation and image editing.
 - AI video generation and image-to-video.
 - AI voice generation, voice cloning or automated character acting.
-- Pose estimation, motion-data extraction and rig retargeting.
+- Automatic rig creation and motion-data retargeting. Experimental pose landmark extraction is now available in the browser, but mapping landmarks onto a character skeleton is not built.
 - Character sculpting, rig creation and 3D animation.
 - Timeline editing, compositing and final film rendering/export.
 
