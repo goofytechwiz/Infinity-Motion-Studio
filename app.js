@@ -9,6 +9,7 @@
   let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
   let toastHandle = null;
   const sessionAssets = [];
+  let backupImportMode = "replace";
 
   function loadProjects(){
     try { const value=JSON.parse(localStorage.getItem(STORE)||"[]"); return Array.isArray(value)?value:[]; }
@@ -489,24 +490,41 @@
   function importWorkspaceBackup(file){
     if(!file)return;
     if(file.size>10*1024*1024){notify("Backup is larger than 10 MB.");return;}
+    const mode=backupImportMode;
     const reader=new FileReader();
     reader.onload=()=>{
       try{
         const backup=JSON.parse(String(reader.result||""));
         if(backup?.app!=="Infinity Motion Studio"||!Array.isArray(backup.projects))throw new Error("This is not a valid Infinity Motion Studio backup.");
+        if(backup.version!==1)throw new Error("This backup version is not supported by this build.");
         if(backup.projects.length>500)throw new Error("The backup contains too many productions.");
-        const valid=backup.projects.every(project=>project&&typeof project==="object"&&!Array.isArray(project)&&typeof project.id==="string"&&typeof project.name==="string"&&project.name.length<=180);
-        if(!valid)throw new Error("One or more production records are invalid.");
-        if(!window.confirm("Restore this backup and replace the productions currently saved in this browser? Export your current backup first if you want to keep it."))return;
+        const ids=new Set();
+        const valid=backup.projects.every(project=>{
+          if(!project||typeof project!=="object"||Array.isArray(project)||typeof project.id!=="string"||!project.id.trim()||project.id.length>128||typeof project.name!=="string"||!project.name.trim()||project.name.length>180||ids.has(project.id))return false;
+          ids.add(project.id);return true;
+        });
+        if(!valid)throw new Error("One or more production records are invalid or have duplicate IDs.");
+        let nextProjects;
+        if(mode==="merge"){
+          const existingIds=new Set(projects.map(project=>project.id));
+          const additions=backup.projects.filter(project=>!existingIds.has(project.id));
+          if(!additions.length){notify("No new productions to merge. Existing productions were left unchanged.");return;}
+          if(projects.length+additions.length>500)throw new Error("Merging this backup would exceed the 500-production limit.");
+          if(!window.confirm("Merge "+additions.length+" new production(s)? Existing productions with matching IDs will be kept unchanged."))return;
+          nextProjects=[...projects,...additions];
+        }else{
+          if(!window.confirm("Replace all productions saved in this browser with this backup? Export your current backup first if you want to keep it."))return;
+          nextProjects=backup.projects;
+        }
         const previous=projects;
-        projects=backup.projects;
+        projects=nextProjects;
         if(!saveProjects()){projects=previous;return;}
         renderProjects();renderProjectSelects();renderScenes();renderCharacters();
-        notify("Workspace backup restored.");
+        notify(mode==="merge"?"Backup merged. Existing productions were preserved.":"Workspace backup restored.");
       }catch(error){notify(error.message||"Could not read this backup.");}
-      finally{$("#backupImportInput").value="";}
+      finally{$("#backupImportInput").value="";backupImportMode="replace";}
     };
-    reader.onerror=()=>{notify("Could not read the selected backup.");$("#backupImportInput").value="";};
+    reader.onerror=()=>{notify("Could not read the selected backup.");$("#backupImportInput").value="";backupImportMode="replace";};
     reader.readAsText(file);
   }
 
@@ -581,7 +599,8 @@
     if(action==="export-image-prompt")exportCurrentPrompt("image");
     if(action==="export-video-prompt")exportCurrentPrompt("video");
     if(action==="export-backup")exportBackup();
-    if(action==="import-backup")$("#backupImportInput").click();
+    if(action==="import-backup"){backupImportMode="replace";$("#backupImportInput").click();}
+    if(action==="merge-backup"){backupImportMode="merge";$("#backupImportInput").click();}
     if(action==="enable-camera")enableCamera();
     if(action==="record-motion")recordMotion();
     if(action==="stop-motion")stopMotion();
