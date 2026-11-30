@@ -9,6 +9,58 @@
   let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
   let toastHandle = null;
   const sessionAssets = [];
+  const MEDIA_DB="infinity-motion-media-v1";
+  let mediaDbPromise=null;
+  function openMediaDb(){
+    if(!("indexedDB" in window))return Promise.reject(new Error("IndexedDB is unavailable"));
+    if(mediaDbPromise)return mediaDbPromise;
+    mediaDbPromise=new Promise((resolve,reject)=>{
+      const request=indexedDB.open(MEDIA_DB,1);
+      request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("media"))db.createObjectStore("media",{keyPath:"id"});};
+      request.onsuccess=()=>resolve(request.result);
+      request.onerror=()=>reject(request.error||new Error("Could not open local media storage"));
+    }).catch(error=>{mediaDbPromise=null;throw error;});
+    return mediaDbPromise;
+  }
+  async function storeMediaAsset(asset){
+    const db=await openMediaDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("media","readwrite");
+      tx.objectStore("media").put({id:asset.id,name:asset.name,type:asset.type,size:asset.size,lastModified:asset.file.lastModified||Date.now(),blob:asset.file});
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Media could not be saved"));tx.onabort=()=>reject(tx.error||new Error("Media save was cancelled"));
+    });
+  }
+  async function readStoredMedia(){
+    const db=await openMediaDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("media","readonly"),request=tx.objectStore("media").getAll();
+      request.onsuccess=()=>resolve(request.result||[]);request.onerror=()=>reject(request.error||new Error("Could not read saved media"));
+    });
+  }
+  async function deleteStoredMedia(id){
+    const db=await openMediaDb();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction("media","readwrite");tx.objectStore("media").delete(id);
+      tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Could not delete media"));
+    });
+  }
+  async function restoreStoredMedia(){
+    const grid=$("#assetGrid");if(grid)grid.innerHTML='<div class="quiet-empty">Checking this device’s saved media…</div>';
+    try{
+      const records=await readStoredMedia();
+      records.sort((a,b)=>(a.name||"").localeCompare(b.name||""));
+      for(const record of records){
+        if(sessionAssets.some(asset=>asset.id===record.id)||!record.blob)continue;
+        const file=new File([record.blob],record.name||"saved-media",{type:record.type||record.blob.type||"application/octet-stream",lastModified:record.lastModified||Date.now()});
+        addAsset(file,{persist:false,quiet:true,id:record.id});
+      }
+      if(!records.length&&grid)grid.innerHTML='<div class="quiet-empty">No saved media yet. Imported files will remain available on this device after you close the studio.</div>';
+      updateStorageHealth();
+    }catch(error){
+      if(grid&&sessionAssets.length===0)grid.innerHTML='<div class="quiet-empty">Persistent media storage is unavailable in this browser. You can still import files for this session.</div>';
+      updateStorageHealth();
+    }
+  }
   const videoFrameFiles={start:null,end:null};
   const videoFrameUrls={start:null,end:null};
   let backupImportMode = "replace";
@@ -612,24 +664,45 @@
     const pretty=bytes<1024?" "+bytes+" bytes":bytes<1024*1024?(bytes/1024).toFixed(1)+" KB":(bytes/1024/1024).toFixed(2)+" MB";
     const detail=host.querySelector("small"),heading=host.querySelector("b");
     if(heading)heading.textContent=available?"Local workspace saved":"Workspace storage unavailable";
-    if(detail)detail.textContent=available?projects.length+" production(s) · "+pretty+" of project metadata in this browser. Media files are session-only.":"This browser could not read the saved workspace. Export or restore a backup after checking browser storage permissions.";
+    if(detail)detail.textContent=available?projects.length+" production(s) · "+pretty+" project metadata · "+sessionAssets.length+" media file(s) currently loaded. Media is stored separately on this device.":"This browser could not read the saved workspace. Export or restore a backup after checking browser storage permissions.";
     host.classList.toggle("storage-warning",!available);
   }
-  function addAsset(file){
-    const url=URL.createObjectURL(file);
-    const id=[file.name,file.size,file.lastModified].join("::");
-    const asset={id,file,url,name:file.name,type:file.type,size:file.size};
-    sessionAssets.push(asset);window.infinityMotionSessionAssets=sessionAssets;
-    const grid=$("#assetGrid");if(sessionAssets.length===1)grid.replaceChildren();
-    const card=document.createElement("article");card.className="asset-card";
+  function renderAssetCard(asset){
+    const grid=$("#assetGrid");if(!grid)return;
+    if(grid.querySelector(".quiet-empty"))grid.replaceChildren();
+    if(grid.querySelector('[data-asset-id="'+CSS.escape(asset.id)+'"]'))return;
+    const card=document.createElement("article");card.className="asset-card";card.dataset.assetId=asset.id;
     let preview;
-    if(file.type.startsWith("image/")){preview=document.createElement("img");preview.src=url;preview.alt=file.name;}
-    else if(file.type.startsWith("video/")){preview=document.createElement("video");preview.src=url;preview.controls=true;preview.playsInline=true;}
-    else{preview=document.createElement("audio");preview.src=url;preview.controls=true;}
-    const name=document.createElement("b");name.textContent=file.name;
-    const size=document.createElement("small");size.textContent=(file.size/1024/1024).toFixed(2)+" MB";
-    card.append(preview,name,size);grid.append(card);
+    if(asset.type.startsWith("image/")){preview=document.createElement("img");preview.src=asset.url;preview.alt=asset.name;}
+    else if(asset.type.startsWith("video/")){preview=document.createElement("video");preview.src=asset.url;preview.controls=true;preview.playsInline=true;}
+    else{preview=document.createElement("audio");preview.src=asset.url;preview.controls=true;}
+    const name=document.createElement("b");name.textContent=asset.name;
+    const size=document.createElement("small");size.textContent=(asset.size/1024/1024).toFixed(2)+" MB · saved on this device";
+    const remove=document.createElement("button");remove.type="button";remove.className="asset-remove";remove.dataset.assetDelete=asset.id;remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+asset.name);
+    card.append(preview,name,size,remove);grid.append(card);
+  }
+  function addAsset(file,options={}){
+    const id=options.id||[file.name,file.size,file.lastModified].join("::");
+    const existing=sessionAssets.find(asset=>asset.id===id);
+    if(existing)return existing;
+    const url=URL.createObjectURL(file);
+    const asset={id,file,url,name:file.name,type:file.type||"application/octet-stream",size:file.size};
+    sessionAssets.push(asset);window.infinityMotionSessionAssets=sessionAssets;renderAssetCard(asset);
+    if(options.persist!==false){
+      storeMediaAsset(asset).then(()=>{updateStorageHealth();}).catch(()=>{notify("This file is available now, but this browser could not save it for future sessions. Download a separate copy.");});
+    }
     document.dispatchEvent(new CustomEvent("infinity:media-added",{detail:{id}}));
+    if(!options.quiet)updateStorageHealth();
+    return asset;
+  }
+  async function removeAsset(id){
+    const index=sessionAssets.findIndex(asset=>asset.id===id);
+    if(index<0)return;
+    const [asset]=sessionAssets.splice(index,1);URL.revokeObjectURL(asset.url);
+    try{await deleteStoredMedia(id);}catch(error){notify("The media preview was removed, but its saved copy could not be deleted.");}
+    const card=$("#assetGrid")?.querySelector('[data-asset-id="'+CSS.escape(id)+'"]');card?.remove();
+    if(!sessionAssets.length&&$("#assetGrid"))$("#assetGrid").innerHTML='<div class="quiet-empty">No media in this library. Import files to save them on this device.</div>';
+    window.infinityMotionSessionAssets=sessionAssets;updateStorageHealth();notify("Media removed from this device’s library.");
   }
   async function enableCamera(){
     try{
@@ -1072,6 +1145,8 @@
     if(preset){const field=$("#videoVfx");if(field){const text=preset.dataset.vfxPreset;field.value=field.value.trim()?field.value.trim()+" "+text:text;field.focus();}return;}
     const link=event.target.closest("a[data-route]");
     if(link){event.preventDefault();navigate(link.dataset.route);return;}
+    const removeAssetButton=event.target.closest("[data-asset-delete]");
+    if(removeAssetButton){removeAsset(removeAssetButton.dataset.assetDelete);return;}
     const action=event.target.closest("[data-action]")?.dataset.action;
     if(!action)return;
     if(action==="new-project")openNewProject();
@@ -1141,9 +1216,9 @@
   $("#projectSearch").addEventListener("input",renderProjects);
   $("#backupImportInput").addEventListener("change",event=>importWorkspaceBackup(event.target.files?.[0]));
   $("#assetInput").addEventListener("change",event=>{
-    [...event.target.files].forEach(file=>{if(file.size>100*1024*1024){notify(file.name+" is larger than 100 MB and was skipped.");return;}addAsset(file);});
-    if(event.target.files.length)notify("Media imported for this session. You can now assign files to timeline scenes.");
+    [...event.target.files].forEach(file=>{if(file.size>250*1024*1024){notify(file.name+" is larger than 250 MB and was skipped to protect local device storage.");return;}addAsset(file);});
+    if(event.target.files.length)notify("Media imported. Files are being saved to this device’s Media Library.");
   });
   window.addEventListener("beforeunload",()=>{if(mediaStream)mediaStream.getTracks().forEach(track=>track.stop());sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));Object.values(videoFrameUrls).forEach(url=>{if(url)URL.revokeObjectURL(url);});});
-  renderProjects();renderProjectSelects();showRoute(currentRoute());
+  renderProjects();renderProjectSelects();showRoute(currentRoute());restoreStoredMedia();
 })();
