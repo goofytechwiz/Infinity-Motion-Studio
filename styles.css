@@ -216,3 +216,7 @@
 
 /* Timed title and caption overlays */
 .sequence-title-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7% 8%;text-align:center;white-space:pre-wrap;overflow:hidden;line-height:1.12;letter-spacing:-.025em;text-shadow:0 3px 18px rgba(0,0,0,.9),0 1px 4px rgba(0,0,0,.95);pointer-events:none;word-break:break-word}.title-independent-clip{background:linear-gradient(135deg,rgba(116,90,190,.88),rgba(68,151,190,.88));border-color:rgba(200,190,255,.4)}.title-independent-clip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title-independent-clip small{color:#f0eaff}.title-independent-clip textarea{width:100%;min-height:64px;resize:vertical;background:#101c26;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px}.title-independent-clip input[type=color]{width:48px;height:34px;padding:2px;border:1px solid var(--line);border-radius:7px;background:#101c26}
+
+
+/* Experimental WebM preview export controls */
+.sequence-export-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:12px 0}.sequence-export-row button{min-height:38px;padding:8px 14px;border:1px solid rgba(100,225,220,.45);border-radius:9px;background:linear-gradient(110deg,rgba(31,133,151,.35),rgba(100,91,180,.32));color:#e9ffff;font-weight:750;cursor:pointer}.sequence-export-row button:focus-visible{outline:3px solid #fff;outline-offset:2px}.sequence-export-row small{color:var(--muted);font-size:11px}
