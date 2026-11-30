@@ -103,3 +103,7 @@ See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundarie
 - Media files remain session-local browser assets. Project metadata can retain clip references, but uploaded media binaries are not included in workspace backups or uploaded to a server. Re-import media after a page reload to preview it again.
 - Audio clips support pointer dragging, edge resizing, keyboard movement/resizing (Left/Right; Shift + arrows; Alt for fine adjustment), and decoded waveform previews where Web Audio is available. These are early editing controls, not a frame-accurate professional NLE engine.
 - Still not available: independent overlapping video layers, frame-accurate audio mixing, crossfades between source clips, proxy media, compositing, or final video rendering/export.
+
+
+### Picture timeline scene duration
+Each picture-track scene clip includes touch-friendly minus/plus controls to adjust its duration in half-second increments (0.5–3600 seconds). The duration is saved with the scene and changes its proportional timeline width and sequence runtime. This edits the storyboard scene duration; it is not frame-accurate source-media trimming.
