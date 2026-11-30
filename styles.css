@@ -160,3 +160,6 @@
 .audio-clip-resize{position:absolute;right:0;top:0;bottom:0;width:11px;cursor:ew-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.38));border-radius:0 7px 7px 0;touch-action:none}
 .audio-clip-resize:after{content:"";position:absolute;left:5px;top:35%;height:30%;border-left:2px solid rgba(255,255,255,.8)}
 .timeline-independent-clip{touch-action:pan-y}
+
+.audio-track-clip:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:4;box-shadow:0 0 0 5px rgba(115,220,255,.45)}
+.audio-track-clip:focus-visible .audio-clip-resize{background:rgba(255,255,255,.3)}
