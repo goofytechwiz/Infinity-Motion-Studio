@@ -23,7 +23,7 @@
     $("#timelineRuntime").textContent=fmt(total);$("#timelineSceneCount").textContent=String(scenes.length);$("#timelineShotCount").textContent=String(scenes.reduce((n,s)=>n+Math.max(1,Number(s.shotCount)||1),0));
     $("#timelineHint").textContent=scenes.length?"Edit each scene's timing and direction below. Total runtime updates as you work.":"Add scenes in Storyboard Studio to start building your edit.";
     ruler.replaceChildren();
-    if(!scenes.length){ruler.innerHTML='<span class="quiet-empty">Your scene timeline will appear here.</span>';list.innerHTML='<div class="quiet-empty">No scenes yet. Add your first scene in Storyboard Studio.</div>';return;}
+    if(!scenes.length){renderTracks([]);ruler.innerHTML='<span class="quiet-empty">Your scene timeline will appear here.</span>';list.innerHTML='<div class="quiet-empty">No scenes yet. Add your first scene in Storyboard Studio.</div>';return;}
     scenes.forEach((scene,index)=>{const block=document.createElement("div");block.className="timeline-block";block.style.flex=String(duration(scene));block.title=(scene.title||"Scene "+(index+1))+" · "+fmt(duration(scene));const label=document.createElement("span");label.textContent=String(index+1).padStart(2,"0")+" · "+(scene.title||"Untitled");block.append(label);ruler.append(block);});
     renderTracks(scenes);
     list.replaceChildren();
