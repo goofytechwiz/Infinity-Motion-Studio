@@ -37,6 +37,8 @@ This roadmap is the source of truth for the intended product direction. It disti
 - Enforce authorization on the server for every project and asset operation.
 - Use least-privilege roles, secure cookies/session handling, CSRF protections where applicable, rate limits and audit events.
 - Do not store passwords or provider API keys in the browser.
+- Added a provider-neutral verified-token boundary, parameterized PostgreSQL identity lookup, and atomic create-or-return account provisioning for verified issuer/subject pairs. Unit tests cover malformed claims, repeat sign-in and account lookup/provisioning behavior.
+- Added `docs/ACCOUNT_SECURITY_LIFECYCLE.md` covering provider-managed sessions, recovery, explicit account linking, deletion, export and owner-scoped authorization. These are implementation contracts, not a live login or session service.
 - Add account deletion and data export workflows before public launch.
 
 ### 1.3 Cloud projects and sync
