@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Infinity Motion Studio",
+  "short_name": "Infinity Motion",
+  "description": "A cinematic workspace for building films, worlds, characters and motion.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#101820",
+  "theme_color": "#101820",
+  "categories": ["video", "graphics", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/infinity-motion.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
