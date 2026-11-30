@@ -591,7 +591,7 @@
     $('[data-action="start-pose"]').disabled=true;
     try{
       const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
-      stopPose3D();poseSamples=[];poseReviewIndex=0;$("[data-action=build-3d-pose]").disabled=true;$("[data-action=play-3d-pose]").disabled=true;$("#pose3DStatus").textContent="Capturing a new take. Build the 3D preview when finished.";poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";$('[data-action="export-pose"]').disabled=true;$('[data-action="export-bvh"]').disabled=true;
+      stopPose3D();poseSamples=[];poseReviewIndex=0;$('[data-action="preview-mapped-motion"]').disabled=true;$("[data-action=build-3d-pose]").disabled=true;$("[data-action=play-3d-pose]").disabled=true;$("#pose3DStatus").textContent="Capturing a new take. Build the 3D preview when finished.";poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";$('[data-action="export-pose"]').disabled=true;$('[data-action="export-bvh"]').disabled=true;
       stopPoseReview();poseReviewIndex=0;$("#poseReviewSeek").disabled=true;$("#poseReviewStatus").textContent="Capturing new movement…";
       const tick=now=>{
         if(!poseLandmarker||!mediaStream)return;
@@ -625,6 +625,7 @@
     if($("#poseStatus"))$("#poseStatus").textContent="Tracking stopped. "+poseSamples.length+" samples retained for export.";
     $('[data-action="export-pose"]').disabled=!poseSamples.length;$('[data-action="export-bvh"]').disabled=poseSamples.length<2;
     $('[data-action="play-pose"]').disabled=!poseSamples.length;
+    $('[data-action="preview-mapped-motion"]').disabled=!(poseSamples.length&&importedCharacter&&importedBoneRest.size);
     $('[data-action="pause-pose"]').disabled=true;
     $('[data-action="stop-pose-review"]').disabled=!poseSamples.length;
     $("#poseReviewSeek").disabled=!poseSamples.length;
@@ -683,6 +684,7 @@
     host.querySelectorAll("[data-bone-role]").forEach(select=>{const match=bestBoneForRole(select.dataset.boneRole,importedCharacterBones);if(match)select.value=String(importedCharacterBones.indexOf(match));});
     $('[data-action="auto-map-bones"]').disabled=false;
     $('[data-action="export-character-bone-map"]').disabled=false;
+    $('[data-action="preview-mapped-motion"]').disabled=!poseSamples.length;
   }
   function autoMapCharacterBones(){
     renderCharacterBoneMapper();
