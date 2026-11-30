@@ -18,7 +18,9 @@ This roadmap is the source of truth for the intended product direction. It disti
 - Local browser project storage, storyboard/character planning and workspace JSON backup/restore.
 - Timeline & Shot Planner with CSV/EDL planning exports and an early multitrack audio editor: independent dialogue/music/SFX clips, drag repositioning, edge resizing, decoded waveform previews, gain/fade controls, synchronized sequence preview and audio mix-sheet CSV export.
 - Basic scene transition preview approximations (fade/wipe); not frame-accurate compositing or final rendering.
-- Prompt planning and a multi-provider catalog concept.
+- Prompt planning and a multi-provider catalog concept; provider cards are planning-only until secure server adapters and real test jobs exist.
+- Browser-local pose capture using MediaPipe, landmark JSON/BVH export, GLB/GLTF skeleton inspection, manual bone mapping and an experimental landmark-to-bone motion preview. This is not a production retargeter.
+- Video Studio start/end frame reference previews with filename handoff; reference files are local-only and are not sent to providers.
 - A backend codebase and tests exist, but no production backend is connected to the public site.
 - No live account system, cloud project sync, provider generation, marketplace checkout, or native app-store packages are currently delivered.
 
@@ -59,7 +61,7 @@ Do not call cloud sync complete until two devices can create/edit the same proje
 - Export/render queue with progress, cancellation, failure recovery and format presets.
 - Project interchange and downloadable source package.
 
-The current Timeline & Shot Planner is a planning tool, not a nonlinear editor or renderer. This phase requires a separate media-engine design and performance testing.
+The current Timeline & Shot Planner is a planning tool with an experimental browser-local WebM preview renderer, not a professional nonlinear editor or final renderer. It does not provide a production MP4 export pipeline, frame-accurate compositing or full effect parity. This phase requires a separate media-engine design and performance testing.
 
 ## Phase 3 — AI provider integrations
 
@@ -82,7 +84,7 @@ No provider is considered connected until a complete test job is submitted, trac
 - 3D scene/asset import, animation and preview.
 - Provenance and permission tracking for likenesses, voices and uploaded material.
 
-These are distinct technical systems; the current camera/microphone recorders do not perform pose tracking, retargeting, voice cloning or 3D animation.
+These are distinct technical systems. Current pose tracking and imported-character motion preview are experimental browser-local tools; they do not provide production retargeting, facial performance, lip sync, voice cloning or a complete 3D animation pipeline.
 
 ## Phase 5 — Collaboration and review
 
