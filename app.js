@@ -356,7 +356,7 @@
     const fields=type==="image"?{
       project:"#imageProject",title:"#imageSubject",action:"#imageEnvironment",shot:"#imageShot",lens:"#imageLens",lighting:"#imageLighting",composition:"#imageComposition",texture:"#imageTexture",continuity:"#imageContinuity",avoid:"#imageAvoid"
     }:{
-      project:"#videoProject",title:"#videoTitle",action:"#videoAction",duration:"#videoDuration",fps:"#videoFps",move:"#videoMove",shot:"#videoShot",lens:"#videoLens",lighting:"#videoLighting",sound:"#videoSound",continuity:"#videoContinuity"
+      project:"#videoProject",title:"#videoTitle",action:"#videoAction",duration:"#videoDuration",fps:"#videoFps",move:"#videoMove",shot:"#videoShot",lens:"#videoLens",lighting:"#videoLighting",sound:"#videoSound",continuity:"#videoContinuity",cameraRig:"#videoCameraRig",cameraHeight:"#videoCameraHeight",focus:"#videoFocus",motionPace:"#videoMotionPace",look:"#videoLook",vfx:"#videoVfx"
     };
     const project=projects.find(p=>p.id===$(fields.project).value);
     if(!project){notify("Create a production first.");return;}
@@ -381,7 +381,7 @@
     ]:[
       "PRODUCTION: "+project.name,"PREFERRED VIDEO ENGINE: "+engineName,...modelInfo,"SHOT: "+val("title"),"ACTION & PERFORMANCE: "+val("action"),
       "DURATION: "+(modelDuration?modelDuration+" seconds (model setting)":val("duration")),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
-      "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
+      "LENS & FOCUS: "+val("lens"),"CAMERA RIG: "+val("cameraRig"),"CAMERA HEIGHT / ANGLE: "+val("cameraHeight"),"FOCUS BEHAVIOR: "+val("focus"),"MOVEMENT PACE: "+val("motionPace"),"LIGHTING: "+val("lighting"),"LOOK / COLOR TREATMENT: "+val("look"),"VFX / ATMOSPHERIC TREATMENT: "+val("vfx"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
       "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
       ...(videoFrameFiles.start?["START FRAME REFERENCE: "+videoFrameFiles.start.name+" (selected locally; attach this image manually in the chosen provider)"]:[]),
       ...(videoFrameFiles.end?["END FRAME REFERENCE: "+videoFrameFiles.end.name+" (selected locally; attach this image manually in the chosen provider)"]:[]),
