@@ -299,3 +299,7 @@
 .timeline-playhead{position:absolute;z-index:5;top:0;bottom:0;width:2px;background:#ffcc70;box-shadow:0 0 8px rgba(255,204,112,.75);pointer-events:none;left:0}.timeline-playhead:before{content:"";position:absolute;top:-1px;left:-4px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid #ffcc70}
 
 .timeline-ruler-viewport{width:100%;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;border-radius:12px;scrollbar-width:thin}
+
+
+/* Track-level editing controls */
+.timeline-track-controls{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.timeline-track-controls button{padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:10px;cursor:pointer}.timeline-track-controls button.is-active{border-color:rgba(91,207,255,.65);background:rgba(65,170,230,.18)}.timeline-track.is-track-locked .timeline-independent-clips{opacity:.45;pointer-events:none}.timeline-track.is-track-hidden .timeline-track-lane{filter:grayscale(.7)}@media(max-width:620px){.timeline-track-controls button{font-size:9px;padding:5px}}
