@@ -234,3 +234,9 @@
 .motion-speed select{min-width:88px}
 .motion-scrubber{display:grid;gap:7px;margin-top:10px}
 .motion-scrubber input{width:100%;accent-color:#63f2dc}
+
+.retarget-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.retarget-controls label{display:grid;gap:7px;font-size:.9rem}
+.retarget-controls input,.retarget-controls select{width:100%;min-width:0}
+.retarget-controls .retarget-check{display:flex;align-items:center;gap:9px}
+.retarget-controls .retarget-check input{width:auto;accent-color:#63f2dc}
