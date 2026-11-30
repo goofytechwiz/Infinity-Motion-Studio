@@ -207,3 +207,6 @@
 .sequence-stage>img,.sequence-stage>video,.sequence-stage>audio,.sequence-stage>.sequence-placeholder{position:relative;z-index:0}
 .sequence-stage>video[data-video-overlay-id]{position:absolute;inset:0;z-index:1;width:100%;height:100%;max-width:none;max-height:none;min-height:0;object-fit:contain;pointer-events:none}
 @media(max-width:620px){.sequence-stage{min-height:170px}}
+
+/* Timed title and caption overlays */
+.sequence-title-overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:7% 8%;text-align:center;white-space:pre-wrap;overflow:hidden;line-height:1.12;letter-spacing:-.025em;text-shadow:0 3px 18px rgba(0,0,0,.9),0 1px 4px rgba(0,0,0,.95);pointer-events:none;word-break:break-word}.title-independent-clip{background:linear-gradient(135deg,rgba(116,90,190,.88),rgba(68,151,190,.88));border-color:rgba(200,190,255,.4)}.title-independent-clip b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.title-independent-clip small{color:#f0eaff}.title-independent-clip textarea{width:100%;min-height:64px;resize:vertical;background:#101c26;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:9px}.title-independent-clip input[type=color]{width:48px;height:34px;padding:2px;border:1px solid var(--line);border-radius:7px;background:#101c26}
