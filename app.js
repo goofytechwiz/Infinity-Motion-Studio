@@ -644,16 +644,18 @@
   }
   let pose3D=null,pose3DPlaying=false,pose3DLoop=0;
   function initPose3D(){const canvas=$("#pose3DCanvas");if(!canvas)return false;if(pose3D)return true;if(!window.THREE){$("#pose3DStatus").textContent="3D engine did not load. Check your connection and reload.";return false;}try{const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x101923);const camera=new T.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.25,4.8);camera.lookAt(0,.95,0);const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));scene.add(new T.HemisphereLight(0xbcefff,0x17212c,2));const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(2,4,3);scene.add(key);const rim=new T.PointLight(0x36d8ed,24,8);rim.position.set(-2,2,1);scene.add(rim);scene.add(new T.GridHelper(8,24,0x31505b,0x203540));const mat=new T.MeshStandardMaterial({color:0x58d9df,metalness:.3,roughness:.4}),jointMat=new T.MeshStandardMaterial({color:0xffc878,roughness:.4});const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,0],[12,0]];const bones=edges.map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.035,.045,1,10),mat);scene.add(m);return m;});const ids=[0,11,12,13,14,15,16,23,24,25,26,27,28],joints=ids.map(()=>{const m=new T.Mesh(new T.SphereGeometry(.065,12,10),jointMat);scene.add(m);return m;});const head=new T.Mesh(new T.SphereGeometry(.13,18,14),new T.MeshStandardMaterial({color:0xe8f2f2}));scene.add(head);const torso=new T.Mesh(new T.CylinderGeometry(.15,.2,.55,14),mat);scene.add(torso);pose3D={T,scene,camera,renderer,bones,joints,ids,head,torso,edges};resizePose3D();window.addEventListener("resize",resizePose3D);$("#pose3DStatus").textContent="3D preview ready.";return true;}catch(error){$("#pose3DStatus").textContent="3D preview unavailable: "+(error.message||"WebGL could not start.");return false;}}
-  let importedCharacter=null,importedCharacterUrl=null;
-  function loadMotionCharacter(file){
+  let importedCharacter=null,importedCharacterUrl=null,gltfLoaderPromise=null;
+  async function loadMotionCharacter(file){
     if(!file)return;
     const status=$("#motionCharacterStatus"),list=$("#motionCharacterBones");
     if(!/\.(glb|gltf)$/i.test(file.name)){status.textContent="Please choose a .glb or .gltf file.";return;}
     if(!pose3D&&!initPose3D()){status.textContent="3D preview is unavailable.";return;}
-    if(!window.THREE?.GLTFLoader){status.textContent="The 3D model loader did not load. Reload with an internet connection.";return;}
     status.textContent="Loading "+file.name+"…";list.textContent="Inspecting model skeleton…";
+    try{
+    if(!gltfLoaderPromise)gltfLoaderPromise=import("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js").then(m=>m.GLTFLoader);
+    const GLTFLoader=await gltfLoaderPromise;
     const url=URL.createObjectURL(file);
-    new THREE.GLTFLoader().load(url,gltf=>{
+    new GLTFLoader().load(url,gltf=>{
       if(importedCharacter){pose3D.scene.remove(importedCharacter);importedCharacter.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});}
       if(importedCharacterUrl)URL.revokeObjectURL(importedCharacterUrl);
       importedCharacter=gltf.scene;importedCharacterUrl=url;
@@ -667,6 +669,7 @@
       if(pose3D.head)pose3D.head.visible=false;pose3D.torso.visible=false;pose3D.bones.forEach(b=>b.visible=false);pose3D.joints.forEach(j=>j.visible=false);
       pose3D.renderer.render(pose3D.scene,pose3D.camera);
     },undefined,error=>{URL.revokeObjectURL(url);status.textContent="Could not load this model. Check that the GLB/GLTF file is valid and self-contained.";list.textContent=error?.message||"Model loading failed.";});
+    }catch(error){status.textContent="The model loader could not load. Check your internet connection and try again.";list.textContent=error?.message||"Loader unavailable.";}
   }
   function resizePose3D(){if(!pose3D)return;const c=$("#pose3DCanvas"),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);pose3D.renderer.setSize(w,h,false);pose3D.camera.aspect=w/h;pose3D.camera.updateProjectionMatrix();pose3D.renderer.render(pose3D.scene,pose3D.camera);}
   function renderPose3D(index){if(!pose3D||!poseSamples[index]?.landmarks)return;const T=pose3D.T,points=poseSamples[index].landmarks;const point=i=>{const p=points[i];return new T.Vector3((.5-p.x)*2.15,1.7-p.y*2.05,(p.z||0)*1.2);};pose3D.ids.forEach((id,i)=>pose3D.joints[i].position.copy(point(id)));pose3D.head.position.copy(point(0));pose3D.head.position.y+=.13;const shoulder=point(11).add(point(12)).multiplyScalar(.5),hip=point(23).add(point(24)).multiplyScalar(.5);pose3D.torso.position.copy(shoulder).add(hip).multiplyScalar(.5);pose3D.torso.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),shoulder.clone().sub(hip).normalize());pose3D.torso.scale.y=Math.max(.2,shoulder.distanceTo(hip));pose3D.edges.forEach(([from,to],i)=>{const start=point(from),end=point(to),delta=end.clone().sub(start),length=delta.length();pose3D.bones[i].position.copy(start).add(end).multiplyScalar(.5);pose3D.bones[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());pose3D.bones[i].scale.y=Math.max(.01,length);});pose3D.renderer.render(pose3D.scene,pose3D.camera);$("#pose3DStatus").textContent="3D pose · frame "+(index+1)+" of "+poseSamples.length;}
