@@ -48,5 +48,7 @@ Generation remains disabled. Do not connect the fal queue adapter until provider
 ## Cloud workspace foundation
 - `cloud/README.md` defines the proposed authenticated project/sync API, offline queue, revision-conflict behavior and private asset upload contract.
 - `storage/004_cloud_workspace.sql` defines owner-scoped projects, immutable JSON revisions, private asset metadata and an ordered sync event feed.
+- `storage/005_cloud_sync_safety.sql` adds per-device acknowledged cursors and idempotent mutation receipts to prevent duplicate writes after interrupted network requests.
+- `docs/CLOUD_SYNC_ARCHITECTURE.md` defines opt-in privacy boundaries, conflict handling, rollout gates and the two-device test plan.
 - This is schema/design scaffolding only. It has not been applied to PostgreSQL, is not mounted in the HTTP API, and does not create user accounts or cloud sync. The existing local browser workspace remains unchanged.
 - A production identity provider, verified token adapter, database host/connection, private object storage, migration runner, API handlers and real integration tests are still required. Do not expose database or identity-provider service keys to the browser.
