@@ -573,7 +573,7 @@
     $('[data-action="record-motion"]').disabled=false;$('[data-action="stop-motion"]').disabled=true;
   }
 
-  let poseLandmarker=null,poseLoop=0,poseLastSample=0,poseSamples=[],poseLibraryPromise=null,poseStartedAt=0;
+  let poseLandmarker=null,poseLoop=0,poseLastSample=0,poseSamples=[],poseLibraryPromise=null,poseStartedAt=0,poseReviewLoop=0,poseReviewIndex=0,poseReviewStarted=0,poseReviewPlaying=false;
   const POSE_CONNECTIONS=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]];
   async function loadPoseTracker(){
     if(poseLandmarker)return poseLandmarker;
@@ -592,6 +592,7 @@
     try{
       const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
       poseSamples=[];poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";
+      stopPoseReview();poseReviewIndex=0;$("#poseReviewSeek").disabled=true;$("#poseReviewStatus").textContent="Capturing new movement…";
       const tick=now=>{
         if(!poseLandmarker||!mediaStream)return;
         if(video.readyState>=2){
@@ -623,11 +624,56 @@
     $('[data-action="start-pose"]').disabled=!mediaStream;$('[data-action="stop-pose"]').disabled=true;
     if($("#poseStatus"))$("#poseStatus").textContent="Tracking stopped. "+poseSamples.length+" samples retained for export.";
     $('[data-action="export-pose"]').disabled=!poseSamples.length;
+    $('[data-action="play-pose"]').disabled=!poseSamples.length;
+    $('[data-action="pause-pose"]').disabled=true;
+    $('[data-action="stop-pose-review"]').disabled=!poseSamples.length;
+    $("#poseReviewSeek").disabled=!poseSamples.length;
+    if(poseSamples.length){poseReviewIndex=0;drawPoseReview(0);}
+  }
+
+  function drawPoseReview(index){
+    const canvas=$("#poseReviewCanvas");if(!canvas)return;
+    const ctx=canvas.getContext("2d"),width=canvas.width,height=canvas.height;
+    ctx.clearRect(0,0,width,height);ctx.fillStyle="#101522";ctx.fillRect(0,0,width,height);
+    const sample=poseSamples[index];if(!sample?.landmarks)return;
+    const points=sample.landmarks;ctx.lineWidth=5;ctx.lineCap="round";ctx.strokeStyle="#63f2dc";ctx.fillStyle="#ffdf75";
+    for(const [a,b] of POSE_CONNECTIONS){const p=points[a],q=points[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}}
+    for(const p of points){if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*width,p.y*height,7,0,Math.PI*2);ctx.fill();}}
+    $("#poseReviewSeek").value=poseSamples.length>1?Math.round(index/(poseSamples.length-1)*1000):0;
+    $("#poseReviewStatus").textContent="Frame "+(index+1)+" of "+poseSamples.length+" · "+((sample.tMs||0)/1000).toFixed(2)+" seconds";
+  }
+  function stopPoseReview(){
+    cancelAnimationFrame(poseReviewLoop);poseReviewLoop=0;poseReviewPlaying=false;
+    $('[data-action="play-pose"]').disabled=!poseSamples.length;
+    $('[data-action="pause-pose"]').disabled=true;
+    $('[data-action="stop-pose-review"]').disabled=!poseSamples.length;
+  }
+  function playPoseReview(){
+    if(!poseSamples.length){notify("Capture movement first.");return;}
+    if(poseReviewPlaying)return;
+    if(poseReviewIndex>=poseSamples.length-1)poseReviewIndex=0;
+    poseReviewPlaying=true;poseReviewStarted=performance.now()-(poseSamples[poseReviewIndex].tMs||0)/Number($("#poseReviewSpeed").value||1);
+    $('[data-action="play-pose"]').disabled=true;$('[data-action="pause-pose"]').disabled=false;$('[data-action="stop-pose-review"]').disabled=false;
+    const tick=now=>{
+      if(!poseReviewPlaying)return;
+      const elapsed=(now-poseReviewStarted)*Number($("#poseReviewSpeed").value||1);
+      while(poseReviewIndex<poseSamples.length-1&&(poseSamples[poseReviewIndex+1].tMs||0)<=elapsed)poseReviewIndex++;
+      drawPoseReview(poseReviewIndex);
+      if(poseReviewIndex>=poseSamples.length-1){stopPoseReview();return;}
+      poseReviewLoop=requestAnimationFrame(tick);
+    };
+    poseReviewLoop=requestAnimationFrame(tick);
+  }
+  function seekPoseReview(value){
+    if(!poseSamples.length)return;
+    poseReviewIndex=Math.max(0,Math.min(poseSamples.length-1,Math.round(Number(value)/1000*(poseSamples.length-1))));
+    if(poseReviewPlaying){stopPoseReview();playPoseReview();}else drawPoseReview(poseReviewIndex);
   }
   function exportPoseData(){
     if(!poseSamples.length){notify("Capture some pose samples first.");return;}
     const payload={format:"infinity-motion-pose-v1",createdAt:new Date().toISOString(),coordinateSystem:"MediaPipe normalized image coordinates; x/y normalized 0–1, z relative depth",sampleIntervalTargetMs:66,landmarkCount:33,source:"Single-person browser pose estimation",samples:poseSamples};
     exportText("infinity-motion-capture.json",JSON.stringify(payload,null,2));notify("Motion landmark JSON exported.");
+    drawPoseReview(poseReviewIndex);
   }
   function disableCamera(){
     stopPoseTracking();if(cameraRecorder&&cameraRecorder.state!=="inactive")stopMotion();
@@ -676,9 +722,14 @@
     if(action==="start-pose")startPoseTracking();
     if(action==="stop-pose")stopPoseTracking();
     if(action==="export-pose")exportPoseData();
+    if(action==="play-pose")playPoseReview();
+    if(action==="pause-pose")stopPoseReview();
+    if(action==="stop-pose-review"){stopPoseReview();poseReviewIndex=0;drawPoseReview(0);}
     if(action==="start-audio")startAudio();
     if(action==="stop-audio")stopAudio();
   });
+  $("#poseReviewSeek").addEventListener("input",event=>seekPoseReview(event.target.value));
+  $("#poseReviewSpeed").addEventListener("change",()=>{if(poseReviewPlaying){stopPoseReview();playPoseReview();}});
   window.addEventListener("hashchange",()=>showRoute(currentRoute()));
   $("#newProjectForm").addEventListener("submit",event=>{
     event.preventDefault();if(event.submitter?.value==="cancel"){ $("#newProjectDialog").close(); return; }const name=$("#newProjectName").value.trim();if(!name){notify("Add a production name first.");return;}
