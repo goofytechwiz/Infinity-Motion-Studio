@@ -677,7 +677,7 @@
     else if(asset.type.startsWith("video/")){preview=document.createElement("video");preview.src=asset.url;preview.controls=true;preview.playsInline=true;}
     else{preview=document.createElement("audio");preview.src=asset.url;preview.controls=true;}
     const name=document.createElement("b");name.textContent=asset.name;
-    const size=document.createElement("small");size.textContent=(asset.size/1024/1024).toFixed(2)+" MB · saved on this device";
+    const size=document.createElement("small");size.textContent=(asset.size/1024/1024).toFixed(2)+" MB · "+(asset.saved?"saved on this device":"saving to this device…");
     const actions=document.createElement("div");actions.className="asset-actions";
     const download=document.createElement("a");download.className="asset-download";download.href=asset.url;download.download=asset.name;download.textContent="Download";
     const remove=document.createElement("button");remove.type="button";remove.className="asset-remove";remove.dataset.assetDelete=asset.id;remove.textContent="Remove";remove.setAttribute("aria-label","Remove "+asset.name);
@@ -688,10 +688,10 @@
     const existing=sessionAssets.find(asset=>asset.id===id);
     if(existing)return existing;
     const url=URL.createObjectURL(file);
-    const asset={id,file,url,name:file.name,type:file.type||"application/octet-stream",size:file.size};
+    const asset={id,file,url,name:file.name,type:file.type||"application/octet-stream",size:file.size,saved:options.persist===false};
     sessionAssets.push(asset);window.infinityMotionSessionAssets=sessionAssets;renderAssetCard(asset);
     if(options.persist!==false){
-      storeMediaAsset(asset).then(()=>{updateStorageHealth();}).catch(()=>{notify("This file is available now, but this browser could not save it for future sessions. Download a separate copy.");});
+      storeMediaAsset(asset).then(()=>{asset.saved=true;const card=$("#assetGrid")?.querySelector('[data-asset-id="'+CSS.escape(asset.id)+'"]');const label=card?.querySelector("small");if(label)label.textContent=(asset.size/1024/1024).toFixed(2)+" MB · saved on this device";updateStorageHealth();}).catch(()=>{const card=$("#assetGrid")?.querySelector('[data-asset-id="'+CSS.escape(asset.id)+'"]');const label=card?.querySelector("small");if(label)label.textContent=(asset.size/1024/1024).toFixed(2)+" MB · session only — save failed";notify("This file is available now, but this browser could not save it for future sessions. Download a separate copy.");});
     }
     document.dispatchEvent(new CustomEvent("infinity:media-added",{detail:{id}}));
     if(!options.quiet)updateStorageHealth();
