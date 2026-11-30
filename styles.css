@@ -303,3 +303,7 @@
 
 /* Track-level editing controls */
 .timeline-track-controls{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.timeline-track-controls button{padding:4px 6px;border:1px solid rgba(255,255,255,.16);border-radius:7px;background:rgba(255,255,255,.05);color:inherit;font:inherit;font-size:10px;cursor:pointer}.timeline-track-controls button.is-active{border-color:rgba(91,207,255,.65);background:rgba(65,170,230,.18)}.timeline-track.is-track-locked .timeline-independent-clips{opacity:.45;pointer-events:none}.timeline-track.is-track-hidden .timeline-track-lane{filter:grayscale(.7)}@media(max-width:620px){.timeline-track-controls button{font-size:9px;padding:5px}}
+
+
+/* Configurable experimental export controls */
+.sequence-export-row{display:flex;flex-wrap:wrap;align-items:end;gap:10px}.sequence-export-row label{display:grid;gap:5px;font-size:12px;color:var(--muted)}.sequence-export-row select{min-width:130px;padding:9px 10px;border:1px solid rgba(255,255,255,.16);border-radius:9px;background:#111b2a;color:inherit}.sequence-export-row button:disabled{opacity:.45;cursor:not-allowed}.sequence-render-progress{display:flex;align-items:center;gap:10px;margin:9px 0}.sequence-render-progress progress{width:100%;height:9px;accent-color:#65d8ff}.sequence-render-progress span{min-width:42px;font-variant-numeric:tabular-nums;font-size:12px}@media(max-width:620px){.sequence-export-row{align-items:stretch}.sequence-export-row label{flex:1 1 42%}.sequence-export-row button{flex:1 1 42%}}
