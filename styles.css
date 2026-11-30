@@ -136,8 +136,9 @@
 
 /* Audio clip fade controls and actions */
 .timeline-independent-clip{grid-template-columns:minmax(170px,2fr) repeat(5,minmax(85px,1fr)) auto}
-.timeline-clip-actions{display:flex;gap:6px;align-items:center}
+.timeline-clip-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .timeline-clip-actions button{white-space:nowrap}
+.timeline-clip-actions button:nth-child(2),.timeline-clip-actions button:nth-child(3){border-color:rgba(112,203,255,.35)}
 @media(max-width:1100px){.timeline-independent-clip{grid-template-columns:repeat(3,minmax(0,1fr))}.timeline-independent-clip label:first-child{grid-column:1/-1}.timeline-clip-actions{grid-column:1/-1}}
 @media(max-width:520px){.timeline-independent-clip{grid-template-columns:1fr}.timeline-independent-clip label:first-child{grid-column:auto}.timeline-clip-actions{grid-column:auto}}
 
