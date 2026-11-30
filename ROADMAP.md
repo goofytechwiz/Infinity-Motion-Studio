@@ -16,7 +16,8 @@ This roadmap is the source of truth for the intended product direction. It disti
 - Static responsive web app hosted through GitHub Pages.
 - Installable PWA foundation: manifest, install guidance and service-worker shell cache.
 - Local browser project storage, storyboard/character planning and workspace JSON backup/restore.
-- Timeline & Shot Planner with CSV/EDL planning exports.
+- Timeline & Shot Planner with CSV/EDL planning exports and an early multitrack audio editor: independent dialogue/music/SFX clips, drag repositioning, edge resizing, decoded waveform previews, gain/fade controls, synchronized sequence preview and audio mix-sheet CSV export.
+- Basic scene transition preview approximations (fade/wipe); not frame-accurate compositing or final rendering.
 - Prompt planning and a multi-provider catalog concept.
 - A backend codebase and tests exist, but no production backend is connected to the public site.
 - No live account system, cloud project sync, provider generation, marketplace checkout, or native app-store packages are currently delivered.
