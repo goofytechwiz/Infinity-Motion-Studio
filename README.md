@@ -85,3 +85,7 @@ A deployed backend must expose GET /health over HTTPS and return JSON matching:
 A successful health test confirms reachability and the expected service identity only. It does not mean a provider is connected or generation is enabled. Provider credentials must be stored as server-side environment secrets. Do not commit keys to GitHub or paste them into the website.
 
 No backend has been deployed or connected by this change. No provider calls or paid jobs are made by the connection test.
+
+## Product roadmap
+
+See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundaries, security requirements and release gates for cloud sync, editing, AI integrations, collaboration, the Marketplace and device apps. Roadmap items are planned work, not claims of delivered functionality.
