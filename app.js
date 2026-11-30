@@ -591,7 +591,7 @@
     $('[data-action="start-pose"]').disabled=true;
     try{
       const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
-      poseSamples=[];poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";$('[data-action="export-pose"]').disabled=true;$('[data-action="export-bvh"]').disabled=true;
+      stopPose3D();poseSamples=[];poseReviewIndex=0;$("[data-action=build-3d-pose]").disabled=true;$("[data-action=play-3d-pose]").disabled=true;$("#pose3DStatus").textContent="Capturing a new take. Build the 3D preview when finished.";poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";$('[data-action="export-pose"]').disabled=true;$('[data-action="export-bvh"]').disabled=true;
       stopPoseReview();poseReviewIndex=0;$("#poseReviewSeek").disabled=true;$("#poseReviewStatus").textContent="Capturing new movement…";
       const tick=now=>{
         if(!poseLandmarker||!mediaStream)return;
@@ -628,7 +628,7 @@
     $('[data-action="pause-pose"]').disabled=true;
     $('[data-action="stop-pose-review"]').disabled=!poseSamples.length;
     $("#poseReviewSeek").disabled=!poseSamples.length;
-    if(poseSamples.length){poseReviewIndex=0;drawPoseReview(0);}
+    if(poseSamples.length){poseReviewIndex=0;drawPoseReview(0);$("[data-action=build-3d-pose]").disabled=false;if(pose3D)renderPose3D(0);}
   }
 
   function drawPoseReview(index){
@@ -642,6 +642,13 @@
     $("#poseReviewSeek").value=poseSamples.length>1?Math.round(index/(poseSamples.length-1)*1000):0;
     $("#poseReviewStatus").textContent="Frame "+(index+1)+" of "+poseSamples.length+" · "+((sample.tMs||0)/1000).toFixed(2)+" seconds";
   }
+  let pose3D=null,pose3DPlaying=false,pose3DLoop=0;
+  function initPose3D(){const canvas=$("#pose3DCanvas");if(!canvas)return false;if(pose3D)return true;if(!window.THREE){$("#pose3DStatus").textContent="3D engine did not load. Check your connection and reload.";return false;}try{const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x101923);const camera=new T.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.25,4.8);camera.lookAt(0,.95,0);const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));scene.add(new T.HemisphereLight(0xbcefff,0x17212c,2));const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(2,4,3);scene.add(key);const rim=new T.PointLight(0x36d8ed,24,8);rim.position.set(-2,2,1);scene.add(rim);scene.add(new T.GridHelper(8,24,0x31505b,0x203540));const mat=new T.MeshStandardMaterial({color:0x58d9df,metalness:.3,roughness:.4}),jointMat=new T.MeshStandardMaterial({color:0xffc878,roughness:.4});const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,0],[12,0]];const bones=edges.map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.035,.045,1,10),mat);scene.add(m);return m;});const ids=[0,11,12,13,14,15,16,23,24,25,26,27,28],joints=ids.map(()=>{const m=new T.Mesh(new T.SphereGeometry(.065,12,10),jointMat);scene.add(m);return m;});const head=new T.Mesh(new T.SphereGeometry(.13,18,14),new T.MeshStandardMaterial({color:0xe8f2f2}));scene.add(head);const torso=new T.Mesh(new T.CylinderGeometry(.15,.2,.55,14),mat);scene.add(torso);pose3D={T,scene,camera,renderer,bones,joints,ids,head,torso,edges};resizePose3D();window.addEventListener("resize",resizePose3D);$("#pose3DStatus").textContent="3D preview ready.";return true;}catch(error){$("#pose3DStatus").textContent="3D preview unavailable: "+(error.message||"WebGL could not start.");return false;}}
+  function resizePose3D(){if(!pose3D)return;const c=$("#pose3DCanvas"),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);pose3D.renderer.setSize(w,h,false);pose3D.camera.aspect=w/h;pose3D.camera.updateProjectionMatrix();pose3D.renderer.render(pose3D.scene,pose3D.camera);}
+  function renderPose3D(index){if(!pose3D||!poseSamples[index]?.landmarks)return;const T=pose3D.T,points=poseSamples[index].landmarks;const point=i=>{const p=points[i];return new T.Vector3((.5-p.x)*2.15,1.7-p.y*2.05,(p.z||0)*1.2);};pose3D.ids.forEach((id,i)=>pose3D.joints[i].position.copy(point(id)));pose3D.head.position.copy(point(0));pose3D.head.position.y+=.13;const shoulder=point(11).add(point(12)).multiplyScalar(.5),hip=point(23).add(point(24)).multiplyScalar(.5);pose3D.torso.position.copy(shoulder).add(hip).multiplyScalar(.5);pose3D.torso.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),shoulder.clone().sub(hip).normalize());pose3D.torso.scale.y=Math.max(.2,shoulder.distanceTo(hip));pose3D.edges.forEach(([from,to],i)=>{const start=point(from),end=point(to),delta=end.clone().sub(start),length=delta.length();pose3D.bones[i].position.copy(start).add(end).multiplyScalar(.5);pose3D.bones[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());pose3D.bones[i].scale.y=Math.max(.01,length);});pose3D.renderer.render(pose3D.scene,pose3D.camera);$("#pose3DStatus").textContent="3D pose · frame "+(index+1)+" of "+poseSamples.length;}
+  function buildPose3D(){if(!poseSamples.length){notify("Capture movement first.");return;}if(!initPose3D())return;renderPose3D(poseReviewIndex||0);$("[data-action=play-3d-pose]").disabled=poseSamples.length<2;$("[data-action=reset-3d-pose]").disabled=false;notify("3D preview built.");}
+  function stopPose3D(){pose3DPlaying=false;cancelAnimationFrame(pose3DLoop);pose3DLoop=0;}
+  function playPose3D(){if(!poseSamples.length||!initPose3D())return;stopPose3D();pose3DPlaying=true;const startIndex=poseReviewIndex||0,startTime=performance.now(),startMs=poseSamples[startIndex]?.tMs||0,speed=Number($("#poseReviewSpeed").value||1);const tick=now=>{if(!pose3DPlaying)return;const target=startMs+(now-startTime)*speed;let index=startIndex;while(index<poseSamples.length-1&&(poseSamples[index+1].tMs||0)<=target)index++;poseReviewIndex=index;renderPose3D(index);if(index>=poseSamples.length-1){stopPose3D();return;}pose3DLoop=requestAnimationFrame(tick);};pose3DLoop=requestAnimationFrame(tick);}
   function stopPoseReview(){
     cancelAnimationFrame(poseReviewLoop);poseReviewLoop=0;poseReviewPlaying=false;
     $('[data-action="play-pose"]').disabled=!poseSamples.length;
@@ -833,6 +840,9 @@
     if(action==="export-pose")exportPoseData();
     if(action==="export-bvh")exportBVH();
     if(action==="export-retarget-profile")exportRetargetProfile();
+    if(action==="build-3d-pose")buildPose3D();
+    if(action==="play-3d-pose")playPose3D();
+    if(action==="reset-3d-pose"){stopPose3D();if(pose3D){pose3D.camera.position.set(0,1.25,4.8);pose3D.camera.lookAt(0,.95,0);resizePose3D();}}
     if(action==="play-pose")playPoseReview();
     if(action==="pause-pose")stopPoseReview();
     if(action==="stop-pose-review"){stopPoseReview();poseReviewIndex=0;drawPoseReview(0);}
