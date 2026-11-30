@@ -92,3 +92,11 @@
 
 /* Multi-lane scene planning */
 .timeline-track-stack{display:grid;gap:10px;margin:14px 0 22px;overflow-x:auto}.timeline-track{display:grid;grid-template-columns:132px minmax(520px,1fr);gap:10px;align-items:stretch}.timeline-track-label{display:flex;flex-direction:column;justify-content:center;padding:12px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(255,255,255,.035)}.timeline-track-label b{font-size:11px;letter-spacing:.14em}.timeline-track-label small,.timeline-track-clip small{font-size:11px;opacity:.68;line-height:1.4}.timeline-track-lane{display:flex;gap:5px;min-height:76px;padding:5px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:rgba(0,0,0,.12)}.timeline-track-clip{min-width:88px;display:flex;flex-direction:column;justify-content:center;gap:5px;overflow:hidden;padding:9px;border:1px solid rgba(105,207,255,.28);border-radius:8px;background:linear-gradient(135deg,rgba(75,170,220,.17),rgba(151,111,230,.12))}.timeline-track-clip b,.timeline-track-clip small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.timeline-scene-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.timeline-scene-actions button{padding:7px 11px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:rgba(255,255,255,.045);color:inherit;font:inherit;font-size:12px;cursor:pointer}.timeline-scene-actions button:disabled{opacity:.35;cursor:not-allowed}@media(max-width:620px){.timeline-track{grid-template-columns:100px minmax(420px,1fr)}.timeline-track-label{padding:8px}}
+
+
+/* Session media assignment in the scene timeline */
+.timeline-media-preview{grid-column:1/-1;display:grid;gap:7px;padding:10px;border:1px solid rgba(105,207,255,.22);border-radius:9px;background:rgba(0,0,0,.16)}
+.timeline-media-preview img,.timeline-media-preview video{display:block;width:100%;max-height:240px;object-fit:contain;background:#080f14;border-radius:7px}
+.timeline-media-preview audio{width:100%;margin:0}
+.timeline-media-preview small,.timeline-media-missing{font-size:9px;color:#9db4bd;line-height:1.5}
+.timeline-media-missing{grid-column:1/-1;padding:10px;border:1px dashed rgba(255,255,255,.16);border-radius:8px}
