@@ -160,3 +160,8 @@ Video Studio includes editable quick-note presets for fog, sparks/embers, rain, 
 - Video overlay clips now include editable zoom, horizontal/vertical positioning, and rotation controls alongside framing, opacity, fades, color adjustments, and blend modes.
 - Transform values are saved with each production's timeline clip and applied in the browser sequence preview and experimental WebM preview renderer.
 - These are clip-level 2D transforms; they are not keyframed, tracked, or a substitute for a full compositing/NLE engine.
+
+## Experimental video keyframe animation
+- Video overlay clips can store time-based keyframes for zoom, horizontal/vertical position, rotation and opacity. Add a keyframe at a chosen clip-local time using the clip's current transform values; duplicate timestamps are replaced.
+- Values interpolate linearly between keyframes and are applied in the sequence preview and experimental WebM renderer. Before the first keyframe and after the last, the nearest keyframe value is held.
+- Keyframes are per clip and saved in the local production data. This is an experimental transform/opacity animation system, not a full keyframe graph, audio automation engine, motion tracking system or frame-accurate NLE.
