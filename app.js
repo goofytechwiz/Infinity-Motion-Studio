@@ -9,6 +9,8 @@
   let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
   let toastHandle = null;
   const sessionAssets = [];
+  const videoFrameFiles={start:null,end:null};
+  const videoFrameUrls={start:null,end:null};
   let backupImportMode = "replace";
 
   function loadProjects(){
@@ -380,6 +382,8 @@
       "DURATION: "+(modelDuration?modelDuration+" seconds (model setting)":val("duration")),"FRAME RATE: "+val("fps"),"CAMERA MOVEMENT: "+val("move"),"SHOT SIZE: "+val("shot"),
       "LENS & FOCUS: "+val("lens"),"LIGHTING: "+val("lighting"),"SOUND & DIALOGUE: "+val("sound"),"CONTINUITY & AVOID: "+val("continuity"),
       "MOTION STANDARD: Physically plausible movement, stable anatomy and object geometry, consistent identity and wardrobe, natural weight and momentum, coherent screen direction, no sudden unexplained cuts or camera changes.",
+      ...(videoFrameFiles.start?["START FRAME REFERENCE: "+videoFrameFiles.start.name+" (selected locally; attach this image manually in the chosen provider)"]:[]),
+      ...(videoFrameFiles.end?["END FRAME REFERENCE: "+videoFrameFiles.end.name+" (selected locally; attach this image manually in the chosen provider)"]:[]),
       ...(identity?["SELECTED CHARACTER IDENTITY — PRESERVE THESE DETAILS:\\n"+identity]:[])
     ];
     const prompt=lines.join("\n");
@@ -388,6 +392,16 @@
     project[key]=project[key]||[];project[key].unshift(record);saveProjects();
     $(type==="image"?"#imagePromptOutput":"#videoPromptOutput").value=prompt;
     renderPromptHistory(type);notify((type==="image"?"Image":"Video")+" direction saved to this production.");
+  }
+  function setVideoFrameReference(which,file){
+    if(!file)return;
+    if(!file.type.startsWith("image/")){notify("Choose an image file for the video frame reference.");return;}
+    if(videoFrameUrls[which])URL.revokeObjectURL(videoFrameUrls[which]);
+    videoFrameFiles[which]=file;videoFrameUrls[which]=URL.createObjectURL(file);
+    const preview=$("#video"+(which==="start"?"Start":"End")+"Preview");
+    if(preview){preview.src=videoFrameUrls[which];preview.hidden=false;}
+    const name=$("#video"+(which==="start"?"Start":"End")+"Name");
+    if(name)name.textContent=file.name+" · local reference only";
   }
   function renderPromptHistory(type){
     const project=projects.find(p=>p.id===$(type==="image"?"#imageProject":"#videoProject").value);
@@ -1034,6 +1048,8 @@
   $("#imageEngine").addEventListener("change",()=>renderModelControls("image"));
   $("#videoEngine").addEventListener("change",()=>renderModelControls("video"));
   $("#videoProject").addEventListener("change",()=>{renderCharacterSelects();renderPromptHistory("video");});
+  $("#videoStartFrame")?.addEventListener("change",event=>setVideoFrameReference("start",event.target.files?.[0]));
+  $("#videoEndFrame")?.addEventListener("change",event=>setVideoFrameReference("end",event.target.files?.[0]));
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
   $("#projectSearch").addEventListener("input",renderProjects);
@@ -1042,6 +1058,6 @@
     [...event.target.files].forEach(file=>{if(file.size>100*1024*1024){notify(file.name+" is larger than 100 MB and was skipped.");return;}addAsset(file);});
     if(event.target.files.length)notify("Media imported for this session. You can now assign files to timeline scenes.");
   });
-  window.addEventListener("beforeunload",()=>{if(mediaStream)mediaStream.getTracks().forEach(track=>track.stop());sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));});
+  window.addEventListener("beforeunload",()=>{if(mediaStream)mediaStream.getTracks().forEach(track=>track.stop());sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));Object.values(videoFrameUrls).forEach(url=>{if(url)URL.revokeObjectURL(url);});});
   renderProjects();renderProjectSelects();showRoute(currentRoute());
 })();
