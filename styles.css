@@ -191,3 +191,13 @@
 .picture-clip-duration button:disabled{opacity:.35;cursor:not-allowed}
 .picture-clip-duration button:focus-visible{outline:2px solid #8de8ff;outline-offset:2px}
 @media(max-width:700px){.picture-clip-duration button{width:32px;height:32px;min-width:32px}.picture-clip-duration{gap:6px}}
+
+
+/* Independent video overlay timeline lanes (editing foundation) */
+.timeline-video-lane{position:relative;min-height:72px;overflow:visible;touch-action:pan-y}
+.video-track-clip{display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 10px;border:1px solid rgba(120,210,255,.45);border-radius:8px;background:linear-gradient(120deg,rgba(34,111,155,.92),rgba(93,78,166,.9));box-shadow:0 5px 16px rgba(0,0,0,.2);overflow:hidden;user-select:none}
+.video-track-clip b,.video-track-clip small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.video-independent-clip{grid-template-columns:repeat(3,minmax(0,1fr))}
+.video-independent-clip label:first-child{grid-column:1/-1}
+@media(max-width:1100px){.video-independent-clip{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.video-independent-clip{grid-template-columns:1fr}.video-independent-clip label:first-child{grid-column:auto}}
