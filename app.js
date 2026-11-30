@@ -81,8 +81,10 @@
     const type=document.createElement("div");type.className="project-type";type.textContent=project.type||"Production";
     const title=document.createElement("h3");title.textContent=project.name;
     const date=document.createElement("p");date.textContent="Updated "+new Date(project.created).toLocaleDateString();
+    const actions=document.createElement("div");actions.className="project-card-actions";
     const open=document.createElement("button");open.className="project-open";open.type="button";open.textContent="Open production ↗";open.addEventListener("click",()=>{ $("#briefProject").value=project.id; navigate("create"); });
-    article.append(type,title,date,open);return article;
+    const dossier=document.createElement("button");dossier.className="project-export";dossier.type="button";dossier.textContent="Export production dossier";dossier.addEventListener("click",()=>exportProductionDossier(project.id));
+    actions.append(open,dossier);article.append(type,title,date,actions);return article;
   }
   function renderProjects(){
     const home=$("#homeProjects"),all=$("#allProjects");if(!home||!all)return;
@@ -414,6 +416,98 @@
     const content=(p.scenes||[]).map((s,i)=>"SCENE "+(i+1)+": "+s.title+"\nLocation: "+s.location+"\nMood: "+s.mood+"\n"+s.action).join("\n\n");
     exportText((p.name||"production").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-scenes.txt",content||"No scenes added yet.");
   }
+  function buildProductionDossier(project){
+    const brief=project.brief||{};
+    const scenes=Array.isArray(project.scenes)?project.scenes:[];
+    const cast=Array.isArray(project.characters)?project.characters:[];
+    const imagePrompts=Array.isArray(project.imagePrompts)?project.imagePrompts:[];
+    const videoPrompts=Array.isArray(project.videoPrompts)?project.videoPrompts:[];
+    const lines=[
+      "# "+(project.name||"Untitled production"),
+      "",
+      "**INFINITY MOTION STUDIO · PRODUCTION DOSSIER**",
+      "",
+      "- Format: "+(brief.format||project.type||"Not specified"),
+      "- Frame shape: "+(brief.ratio||"Not specified"),
+      "- Created: "+(project.created?new Date(project.created).toLocaleString():"Unknown"),
+      "- Exported: "+new Date().toLocaleString(),
+      "",
+      "## Creative brief",
+      "",
+      "### Core idea",
+      brief.concept||"Not written yet.",
+      "",
+      "### Visual world",
+      brief.visual||"Not written yet.",
+      "",
+      "### Story notes",
+      brief.notes||"Not written yet.",
+      "",
+      "## Storyboard / scene plan",
+      ""
+    ];
+    if(scenes.length) scenes.forEach((scene,index)=>lines.push(
+      "### Scene "+String(index+1).padStart(2,"0")+" — "+(scene.title||"Untitled scene"),
+      "",
+      "- Location: "+(scene.location||"TBD"),
+      "- Mood: "+(scene.mood||"TBD"),
+      "",
+      scene.action||"No action notes yet.",
+      ""
+    ));
+    else lines.push("No scenes have been added yet.","");
+    lines.push("## Character bible","");
+    if(cast.length) cast.forEach(character=>lines.push("### "+(character.name||"Unnamed character"),"",buildCharacterBible(character,project),""));
+    else lines.push("No characters have been added yet.","");
+    lines.push("## Image direction archive","");
+    if(imagePrompts.length) imagePrompts.forEach((item,index)=>lines.push("### Image direction "+(index+1)+" — "+(item.title||"Untitled"),"",item.prompt||"",""));
+    else lines.push("No image directions saved yet.","");
+    lines.push("## Video direction archive","");
+    if(videoPrompts.length) videoPrompts.forEach((item,index)=>lines.push("### Video direction "+(index+1)+" — "+(item.title||"Untitled"),"",item.prompt||"",""));
+    else lines.push("No video directions saved yet.","");
+    lines.push("## Production readiness check","");
+    lines.push("- [ "+(brief.concept?"x":" ")+" ] Creative concept written");
+    lines.push("- [ "+(scenes.length?"x":" ")+" ] Scene plan started ("+scenes.length+" scenes)");
+    lines.push("- [ "+(cast.length?"x":" ")+" ] Character bible started ("+cast.length+" characters)");
+    lines.push("- [ "+(imagePrompts.length?"x":" ")+" ] Image directions saved ("+imagePrompts.length+")");
+    lines.push("- [ "+(videoPrompts.length?"x":" ")+" ] Video directions saved ("+videoPrompts.length+")");
+    lines.push("- [ ] Shot timing and edit timeline reviewed");
+    lines.push("- [ ] Voice, music and sound effects recorded or sourced");
+    lines.push("- [ ] Rights, releases and final export settings checked");
+    lines.push("","---","This dossier gathers the information currently saved in this browser. It does not include the original uploaded media files.");
+    return lines.join("\n");
+  }
+  function exportProductionDossier(projectId){
+    const project=projects.find(item=>item.id===projectId);
+    if(!project){notify("Production not found.");return;}
+    const filename=(project.name||"production").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase()||"production";
+    exportText(filename+"-production-dossier.md",buildProductionDossier(project));
+    notify("Production dossier exported.");
+  }
+  function importWorkspaceBackup(file){
+    if(!file)return;
+    if(file.size>10*1024*1024){notify("Backup is larger than 10 MB.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const backup=JSON.parse(String(reader.result||""));
+        if(backup?.app!=="Infinity Motion Studio"||!Array.isArray(backup.projects))throw new Error("This is not a valid Infinity Motion Studio backup.");
+        if(backup.projects.length>500)throw new Error("The backup contains too many productions.");
+        const valid=backup.projects.every(project=>project&&typeof project==="object"&&!Array.isArray(project)&&typeof project.id==="string"&&typeof project.name==="string"&&project.name.length<=180);
+        if(!valid)throw new Error("One or more production records are invalid.");
+        if(!window.confirm("Restore this backup and replace the productions currently saved in this browser? Export your current backup first if you want to keep it."))return;
+        const previous=projects;
+        projects=backup.projects;
+        if(!saveProjects()){projects=previous;return;}
+        renderProjects();renderProjectSelects();renderScenes();renderCharacters();
+        notify("Workspace backup restored.");
+      }catch(error){notify(error.message||"Could not read this backup.");}
+      finally{$("#backupImportInput").value="";}
+    };
+    reader.onerror=()=>{notify("Could not read the selected backup.");$("#backupImportInput").value="";};
+    reader.readAsText(file);
+  }
+
   function exportBackup(){
     const data={app:"Infinity Motion Studio",version:1,exportedAt:new Date().toISOString(),projects};
     exportText("infinity-motion-studio-backup.json",JSON.stringify(data,null,2));notify("Workspace backup exported.");
@@ -485,6 +579,7 @@
     if(action==="export-image-prompt")exportCurrentPrompt("image");
     if(action==="export-video-prompt")exportCurrentPrompt("video");
     if(action==="export-backup")exportBackup();
+    if(action==="import-backup")$("#backupImportInput").click();
     if(action==="enable-camera")enableCamera();
     if(action==="record-motion")recordMotion();
     if(action==="stop-motion")stopMotion();
@@ -523,6 +618,7 @@
   $("#storyProject").addEventListener("change",renderScenes);
   $("#characterProject").addEventListener("change",renderCharacters);
   $("#projectSearch").addEventListener("input",renderProjects);
+  $("#backupImportInput").addEventListener("change",event=>importWorkspaceBackup(event.target.files?.[0]));
   $("#assetInput").addEventListener("change",event=>{
     [...event.target.files].forEach(file=>{if(file.size>100*1024*1024){notify(file.name+" is larger than 100 MB and was skipped.");return;}addAsset(file);});
     if(event.target.files.length)notify("Media preview added. Files remain local to this session.");
