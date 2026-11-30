@@ -36,4 +36,5 @@
   document.addEventListener("change",event=>{if(event.target.id==="timelineProject")render();});
   document.addEventListener("click",event=>{const button=event.target.closest("[data-timeline-export]");if(!button)return;if(button.dataset.timelineExport==="csv")exportCsv();if(button.dataset.timelineExport==="edl")exportEdl();});
   window.addEventListener("storage",event=>{if(event.key===STORE)render();});
+  if(location.hash==="#timeline")window.renderInfinityTimeline();
 })();
