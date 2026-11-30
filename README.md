@@ -91,9 +91,12 @@ No backend has been deployed or connected by this change. No provider calls or p
 See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundaries, security requirements and release gates for cloud sync, editing, AI integrations, collaboration, the Marketplace and device apps. Roadmap items are planned work, not claims of delivered functionality.
 
 
-## Timeline media handoff (session-based)
+## Timeline editor foundation (session-based media)
 
-- Import image, video and audio files in Media Library, then assign an imported file to an individual scene in Timeline & Shot Planner.
-- Assigned image/video/audio can be previewed in the scene card during the current browser session.
-- Scene metadata remembers the assigned filename and matching file signature. After a page reload, re-import the same file in Media Library to restore its preview; the binary itself is not stored in the project backup or uploaded.
-- This is a media-to-scene reference and preview workflow, not yet a true draggable multi-track editor, clip trimmer, renderer or final export engine.
+- Import image, video and audio files in Media Library, then assign visual media to scenes and independent audio files to dialogue, music or sound-effects lanes.
+- Audio clips have independent timeline start, duration, source IN, gain, fade IN and fade OUT controls. Clips can be duplicated or removed.
+- Sequence preview synchronizes independent audio clips against the scene sequence, supports overlapping audio, seek/pause/resume, and applies clip fade envelopes during playback.
+- Scene transition selections have basic preview effects. These are preview approximations, not frame-accurate compositing transitions.
+- Export the audio lane plan as an audio mix-sheet CSV for handoff to a dedicated audio workstation. Shot-list CSV and picture EDL remain available.
+- Media files remain session-local browser assets. Project metadata can retain clip references, but uploaded media binaries are not included in workspace backups or uploaded to a server. Re-import media after a page reload to preview it again.
+- This is an early multitrack editing foundation. It does not yet provide draggable clip manipulation, waveform display, frame-accurate audio mixing, crossfades between source clips, proxy media, or final video rendering/export.
