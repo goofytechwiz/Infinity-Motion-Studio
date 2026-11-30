@@ -148,3 +148,8 @@ Each picture-track scene clip includes touch-friendly minus/plus controls to adj
 ## Expanded camera and visual-effects direction
 
 Video Studio's shot brief now includes camera rig, camera height/angle, focus behavior, movement pace, color treatment and VFX/atmosphere notes. These fields are saved into the generated shot direction for use in a provider or production handoff. They are creative planning controls, not a real-time camera simulator or an effect renderer.
+
+
+### VFX direction quick presets
+
+Video Studio includes editable quick-note presets for fog, sparks/embers, rain, magical energy, creature reveals and debris. Selecting a preset appends the direction to the VFX notes field; creators can edit it before building the shot prompt. These are prompt-writing helpers and do not render visual effects in the browser.
