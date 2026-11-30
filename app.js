@@ -552,7 +552,7 @@
     try{
       mediaStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
       const video=$("#motionPreview");video.srcObject=mediaStream;await video.play();
-      $('[data-action="record-motion"]').disabled=false;$("#motionStatus").textContent="Camera enabled. Ready to record.";
+      $('[data-action="record-motion"]').disabled=false;$("#motionStatus").textContent="Camera enabled. Ready to record.";$("[data-action=\\"disable-camera\\"]").disabled=false;$("[data-action=\\"start-pose\\"]").disabled=false;
     }catch(error){$("#motionStatus").textContent="Camera unavailable or permission denied. Check browser permissions and try again.";notify("Could not access the camera.");}
   }
   function recordMotion(){
@@ -571,6 +571,70 @@
   function stopMotion(){
     if(cameraRecorder&&cameraRecorder.state!=="inactive")cameraRecorder.stop();
     $('[data-action="record-motion"]').disabled=false;$('[data-action="stop-motion"]').disabled=true;
+  }
+
+  let poseLandmarker=null,poseLoop=0,poseLastSample=0,poseSamples=[],poseLibraryPromise=null;
+  const POSE_CONNECTIONS=[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,8],[9,10],[11,12],[11,13],[13,15],[15,17],[15,19],[15,21],[17,19],[12,14],[14,16],[16,18],[16,20],[16,22],[18,20],[11,23],[12,24],[23,24],[23,25],[25,27],[27,29],[29,31],[27,31],[24,26],[26,28],[28,30],[30,32],[28,32]];
+  async function loadPoseTracker(){
+    if(poseLandmarker)return poseLandmarker;
+    if(!poseLibraryPromise)poseLibraryPromise=(async()=>{
+      const vision=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+      const fileset=await vision.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+      poseLandmarker=await vision.PoseLandmarker.createFromOptions(fileset,{baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",delegate:"GPU"},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.5});
+      return poseLandmarker;
+    })().catch(error=>{poseLibraryPromise=null;throw error;});
+    return poseLibraryPromise;
+  }
+  async function startPoseTracking(){
+    if(!mediaStream){notify("Enable the camera first.");return;}
+    const status=$("#poseStatus");status.textContent="Loading pose model… first use may take a moment.";
+    $('[data-action="start-pose"]').disabled=true;
+    try{
+      const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
+      poseSamples=[];poseLastSample=0;$("#poseCount").textContent="0 pose samples captured.";
+      const tick=now=>{
+        if(!poseLandmarker||!mediaStream)return;
+        if(video.readyState>=2){
+          const width=video.videoWidth||640,height=video.videoHeight||480;
+          if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
+          const result=tracker.detectForVideo(video,now);ctx.clearRect(0,0,width,height);
+          const landmarks=result.landmarks?.[0];
+          if(landmarks){
+            ctx.lineWidth=Math.max(2,width/320);ctx.strokeStyle="#63f2dc";ctx.fillStyle="#ffdf75";
+            for(const [a,b] of POSE_CONNECTIONS){const p=landmarks[a],q=landmarks[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}}
+            for(const p of landmarks){if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*width,p.y*height,Math.max(3,width/180),0,Math.PI*2);ctx.fill();}}
+            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";}
+            status.textContent="Tracking body landmarks live. Keep your full body in frame.";
+          }else status.textContent="Looking for a body… step back so your full body is visible.";
+        }
+        poseLoop=requestAnimationFrame(tick);
+      };
+      cancelAnimationFrame(poseLoop);poseLoop=requestAnimationFrame(tick);
+      $('[data-action="stop-pose"]').disabled=false;status.textContent="Pose tracking started.";
+    }catch(error){
+      $('[data-action="start-pose"]').disabled=false;
+      status.textContent="Pose model could not load. Check your internet connection and try again.";
+      notify("Could not start pose tracking.");
+    }
+  }
+  function stopPoseTracking(){
+    cancelAnimationFrame(poseLoop);poseLoop=0;
+    const canvas=$("#poseOverlay");if(canvas)canvas.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
+    $('[data-action="start-pose"]').disabled=!mediaStream;$('[data-action="stop-pose"]').disabled=true;
+    if($("#poseStatus"))$("#poseStatus").textContent="Tracking stopped. "+poseSamples.length+" samples retained for export.";
+    $('[data-action="export-pose"]').disabled=!poseSamples.length;
+  }
+  function exportPoseData(){
+    if(!poseSamples.length){notify("Capture some pose samples first.");return;}
+    const payload={format:"infinity-motion-pose-v1",createdAt:new Date().toISOString(),coordinateSystem:"MediaPipe normalized image coordinates; x/y normalized 0–1, z relative depth",sampleIntervalTargetMs:66,landmarkCount:33,source:"Single-person browser pose estimation",samples:poseSamples};
+    exportText("infinity-motion-capture.json",JSON.stringify(payload,null,2));notify("Motion landmark JSON exported.");
+  }
+  function disableCamera(){
+    stopPoseTracking();if(cameraRecorder&&cameraRecorder.state!=="inactive")stopMotion();
+    mediaStream?.getTracks().forEach(track=>track.stop());mediaStream=null;
+    const video=$("#motionPreview");if(video)video.srcObject=null;
+    $('[data-action="record-motion"]').disabled=true;$('[data-action="disable-camera"]').disabled=true;
+    $('[data-action="start-pose"]').disabled=true;$("#motionStatus").textContent="Camera is off.";
   }
   async function startAudio(){
     try{
@@ -608,6 +672,10 @@
     if(action==="enable-camera")enableCamera();
     if(action==="record-motion")recordMotion();
     if(action==="stop-motion")stopMotion();
+    if(action==="disable-camera")disableCamera();
+    if(action==="start-pose")startPoseTracking();
+    if(action==="stop-pose")stopPoseTracking();
+    if(action==="export-pose")exportPoseData();
     if(action==="start-audio")startAudio();
     if(action==="stop-audio")stopAudio();
   });
