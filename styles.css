@@ -144,12 +144,18 @@
 /* Sequence transition preview overlays */
 .sequence-stage{position:relative;overflow:hidden}
 .sequence-transition-overlay{position:absolute;inset:0;z-index:5;pointer-events:none;background:#000}
-.sequence-transition-overlay.fade-to-black{animation:sequenceFadeOut .65s ease-in forwards}
-.sequence-transition-overlay.fade-from-black{animation:sequenceFadeIn .65s ease-out forwards}
-.sequence-transition-overlay.wipe-transition{animation:sequenceWipe .65s ease-in-out forwards}
+.sequence-transition-overlay.fade-to-black{background:#000;animation:sequenceFadeOut .8s ease-in forwards}
+.sequence-transition-overlay.fade-from-black{background:#000;animation:sequenceFadeIn .8s ease-out forwards}
+.sequence-transition-overlay.wipe-transition{background:#000;animation:sequenceWipe .8s ease-in-out forwards}
+.sequence-transition-overlay.dip-to-white{background:#fff;animation:sequenceDipWhite .8s ease-in-out forwards}
+.sequence-transition-overlay.iris-reveal{background:#000;animation:sequenceIris .8s ease-out forwards}
+.sequence-cross-dissolve>img,.sequence-cross-dissolve>video,.sequence-cross-dissolve>.sequence-placeholder{animation:sequenceCrossDissolve .75s ease-out both}
 @keyframes sequenceFadeOut{from{opacity:0}to{opacity:1}}
 @keyframes sequenceFadeIn{from{opacity:1}to{opacity:0}}
 @keyframes sequenceWipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes sequenceDipWhite{0%{opacity:0}45%{opacity:1}100%{opacity:0}}
+@keyframes sequenceIris{from{clip-path:circle(0 at 50% 50%)}to{clip-path:circle(75% at 50% 50%)}}
+@keyframes sequenceCrossDissolve{from{opacity:0}to{opacity:1}}
 
 /* Direct manipulation and audio waveform editor */
 .timeline-audio-lane{position:relative;min-height:68px;overflow:visible;touch-action:pan-y}
