@@ -40,7 +40,7 @@ This roadmap is the source of truth for the intended product direction. It disti
 - Add account deletion and data export workflows before public launch.
 
 ### 1.3 Cloud projects and sync
-- Create durable project, revision and asset metadata storage.
+- Create durable project, revision and asset metadata storage. Schema scaffolds 004 and 005 now define project revisions, private asset metadata, ordered sync events, device cursors and idempotent mutation receipts.
 - Upload large media directly to private object storage using short-lived signed URLs.
 - Use optimistic concurrency with revision numbers and explicit conflict resolution.
 - Autosave with visible save state, retry handling and recovery after interrupted connections.
