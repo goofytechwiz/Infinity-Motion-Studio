@@ -240,3 +240,5 @@
 .retarget-controls input,.retarget-controls select{width:100%;min-width:0}
 .retarget-controls .retarget-check{display:flex;align-items:center;gap:9px}
 .retarget-controls .retarget-check input{width:auto;accent-color:#63f2dc}
+
+.motion-3d-stage{position:relative;width:100%;height:360px;margin:15px 0;border:1px solid #36515d;border-radius:12px;overflow:hidden;background:#101923}.motion-3d-stage canvas{display:block;width:100%;height:100%;touch-action:pan-y}.motion-3d-overlay{position:absolute;left:12px;bottom:10px;padding:7px 10px;border:1px solid #42616b;border-radius:8px;background:#101923d9;color:#b8d2d9;font-size:9px;pointer-events:none}@media(max-width:760px){.motion-3d-stage{height:300px}}
