@@ -34,7 +34,7 @@
   function showRoute(route){
     $$(".screen").forEach(section=>section.classList.toggle("active",section.id==="screen-"+route));
     $$("[data-route]").forEach(link=>link.classList.toggle("active",link.dataset.route===route));
-    const names={home:"Overview",productions:"Productions",create:"Creation Lab","generator-hub":"AI Generator Hub","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
+    const names={timeline:"Timeline & Shot Planner",home:"Overview",productions:"Productions",create:"Creation Lab","generator-hub":"AI Generator Hub","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
     $("#currentSection").textContent=names[route]||"Overview";
     if(route==="productions")renderProjects();
     if(route==="timeline")window.renderInfinityTimeline?.();
