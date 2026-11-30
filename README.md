@@ -143,3 +143,8 @@ Each picture-track scene clip includes touch-friendly minus/plus controls to adj
 
 - Settings now reports the number of locally saved productions and the approximate size of project metadata stored in this browser.
 - This is an informational estimate, not a quota guarantee or cloud backup. Export a workspace backup regularly; source media remains outside the project JSON.
+
+
+## Expanded camera and visual-effects direction
+
+Video Studio's shot brief now includes camera rig, camera height/angle, focus behavior, movement pace, color treatment and VFX/atmosphere notes. These fields are saved into the generated shot direction for use in a provider or production handoff. They are creative planning controls, not a real-time camera simulator or an effect renderer.
