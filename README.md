@@ -89,3 +89,11 @@ No backend has been deployed or connected by this change. No provider calls or p
 ## Product roadmap
 
 See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundaries, security requirements and release gates for cloud sync, editing, AI integrations, collaboration, the Marketplace and device apps. Roadmap items are planned work, not claims of delivered functionality.
+
+
+## Timeline media handoff (session-based)
+
+- Import image, video and audio files in Media Library, then assign an imported file to an individual scene in Timeline & Shot Planner.
+- Assigned image/video/audio can be previewed in the scene card during the current browser session.
+- Scene metadata remembers the assigned filename and matching file signature. After a page reload, re-import the same file in Media Library to restore its preview; the binary itself is not stored in the project backup or uploaded.
+- This is a media-to-scene reference and preview workflow, not yet a true draggable multi-track editor, clip trimmer, renderer or final export engine.
