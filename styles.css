@@ -263,3 +263,16 @@
 #videoVfx{min-height:76px}
 
 .vfx-presets{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:-4px}.vfx-presets>span{width:100%;font-size:8px;letter-spacing:1.5px;color:var(--muted);font-weight:700}.vfx-presets button{border:1px solid #3b5661;background:#162832;color:#a9dbe0;border-radius:20px;padding:7px 10px;font-size:9px;cursor:pointer}.vfx-presets button:hover{border-color:var(--cyan);color:#efffff;background:#1d3a43}
+
+/* Production readiness checklist */
+.readiness-panel{margin:22px 0 26px;padding:22px}
+.readiness-select-label{display:grid;gap:8px;max-width:440px;margin:16px 0}
+.readiness-select-label select{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px}
+.readiness-meter{height:9px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:14px}
+.readiness-meter span{display:block;width:0;height:100%;background:linear-gradient(90deg,var(--cyan),var(--mint));border-radius:inherit;transition:width .2s ease}
+.readiness-percent{color:var(--muted);font-size:12px;margin:8px 0 14px}
+.readiness-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.readiness-item{display:flex;align-items:center;gap:10px;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);cursor:pointer}
+.readiness-item input{accent-color:var(--cyan);width:17px;height:17px;flex:0 0 auto}
+.readiness-item span{font-size:13px;color:var(--text)}
+@media(max-width:700px){.readiness-checklist{grid-template-columns:1fr}.readiness-panel{padding:16px}}
