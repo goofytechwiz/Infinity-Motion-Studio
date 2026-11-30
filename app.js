@@ -603,7 +603,7 @@
             ctx.lineWidth=Math.max(2,width/320);ctx.strokeStyle="#63f2dc";ctx.fillStyle="#ffdf75";
             for(const [a,b] of POSE_CONNECTIONS){const p=landmarks[a],q=landmarks[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}}
             for(const p of landmarks){if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*width,p.y*height,Math.max(3,width/180),0,Math.PI*2);ctx.fill();}}
-            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now-poseStartedAt),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";$("[data-action=\\\"export-pose\\\"]").disabled=false;}
+            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now-poseStartedAt),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";$('[data-action="export-pose"]').disabled=false;}
             status.textContent="Tracking body landmarks live. Keep your full body in frame.";
           }else status.textContent="Looking for a body… step back so your full body is visible.";
         }
