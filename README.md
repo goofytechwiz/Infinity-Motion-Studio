@@ -102,7 +102,7 @@ See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundarie
 - Export the audio lane plan as an audio mix-sheet CSV for handoff to a dedicated audio workstation. Shot-list CSV and picture EDL remain available.
 - Media files remain session-local browser assets. Project metadata can retain clip references, but uploaded media binaries are not included in workspace backups or uploaded to a server. Re-import media after a page reload to preview it again.
 - Audio clips support pointer dragging, edge resizing, keyboard movement/resizing (Left/Right; Shift + arrows; Alt for fine adjustment), and decoded waveform previews where Web Audio is available. These are early editing controls, not a frame-accurate professional NLE engine.
-- Still not available: independent overlapping video layers, frame-accurate audio mixing, crossfades between source clips, proxy media, compositing, or final video rendering/export.
+- Two independent video overlay lanes (Video Layer 1 and Video Layer 2) now have their own clip lists, media selection, timeline start, duration, source IN, opacity and framing controls. Clips can be duplicated or removed, and their lane positions can be nudged/resized with keyboard shortcuts. These are saved editing tracks; the current sequence preview does not yet composite these overlay lanes over the picture track.\n- Still not available: actual multi-layer video compositing in preview/export, frame-accurate audio mixing, crossfades between source clips, proxy media, or final video rendering/export.
 
 
 ### Picture timeline scene duration
