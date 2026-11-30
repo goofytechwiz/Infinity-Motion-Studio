@@ -182,3 +182,12 @@
 .picture-clip-reorder button:disabled{opacity:.28;cursor:not-allowed}
 .picture-clip-reorder button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(max-width:640px){.picture-clip-reorder button{width:30px;height:26px;min-height:26px}}
+
+
+/* Touch-friendly scene duration controls on the picture timeline */
+.picture-clip-duration{display:flex;align-items:center;justify-content:flex-start;gap:5px;margin-top:7px;position:relative;z-index:2}
+.picture-clip-duration small{font-variant-numeric:tabular-nums;min-width:34px;text-align:center;color:var(--muted,#b8c4d8);font-size:11px}
+.picture-clip-duration button{width:27px;height:27px;min-width:27px;border:1px solid rgba(140,220,255,.35);border-radius:8px;background:rgba(30,65,90,.75);color:inherit;font-size:17px;line-height:1;touch-action:manipulation;cursor:pointer}
+.picture-clip-duration button:disabled{opacity:.35;cursor:not-allowed}
+.picture-clip-duration button:focus-visible{outline:2px solid #8de8ff;outline-offset:2px}
+@media(max-width:700px){.picture-clip-duration button{width:32px;height:32px;min-width:32px}.picture-clip-duration{gap:6px}}
