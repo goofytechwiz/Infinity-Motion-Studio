@@ -3,7 +3,7 @@
   const $ = (selector, root=document) => root.querySelector(selector);
   const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
   const STORE = "infinity-motion-studio-fresh-v1";
-  const routes = ["home","productions","create","generator-hub","image-studio","video-studio","storyboard","characters","motion","sound","library","settings"];
+  const routes = ["home","productions","create","generator-hub","timeline","image-studio","video-studio","storyboard","characters","motion","sound","library","settings"];
   let projects = loadProjects();
   let mediaStream = null, cameraRecorder = null, audioRecorder = null;
   let cameraChunks = [], audioChunks = [], audioStarted = 0, timerHandle = null;
@@ -37,6 +37,7 @@
     const names={home:"Overview",productions:"Productions",create:"Creation Lab","generator-hub":"AI Generator Hub","image-studio":"Image Studio","video-studio":"Video Studio",storyboard:"Storyboards",characters:"Characters",motion:"Motion Capture",sound:"Audio & Voice",library:"Media Library",settings:"Settings"};
     $("#currentSection").textContent=names[route]||"Overview";
     if(route==="productions")renderProjects();
+    if(route==="timeline")window.renderInfinityTimeline?.();
     if(route==="create"||route==="image-studio"||route==="video-studio")renderProjectSelects();
     if(route==="image-studio")renderPromptHistory("image");
     if(route==="video-studio")renderPromptHistory("video");
