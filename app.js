@@ -81,10 +81,11 @@
     const type=document.createElement("div");type.className="project-type";type.textContent=project.type||"Production";
     const title=document.createElement("h3");title.textContent=project.name;
     const date=document.createElement("p");date.textContent="Updated "+new Date(project.created).toLocaleDateString();
+    const stats=document.createElement("p");stats.className="project-progress";const sceneCount=(project.scenes||[]).length,castCount=(project.characters||[]).length,promptCount=(project.imagePrompts||[]).length+(project.videoPrompts||[]).length;stats.textContent=sceneCount+" scenes · "+castCount+" characters · "+promptCount+" saved directions";
     const actions=document.createElement("div");actions.className="project-card-actions";
     const open=document.createElement("button");open.className="project-open";open.type="button";open.textContent="Open production ↗";open.addEventListener("click",()=>{ $("#briefProject").value=project.id; navigate("create"); });
     const dossier=document.createElement("button");dossier.className="project-export";dossier.type="button";dossier.textContent="Export production dossier";dossier.addEventListener("click",()=>exportProductionDossier(project.id));
-    actions.append(open,dossier);article.append(type,title,date,actions);return article;
+    actions.append(open,dossier);article.append(type,title,date,stats,actions);return article;
   }
   function renderProjects(){
     const home=$("#homeProjects"),all=$("#allProjects");if(!home||!all)return;
