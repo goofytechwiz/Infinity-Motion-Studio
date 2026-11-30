@@ -122,3 +122,10 @@ Each picture-track scene clip includes touch-friendly minus/plus controls to adj
 - After capturing a pose sequence, use **Preview mapped motion** to apply approximate segment rotations to mapped bones and replay the take in the imported character viewer.
 - This is an early retargeting experiment, not a production motion-capture retargeter. It assumes a humanoid hierarchy with usable child-bone directions; unusual rest poses, nonstandard axes, twist bones, facial rigs, root motion, IK and joint constraints are not solved. Expect orientation and limb artifacts and inspect the result before any production use.
 - The transfer is local to the browser session. It does not alter or export the original GLB/GLTF file.
+
+
+## Local image-to-video shot references
+
+- Video Studio now accepts optional start-frame and end-frame image references and previews them locally.
+- The selected image filenames are included in the saved video shot direction so the creator can attach the matching source images when manually submitting a prompt to a provider.
+- The image files are not uploaded, persisted in cloud storage or submitted to Kling/another provider. This is a planning handoff, not a live image-to-video integration.
