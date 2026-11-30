@@ -181,3 +181,7 @@ Video Studio includes editable quick-note presets for fog, sparks/embers, rain, 
 - The Timeline screen includes a per-production Snap clips toggle, enabled by default.
 - When enabled, moving a video, title, or audio clip start by keyboard, numeric start-time field, or audio-lane drag will snap to the nearest scene boundary or clip edge when within 0.35 seconds.
 - Disable the toggle for free placement. The setting is saved with the production; resizing clips is not affected.
+
+
+### Source-aware timeline trimming
+Independent video and audio clips support draggable start/end trim handles. Dragging the left edge advances the clip on the timeline and advances its source IN point together, preserving the visible source offset; dragging the right edge changes the clip duration. Numeric Source IN and Source OUT fields are also available, with Source OUT set to `0` meaning use the full source. These are browser timeline-editing controls; source media remains session-local and the experimental WebM renderer is not a frame-accurate master export pipeline.
