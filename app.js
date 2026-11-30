@@ -644,7 +644,52 @@
   }
   let pose3D=null,pose3DPlaying=false,pose3DLoop=0;
   function initPose3D(){const canvas=$("#pose3DCanvas");if(!canvas)return false;if(pose3D)return true;if(!window.THREE){$("#pose3DStatus").textContent="3D engine did not load. Check your connection and reload.";return false;}try{const T=window.THREE,scene=new T.Scene();scene.background=new T.Color(0x101923);const camera=new T.PerspectiveCamera(38,1,.1,100);camera.position.set(0,1.25,4.8);camera.lookAt(0,.95,0);const renderer=new T.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));scene.add(new T.HemisphereLight(0xbcefff,0x17212c,2));const key=new T.DirectionalLight(0xffffff,2.2);key.position.set(2,4,3);scene.add(key);const rim=new T.PointLight(0x36d8ed,24,8);rim.position.set(-2,2,1);scene.add(rim);scene.add(new T.GridHelper(8,24,0x31505b,0x203540));const mat=new T.MeshStandardMaterial({color:0x58d9df,metalness:.3,roughness:.4}),jointMat=new T.MeshStandardMaterial({color:0xffc878,roughness:.4});const edges=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[24,26],[26,28],[11,0],[12,0]];const bones=edges.map(()=>{const m=new T.Mesh(new T.CylinderGeometry(.035,.045,1,10),mat);scene.add(m);return m;});const ids=[0,11,12,13,14,15,16,23,24,25,26,27,28],joints=ids.map(()=>{const m=new T.Mesh(new T.SphereGeometry(.065,12,10),jointMat);scene.add(m);return m;});const head=new T.Mesh(new T.SphereGeometry(.13,18,14),new T.MeshStandardMaterial({color:0xe8f2f2}));scene.add(head);const torso=new T.Mesh(new T.CylinderGeometry(.15,.2,.55,14),mat);scene.add(torso);pose3D={T,scene,camera,renderer,bones,joints,ids,head,torso,edges};resizePose3D();window.addEventListener("resize",resizePose3D);$("#pose3DStatus").textContent="3D preview ready.";return true;}catch(error){$("#pose3DStatus").textContent="3D preview unavailable: "+(error.message||"WebGL could not start.");return false;}}
-  let importedCharacter=null,importedCharacterUrl=null,gltfLoaderPromise=null;
+  let importedCharacter=null,importedCharacterUrl=null,gltfLoaderPromise=null,importedCharacterBones=[];
+  const CHARACTER_BONE_ROLES=[
+    ["Hips",["hips","pelvis","root"]],["Spine",["spine","spine1","spine01"]],["Chest",["chest","spine2","spine03","upperchest"]],["Neck",["neck"]],["Head",["head"]],
+    ["Left shoulder",["leftshoulder","shoulderl","claviclel","leftclavicle"]],["Left upper arm",["leftarm","upperarml","leftupperarm","leftuparm"]],["Left forearm",["leftforearm","lowerarml","leftlowerarm","leftelbow"]],["Left hand",["lefthand","handl"]],
+    ["Right shoulder",["rightshoulder","shoulderr","clavicler","rightclavicle"]],["Right upper arm",["rightarm","upperarmr","rightupperarm","rightuparm"]],["Right forearm",["rightforearm","lowerarmr","rightlowerarm","rightelbow"]],["Right hand",["righthand","handr"]],
+    ["Left thigh",["leftupleg","thighl","leftthigh","uplegl"]],["Left shin",["leftleg","calfl","leftcalf","shinl"]],["Left foot",["leftfoot","footl"]],
+    ["Right thigh",["rightupleg","thighr","rightthigh","uplegr"]],["Right shin",["rightleg","calfr","rightcalf","shinr"]],["Right foot",["rightfoot","footr"]]
+  ];
+  const boneKey=name=>String(name||"").toLowerCase().replace(/[^a-z0-9]/g,"").replace(/^mixamorig/,"");
+  function bestBoneForRole(role,bones){
+    const aliases=CHARACTER_BONE_ROLES.find(item=>item[0]===role)?.[1]||[];
+    let best=null,bestScore=0;
+    for(const bone of bones){const key=boneKey(bone.name);let score=0;
+      for(const alias of aliases){const a=boneKey(alias);if(key===a)score=Math.max(score,100);else if(key.endsWith(a)||key.includes(a))score=Math.max(score,Math.min(85,a.length*3));}
+      if(score>bestScore){best=bone;bestScore=score;}
+    }
+    return bestScore>=12?best:null;
+  }
+  function renderCharacterBoneMapper(){
+    const host=$("#motionCharacterMapper");if(!host)return;
+    if(!importedCharacterBones.length){host.innerHTML="";return;}
+    const options=importedCharacterBones.map((bone,index)=>'<option value="'+index+'">'+String(bone.name||("Bone "+(index+1))).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))+'</option>').join("");
+    host.innerHTML='<h4>Match character bones to motion landmarks</h4><p class="micro-copy">Automatic suggestions are a starting point. Check left/right sides and the character’s rig before exporting this map.</p><div class="bone-map-grid">'+CHARACTER_BONE_ROLES.map(([role])=>{
+      const match=bestBoneForRole(role,importedCharacterBones);
+      return '<label class="bone-map-row"><span>'+role+'</span><select data-bone-role="'+role.replace(/"/g,"&quot;")+'"><option value="">— Not assigned —</option>'+options+'</select></label>';
+    }).join("")+'</div><p class="micro-copy" id="characterBoneMapStatus">Review the suggested matches, then export the map.</p>';
+    host.querySelectorAll("[data-bone-role]").forEach(select=>{const match=bestBoneForRole(select.dataset.boneRole,importedCharacterBones);if(match)select.value=String(importedCharacterBones.indexOf(match));});
+    $('[data-action="auto-map-bones"]').disabled=false;
+    $('[data-action="export-character-bone-map"]').disabled=false;
+  }
+  function autoMapCharacterBones(){
+    renderCharacterBoneMapper();
+    const host=$("#motionCharacterMapper");if(!host)return;
+    let matched=0;
+    host.querySelectorAll("[data-bone-role]").forEach(select=>{const match=bestBoneForRole(select.dataset.boneRole,importedCharacterBones);select.value=match?String(importedCharacterBones.indexOf(match)):"";if(match)matched++;});
+    const status=$("#characterBoneMapStatus");if(status)status.textContent=matched+" of "+CHARACTER_BONE_ROLES.length+" roles suggested. Review every assignment before using the map.";
+  }
+  function exportCharacterBoneMap(){
+    if(!importedCharacterBones.length){notify("Load a rigged character first.");return;}
+    const host=$("#motionCharacterMapper");if(!host){notify("Load a character skeleton first.");return;}
+    const assignments=[...host.querySelectorAll("[data-bone-role]")].map(select=>({motionRole:select.dataset.boneRole,boneName:select.value===""?null:importedCharacterBones[Number(select.value)]?.name||null}));
+    const payload={format:"infinity-motion-character-bone-map-v1",createdAt:new Date().toISOString(),characterName:importedCharacter?.name||"Imported character",sourceMotion:"MediaPipe pose landmarks",assignments,notes:["This file stores manual bone-name assignments only.","It does not yet apply captured motion to the imported character.","Confirm left/right orientation, rest pose, bone roll and joint limits before animation retargeting."]};
+    exportText("infinity-character-bone-map.json",JSON.stringify(payload,null,2));
+    const status=$("#characterBoneMapStatus");if(status)status.textContent=assignments.filter(item=>item.boneName).length+" bone assignments exported.";
+    notify("Character bone map exported.");
+  }
   async function loadMotionCharacter(file){
     if(!file)return;
     const status=$("#motionCharacterStatus"),list=$("#motionCharacterBones");
@@ -662,10 +707,10 @@
       const box=new THREE.Box3().setFromObject(importedCharacter),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
       if(size.y>0){const scale=1.75/size.y;importedCharacter.scale.setScalar(scale);importedCharacter.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);}
       pose3D.scene.add(importedCharacter);
-      const bones=[];gltf.scene.traverse(o=>{if(o.isBone)bones.push(o.name||"(unnamed bone)");});
+      importedCharacterBones=[];gltf.scene.traverse(o=>{if(o.isBone)importedCharacterBones.push(o);});const bones=importedCharacterBones.map(o=>o.name||"(unnamed bone)");
       const skinned=[];gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned.push(o.name||"Skinned mesh");});
       list.textContent=(skinned.length?skinned.length+" skinned mesh(es) · ":"No skinned mesh found · ")+bones.length+" bones"+(bones.length?"\n"+bones.slice(0,100).join(" · "):"");
-      status.textContent="Loaded "+file.name+". "+(bones.length?"Skeleton detected.":"No skeleton detected; this may be a static model.");
+      status.textContent="Loaded "+file.name+". "+(bones.length?"Skeleton detected.":"No skeleton detected; this may be a static model.");renderCharacterBoneMapper();
       if(pose3D.head)pose3D.head.visible=false;pose3D.torso.visible=false;pose3D.bones.forEach(b=>b.visible=false);pose3D.joints.forEach(j=>j.visible=false);
       pose3D.renderer.render(pose3D.scene,pose3D.camera);
     },undefined,error=>{URL.revokeObjectURL(url);status.textContent="Could not load this model. Check that the GLB/GLTF file is valid and self-contained.";list.textContent=error?.message||"Model loading failed.";});
@@ -868,6 +913,8 @@
     if(action==="export-pose")exportPoseData();
     if(action==="export-bvh")exportBVH();
     if(action==="export-retarget-profile")exportRetargetProfile();
+    if(action==="auto-map-bones")autoMapCharacterBones();
+    if(action==="export-character-bone-map")exportCharacterBoneMap();
     if(action==="build-3d-pose")buildPose3D();
     if(action==="play-3d-pose")playPose3D();
     if(action==="reset-3d-pose"){stopPose3D();if(pose3D){pose3D.camera.position.set(0,1.25,4.8);pose3D.camera.lookAt(0,.95,0);resizePose3D();}}
