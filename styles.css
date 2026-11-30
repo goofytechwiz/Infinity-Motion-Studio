@@ -163,3 +163,15 @@
 
 .audio-track-clip:focus-visible{outline:3px solid #fff;outline-offset:3px;z-index:4;box-shadow:0 0 0 5px rgba(115,220,255,.45)}
 .audio-track-clip:focus-visible .audio-clip-resize{background:rgba(255,255,255,.3)}
+
+/* Picture/video scene strip */
+.picture-track-clip{position:relative;display:flex;align-items:center;gap:8px;min-width:150px;min-height:76px;padding:6px;overflow:hidden;cursor:grab;user-select:none;touch-action:pan-y}
+.picture-track-clip:active{cursor:grabbing}
+.picture-clip-thumb{width:68px;height:54px;flex:0 0 68px;object-fit:cover;border-radius:7px;background:rgba(255,255,255,.08)}
+.picture-clip-placeholder{display:grid;place-items:center;font-size:20px;color:rgba(255,255,255,.8);background:linear-gradient(135deg,rgba(89,150,255,.24),rgba(185,96,255,.2))}
+.picture-clip-meta{display:flex;min-width:0;flex-direction:column;gap:3px;overflow:hidden}
+.picture-clip-meta b,.picture-clip-meta small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.picture-track-clip.is-dragging{opacity:.4}
+.picture-track-clip.drop-target{outline:2px dashed rgba(130,220,255,.95);outline-offset:-3px}
+.picture-track-clip:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:3}
+@media(max-width:640px){.picture-track-clip{min-width:128px;gap:5px;padding:5px}.picture-clip-thumb{width:48px;height:44px;flex-basis:48px}}
