@@ -227,3 +227,10 @@
 .motion-camera-stage canvas{z-index:2;pointer-events:none}
 #motionPreview{display:block;width:100%;height:100%;object-fit:contain;background:#07111c}
 #poseOverlay{z-index:3}
+
+.motion-review-stage{width:100%;max-width:640px;margin:14px auto 10px;aspect-ratio:4/3;background:#101522;border:1px solid rgba(120,190,220,.22);border-radius:16px;overflow:hidden}
+.motion-review-stage canvas{display:block;width:100%;height:100%;object-fit:contain}
+.motion-speed{display:flex;align-items:center;gap:8px;max-width:180px}
+.motion-speed select{min-width:88px}
+.motion-scrubber{display:grid;gap:7px;margin-top:10px}
+.motion-scrubber input{width:100%;accent-color:#63f2dc}
