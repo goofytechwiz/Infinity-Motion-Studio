@@ -3,6 +3,7 @@
 A fresh, responsive creative-production workspace for planning films, animations, characters, scenes, motion references and sound.
 
 ## Current foundation
+- Experimental WebM preview export offers 480p, 720p, and 1080p output at 24 fps, with Standard/High/Maximum video bitrate presets and visible render progress. Browser/device encoder support and performance vary; this remains WebM preview export, not MP4 mastering.
 - Timeline undo/redo history persists across page reloads on the same browser/device, with up to 12 saved steps and a bounded storage budget. This is local recovery, not cloud backup or cross-device sync.
 - Timeline track controls support renaming, audio mute/solo, visual-track hide, and track locking. These settings are saved with each production and affect sequence preview playback/visibility.
 - Timeline undo/redo history for edits made through the timeline workspace, with up to 60 prior saved states per page session. Project edits autosave locally; undo/redo history resets when the page reloads.
