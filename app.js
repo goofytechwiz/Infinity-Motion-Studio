@@ -533,7 +533,10 @@
     exportText("infinity-motion-studio-backup.json",JSON.stringify(data,null,2));notify("Workspace backup exported.");
   }
   function addAsset(file){
-    const url=URL.createObjectURL(file);sessionAssets.push({file,url});
+    const url=URL.createObjectURL(file);
+    const id=[file.name,file.size,file.lastModified].join("::");
+    const asset={id,file,url,name:file.name,type:file.type,size:file.size};
+    sessionAssets.push(asset);window.infinityMotionSessionAssets=sessionAssets;
     const grid=$("#assetGrid");if(sessionAssets.length===1)grid.replaceChildren();
     const card=document.createElement("article");card.className="asset-card";
     let preview;
@@ -543,6 +546,7 @@
     const name=document.createElement("b");name.textContent=file.name;
     const size=document.createElement("small");size.textContent=(file.size/1024/1024).toFixed(2)+" MB";
     card.append(preview,name,size);grid.append(card);
+    document.dispatchEvent(new CustomEvent("infinity:media-added",{detail:{id}}));
   }
   async function enableCamera(){
     try{
@@ -642,7 +646,7 @@
   $("#backupImportInput").addEventListener("change",event=>importWorkspaceBackup(event.target.files?.[0]));
   $("#assetInput").addEventListener("change",event=>{
     [...event.target.files].forEach(file=>{if(file.size>100*1024*1024){notify(file.name+" is larger than 100 MB and was skipped.");return;}addAsset(file);});
-    if(event.target.files.length)notify("Media preview added. Files remain local to this session.");
+    if(event.target.files.length)notify("Media imported for this session. You can now assign files to timeline scenes.");
   });
   window.addEventListener("beforeunload",()=>{if(mediaStream)mediaStream.getTracks().forEach(track=>track.stop());sessionAssets.forEach(asset=>URL.revokeObjectURL(asset.url));});
   renderProjects();renderProjectSelects();showRoute(currentRoute());
