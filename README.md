@@ -9,7 +9,8 @@ A fresh, responsive creative-production workspace for planning films, animations
 - Creative brief builder.
 - Storyboard scene breakdown with reorder and text export.
 - Character roster linked to productions.
-- Local camera recording for motion-reference clips (browser permission required).\n- Experimental browser-local pose tracking with a live 33-landmark skeleton overlay and timestamped JSON landmark export. The first use downloads MediaPipe code and its pose model; camera frames are processed in the browser and are not uploaded. This is landmark data, not a rigged animation or motion-retargeting system.
+- Local camera recording for motion-reference clips (browser permission required).
+- Experimental browser-local pose tracking with a live 33-landmark skeleton overlay and timestamped JSON landmark export. The first use downloads MediaPipe code and its pose model; camera frames are processed in the browser and are not uploaded. This is landmark data, not a rigged animation or motion-retargeting system.
 - Local microphone recording with playback and download (browser permission required).
 - Session-only image, video and audio previews in the media library.
 - JSON workspace backup export.
