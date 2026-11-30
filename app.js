@@ -749,6 +749,35 @@
     const output=hierarchy+"MOTION\nFrames: "+poseSamples.length+"\nFrame Time: "+frameTime.toFixed(6)+"\n"+channels.join("\n")+"\n";
     exportText("infinity-motion-capture.bvh",output);notify("Experimental BVH motion file exported.");
   }
+
+  const RETARGET_BONES={
+    generic:{Hips:"Hips",Spine:"Spine",Chest:"Chest",Neck:"Neck",Head:"Head",LeftShoulder:"LeftShoulder",LeftArm:"LeftArm",LeftForeArm:"LeftForeArm",RightShoulder:"RightShoulder",RightArm:"RightArm",RightForeArm:"RightForeArm",LeftUpLeg:"LeftUpLeg",LeftLeg:"LeftLeg",LeftFoot:"LeftFoot",RightUpLeg:"RightUpLeg",RightLeg:"RightLeg",RightFoot:"RightFoot"},
+    mixamo:{Hips:"mixamorig:Hips",Spine:"mixamorig:Spine",Chest:"mixamorig:Spine2",Neck:"mixamorig:Neck",Head:"mixamorig:Head",LeftShoulder:"mixamorig:LeftShoulder",LeftArm:"mixamorig:LeftArm",LeftForeArm:"mixamorig:LeftForeArm",RightShoulder:"mixamorig:RightShoulder",RightArm:"mixamorig:RightArm",RightForeArm:"mixamorig:RightForeArm",LeftUpLeg:"mixamorig:LeftUpLeg",LeftLeg:"mixamorig:LeftLeg",LeftFoot:"mixamorig:LeftFoot",RightUpLeg:"mixamorig:RightUpLeg",RightLeg:"mixamorig:RightLeg",RightFoot:"mixamorig:RightFoot"},
+    unreal:{Hips:"pelvis",Spine:"spine_01",Chest:"spine_03",Neck:"neck_01",Head:"head",LeftShoulder:"clavicle_l",LeftArm:"upperarm_l",LeftForeArm:"lowerarm_l",RightShoulder:"clavicle_r",RightArm:"upperarm_r",RightForeArm:"lowerarm_r",LeftUpLeg:"thigh_l",LeftLeg:"calf_l",LeftFoot:"foot_l",RightUpLeg:"thigh_r",RightLeg:"calf_r",RightFoot:"foot_r"},
+    rigify:{Hips:"ORG-spine",Spine:"ORG-spine.001",Chest:"ORG-spine.003",Neck:"ORG-spine.006",Head:"ORG-spine.007",LeftShoulder:"ORG-shoulder.L",LeftArm:"ORG-upper_arm.L",LeftForeArm:"ORG-forearm.L",RightShoulder:"ORG-shoulder.R",RightArm:"ORG-upper_arm.R",RightForeArm:"ORG-forearm.R",LeftUpLeg:"ORG-thigh.L",LeftLeg:"ORG-shin.L",LeftFoot:"ORG-foot.L",RightUpLeg:"ORG-thigh.R",RightLeg:"ORG-shin.R",RightFoot:"ORG-foot.R"}
+  };
+  function exportRetargetProfile(){
+    const preset=$("#retargetPreset").value||"generic";
+    const height=Math.max(50,Math.min(300,Number($("#retargetHeight").value)||175));
+    $("#retargetHeight").value=height;
+    const mapping=RETARGET_BONES[preset]||RETARGET_BONES.generic;
+    const payload={
+      format:"infinity-motion-retarget-profile-v1",
+      createdAt:new Date().toISOString(),
+      targetPreset:preset,
+      targetCharacterHeightCm:height,
+      forwardAxis:$("#retargetForward").value||"+Z",
+      mirrorLeftRight:$("#retargetMirror").checked,
+      sourceFormat:"infinity-motion-capture.bvh",
+      sourceSkeleton:"Infinity Motion Studio experimental 17-joint humanoid",
+      targetBoneNames:mapping,
+      sourceToTarget:Object.entries(mapping).map(([source,target])=>({source,target})),
+      notes:["This is a naming and setup guide, not an automated rig binding.","Confirm target bone names in your character file before retargeting.","Adjust rest pose, bone roll, root orientation, scale and joint limits in your 3D application.","BVH joint rotations are approximate image-space estimates and may require cleanup."]
+    };
+    exportText("infinity-motion-retarget-profile.json",JSON.stringify(payload,null,2));
+    $("#retargetStatus").textContent="Retarget profile exported for "+preset+" ("+height+" cm).";
+    notify("Character retargeting profile exported.");
+  }
   function exportPoseData(){
     if(!poseSamples.length){notify("Capture some pose samples first.");return;}
     const payload={format:"infinity-motion-pose-v1",createdAt:new Date().toISOString(),coordinateSystem:"MediaPipe normalized image coordinates; x/y normalized 0–1, z relative depth",sampleIntervalTargetMs:66,landmarkCount:33,source:"Single-person browser pose estimation",samples:poseSamples};
@@ -803,6 +832,7 @@
     if(action==="stop-pose")stopPoseTracking();
     if(action==="export-pose")exportPoseData();
     if(action==="export-bvh")exportBVH();
+    if(action==="export-retarget-profile")exportRetargetProfile();
     if(action==="play-pose")playPoseReview();
     if(action==="pause-pose")stopPoseReview();
     if(action==="stop-pose-review"){stopPoseReview();poseReviewIndex=0;drawPoseReview(0);}
