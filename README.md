@@ -99,4 +99,5 @@ See [ROADMAP.md](./ROADMAP.md) for the staged plan, current capability boundarie
 - Scene transition selections have basic preview effects. These are preview approximations, not frame-accurate compositing transitions.
 - Export the audio lane plan as an audio mix-sheet CSV for handoff to a dedicated audio workstation. Shot-list CSV and picture EDL remain available.
 - Media files remain session-local browser assets. Project metadata can retain clip references, but uploaded media binaries are not included in workspace backups or uploaded to a server. Re-import media after a page reload to preview it again.
-- This is an early multitrack editing foundation. It does not yet provide draggable clip manipulation, waveform display, frame-accurate audio mixing, crossfades between source clips, proxy media, or final video rendering/export.
+- Audio clips support pointer dragging, edge resizing, keyboard movement/resizing (Left/Right; Shift + arrows; Alt for fine adjustment), and decoded waveform previews where Web Audio is available. These are early editing controls, not a frame-accurate professional NLE engine.
+- Still not available: frame-accurate audio mixing, crossfades between source clips, proxy media, draggable picture/video tracks, compositing, or final video rendering/export.
