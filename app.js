@@ -604,7 +604,7 @@
             ctx.lineWidth=Math.max(2,width/320);ctx.strokeStyle="#63f2dc";ctx.fillStyle="#ffdf75";
             for(const [a,b] of POSE_CONNECTIONS){const p=landmarks[a],q=landmarks[b];if(p&&q&&(p.visibility??1)>.35&&(q.visibility??1)>.35){ctx.beginPath();ctx.moveTo(p.x*width,p.y*height);ctx.lineTo(q.x*width,q.y*height);ctx.stroke();}}
             for(const p of landmarks){if((p.visibility??1)>.35){ctx.beginPath();ctx.arc(p.x*width,p.y*height,Math.max(3,width/180),0,Math.PI*2);ctx.fill();}}
-            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now-poseStartedAt),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";$('[data-action="export-pose"]').disabled=false;}
+            if(now-poseLastSample>=66&&poseSamples.length<12000){poseSamples.push({tMs:Math.round(now-poseStartedAt),landmarks:landmarks.map(p=>({x:Number(p.x.toFixed(5)),y:Number(p.y.toFixed(5)),z:Number(p.z.toFixed(5)),visibility:Number((p.visibility??1).toFixed(4))}))});poseLastSample=now;$("#poseCount").textContent=poseSamples.length+" pose samples captured.";$('[data-action="export-pose"]').disabled=false;$('[data-action="export-bvh"]').disabled=poseSamples.length<2;}
             status.textContent="Tracking body landmarks live. Keep your full body in frame.";
           }else status.textContent="Looking for a body… step back so your full body is visible.";
         }
@@ -623,7 +623,7 @@
     const canvas=$("#poseOverlay");if(canvas)canvas.getContext("2d")?.clearRect(0,0,canvas.width,canvas.height);
     $('[data-action="start-pose"]').disabled=!mediaStream;$('[data-action="stop-pose"]').disabled=true;
     if($("#poseStatus"))$("#poseStatus").textContent="Tracking stopped. "+poseSamples.length+" samples retained for export.";
-    $('[data-action="export-pose"]').disabled=!poseSamples.length;
+    $('[data-action="export-pose"]').disabled=!poseSamples.length;$('[data-action="export-bvh"]').disabled=poseSamples.length<2;
     $('[data-action="play-pose"]').disabled=!poseSamples.length;
     $('[data-action="pause-pose"]').disabled=true;
     $('[data-action="stop-pose-review"]').disabled=!poseSamples.length;
@@ -668,6 +668,86 @@
     if(!poseSamples.length)return;
     poseReviewIndex=Math.max(0,Math.min(poseSamples.length-1,Math.round(Number(value)/1000*(poseSamples.length-1))));
     if(poseReviewPlaying){stopPoseReview();playPoseReview();}else drawPoseReview(poseReviewIndex);
+  }
+
+  const BVH_JOINTS=[
+    {name:"Hips",point:"hips",child:"Spine",end:false},
+    {name:"Spine",point:"hips",child:"Chest",end:false},
+    {name:"Chest",point:"shoulders",child:"Neck",end:false},
+    {name:"Neck",point:"neck",child:"Head",end:false},
+    {name:"Head",point:0,child:null,end:true},
+    {name:"LeftShoulder",point:11,child:"LeftArm",end:false},
+    {name:"LeftArm",point:13,child:"LeftForeArm",end:false},
+    {name:"LeftForeArm",point:15,child:null,end:true},
+    {name:"RightShoulder",point:12,child:"RightArm",end:false},
+    {name:"RightArm",point:14,child:"RightForeArm",end:false},
+    {name:"RightForeArm",point:16,child:null,end:true},
+    {name:"LeftUpLeg",point:23,child:"LeftLeg",end:false},
+    {name:"LeftLeg",point:25,child:"LeftFoot",end:false},
+    {name:"LeftFoot",point:27,child:null,end:true},
+    {name:"RightUpLeg",point:24,child:"RightLeg",end:false},
+    {name:"RightLeg",point:26,child:"RightFoot",end:false},
+    {name:"RightFoot",point:28,child:null,end:true}
+  ];
+  function posePoint(points,key){
+    if(key==="hips")return {x:(points[23].x+points[24].x)/2,y:(points[23].y+points[24].y)/2,z:(points[23].z+points[24].z)/2};
+    if(key==="shoulders")return {x:(points[11].x+points[12].x)/2,y:(points[11].y+points[12].y)/2,z:(points[11].z+points[12].z)/2};
+    if(key==="neck"){const s=posePoint(points,"shoulders"),n=points[0];return {x:(s.x+n.x)/2,y:(s.y+n.y)/2,z:(s.z+n.z)/2};}
+    return points[key];
+  }
+  function poseVector(points,joint){
+    const here=posePoint(points,joint.point);
+    let next;
+    if(joint.name==="Hips")next=posePoint(points,"hips"),next={x:next.x,y:next.y-.12,z:next.z};
+    else if(joint.name==="Spine")next=posePoint(points,"shoulders");
+    else if(joint.name==="Chest")next=posePoint(points,"neck");
+    else if(joint.name==="Neck")next=points[0];
+    else if(joint.child){const child=BVH_JOINTS.find(j=>j.name===joint.child);next=posePoint(points,child.point);}
+    else next={x:here.x,y:here.y-.08,z:here.z};
+    return {x:next.x-here.x,y:here.y-next.y,z:next.z-here.z};
+  }
+  function bvhJointBlock(joint,points,depth){
+    const pad="  ".repeat(depth),here=posePoint(points,joint.point);
+    let next;
+    if(joint.name==="Hips"){next=posePoint(points,"hips");}
+    else if(joint.name==="Spine")next=posePoint(points,"shoulders");
+    else if(joint.name==="Chest")next=posePoint(points,"neck");
+    else if(joint.name==="Neck")next=points[0];
+    else if(joint.child){const child=BVH_JOINTS.find(j=>j.name===joint.child);next=posePoint(points,child.point);}
+    else next={x:here.x,y:here.y-.08,z:here.z};
+    const offset=joint.name==="Hips"?{x:0,y:0,z:0}:{x:(next.x-here.x)*100,y:(here.y-next.y)*100,z:(next.z-here.z)*100};
+    let out=pad+"JOINT "+joint.name+"\n"+pad+"{\n"+pad+"  OFFSET "+offset.x.toFixed(3)+" "+offset.y.toFixed(3)+" "+offset.z.toFixed(3)+"\n"+pad+"  CHANNELS 3 Zrotation Xrotation Yrotation\n";
+    if(joint.name==="Hips"){
+      const spine=BVH_JOINTS.find(j=>j.name==="Spine");out+=bvhJointBlock(spine,points,depth+1);
+      for(const name of ["LeftShoulder","RightShoulder","LeftUpLeg","RightUpLeg"]){const child=BVH_JOINTS.find(j=>j.name===name);out+=bvhJointBlock(child,points,depth+1);}
+    }else if(joint.child){const child=BVH_JOINTS.find(j=>j.name===joint.child);out+=bvhJointBlock(child,points,depth+1);}
+    else out+=pad+"  End Site\n"+pad+"  {\n"+pad+"    OFFSET 0 -8 0\n"+pad+"  }\n";
+    out+=pad+"}\n";return out;
+  }
+  function bvhAngles(points,joint){
+    const v=poseVector(points,joint),length=Math.hypot(v.x,v.y,v.z)||1;
+    const z=Math.atan2(v.x,v.y)*180/Math.PI;
+    const x=Math.atan2(v.z,Math.hypot(v.x,v.y))*180/Math.PI;
+    return [z,x,0].map(n=>Number.isFinite(n)?n:0);
+  }
+  function exportBVH(){
+    if(poseSamples.length<2){notify("Capture at least two pose samples before exporting BVH.");return;}
+    const first=poseSamples[0].landmarks;
+    let hierarchy="HIERARCHY\nROOT Hips\n{\n  OFFSET 0 0 0\n  CHANNELS 6 Xposition Yposition Zposition Zrotation Xrotation Yrotation\n";
+    const spine=BVH_JOINTS.find(j=>j.name==="Spine");
+    hierarchy+=bvhJointBlock(spine,first,1);
+    for(const name of ["LeftShoulder","RightShoulder","LeftUpLeg","RightUpLeg"])hierarchy+=bvhJointBlock(BVH_JOINTS.find(j=>j.name===name),first,1);
+    hierarchy+="}\n";
+    const root=posePoint(first,"hips"),scale=180;
+    const frameTime=Math.max(.001,(poseSamples[poseSamples.length-1].tMs-poseSamples[0].tMs)/1000/(poseSamples.length-1));
+    const channels=poseSamples.map(sample=>{
+      const p=sample.landmarks,hip=posePoint(p,"hips");
+      const values=[(hip.x-root.x)*scale,(root.y-hip.y)*scale,(hip.z-root.z)*scale,0,0,0];
+      for(const joint of BVH_JOINTS.filter(j=>j.name!=="Hips"))values.push(...bvhAngles(p,joint));
+      return values.map(v=>v.toFixed(4)).join(" ");
+    });
+    const output=hierarchy+"MOTION\nFrames: "+poseSamples.length+"\nFrame Time: "+frameTime.toFixed(6)+"\n"+channels.join("\n")+"\n";
+    exportText("infinity-motion-capture.bvh",output);notify("Experimental BVH motion file exported.");
   }
   function exportPoseData(){
     if(!poseSamples.length){notify("Capture some pose samples first.");return;}
@@ -722,6 +802,7 @@
     if(action==="start-pose")startPoseTracking();
     if(action==="stop-pose")stopPoseTracking();
     if(action==="export-pose")exportPoseData();
+    if(action==="export-bvh")exportBVH();
     if(action==="play-pose")playPoseReview();
     if(action==="pause-pose")stopPoseReview();
     if(action==="stop-pose-review"){stopPoseReview();poseReviewIndex=0;drawPoseReview(0);}
