@@ -717,7 +717,7 @@
       const box=new THREE.Box3().setFromObject(importedCharacter),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3());
       if(size.y>0){const scale=1.75/size.y;importedCharacter.scale.setScalar(scale);importedCharacter.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);}
       pose3D.scene.add(importedCharacter);
-      importedCharacterBones=[];gltf.scene.traverse(o=>{if(o.isBone)importedCharacterBones.push(o);});const bones=importedCharacterBones.map(o=>o.name||"(unnamed bone)");
+      importedCharacterBones=[];gltf.scene.traverse(o=>{if(o.isBone)importedCharacterBones.push(o);});captureImportedBoneRest();const bones=importedCharacterBones.map(o=>o.name||"(unnamed bone)");
       const skinned=[];gltf.scene.traverse(o=>{if(o.isSkinnedMesh)skinned.push(o.name||"Skinned mesh");});
       list.textContent=(skinned.length?skinned.length+" skinned mesh(es) · ":"No skinned mesh found · ")+bones.length+" bones"+(bones.length?"\n"+bones.slice(0,100).join(" · "):"");
       status.textContent="Loaded "+file.name+". "+(bones.length?"Skeleton detected.":"No skeleton detected; this may be a static model.");renderCharacterBoneMapper();
@@ -727,7 +727,73 @@
     }catch(error){status.textContent="The model loader could not load. Check your internet connection and try again.";list.textContent=error?.message||"Loader unavailable.";}
   }
   function resizePose3D(){if(!pose3D)return;const c=$("#pose3DCanvas"),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);pose3D.renderer.setSize(w,h,false);pose3D.camera.aspect=w/h;pose3D.camera.updateProjectionMatrix();pose3D.renderer.render(pose3D.scene,pose3D.camera);}
-  function renderPose3D(index){if(!pose3D||!poseSamples[index]?.landmarks)return;const T=pose3D.T,points=poseSamples[index].landmarks;const point=i=>{const p=points[i];return new T.Vector3((.5-p.x)*2.15,1.7-p.y*2.05,(p.z||0)*1.2);};pose3D.ids.forEach((id,i)=>pose3D.joints[i].position.copy(point(id)));pose3D.head.position.copy(point(0));pose3D.head.position.y+=.13;const shoulder=point(11).add(point(12)).multiplyScalar(.5),hip=point(23).add(point(24)).multiplyScalar(.5);pose3D.torso.position.copy(shoulder).add(hip).multiplyScalar(.5);pose3D.torso.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),shoulder.clone().sub(hip).normalize());pose3D.torso.scale.y=Math.max(.2,shoulder.distanceTo(hip));pose3D.edges.forEach(([from,to],i)=>{const start=point(from),end=point(to),delta=end.clone().sub(start),length=delta.length();pose3D.bones[i].position.copy(start).add(end).multiplyScalar(.5);pose3D.bones[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());pose3D.bones[i].scale.y=Math.max(.01,length);});pose3D.renderer.render(pose3D.scene,pose3D.camera);$("#pose3DStatus").textContent="3D pose · frame "+(index+1)+" of "+poseSamples.length;}
+  const motionSegments={
+    "Spine":[23,11],"Chest":[11,0],"Neck":[0,0],
+    "Left shoulder":[11,13],"Left upper arm":[11,13],"Left forearm":[13,15],"Left hand":[15,15],
+    "Right shoulder":[12,14],"Right upper arm":[12,14],"Right forearm":[14,16],"Right hand":[16,16],
+    "Left thigh":[23,25],"Left shin":[25,27],"Left foot":[27,27],
+    "Right thigh":[24,26],"Right shin":[26,28],"Right foot":[28,28]
+  };
+  let importedBoneRest=new Map();
+  function captureImportedBoneRest(){
+    importedBoneRest=new Map();if(!importedCharacter)return;
+    importedCharacter.updateMatrixWorld(true);
+    const T=pose3D.T;
+    importedCharacterBones.forEach(bone=>{
+      const childBones=(bone.children||[]).filter(child=>child.isBone);
+      if(!childBones.length)return;
+      const origin=bone.getWorldPosition(new T.Vector3());
+      const child=childBones.map(item=>({bone:item,point:item.getWorldPosition(new T.Vector3())}))
+        .sort((a,b)=>origin.distanceTo(a.point)-origin.distanceTo(b.point))[0];
+      const direction=child.point.clone().sub(origin);
+      if(direction.lengthSq()<1e-8)return;
+      importedBoneRest.set(bone,{direction:direction.normalize(),worldQuaternion:bone.getWorldQuaternion(new T.Quaternion()),localQuaternion:bone.quaternion.clone()});
+    });
+  }
+  function readMappedBones(){
+    const host=$("#motionCharacterMapper"),map=new Map();
+    if(!host)return map;
+    host.querySelectorAll("[data-bone-role]").forEach(select=>{
+      if(select.value==="")return;
+      const bone=importedCharacterBones[Number(select.value)];
+      if(bone)map.set(select.dataset.boneRole,bone);
+    });
+    return map;
+  }
+  function applyMappedCharacterPose(index){
+    if(!importedCharacter||!poseSamples[index]?.landmarks||!pose3D)return false;
+    const host=$("#motionCharacterMapper"),mapped=readMappedBones();
+    if(!host||!mapped.size)return false;
+    const T=pose3D.T,points=poseSamples[index].landmarks;
+    const point=i=>new T.Vector3((.5-points[i].x)*2.15,1.7-points[i].y*2.05,(points[i].z||0)*1.2);
+    importedBoneRest.forEach((rest,bone)=>bone.quaternion.copy(rest.localQuaternion));
+    importedCharacter.updateMatrixWorld(true);
+    let applied=0;
+    Object.entries(motionSegments).forEach(([role,indices])=>{
+      const bone=mapped.get(role),rest=bone&&importedBoneRest.get(bone);
+      if(!bone||!rest||indices[0]===indices[1])return;
+      const desired=point(indices[1]).sub(point(indices[0]));
+      if(desired.lengthSq()<1e-7)return;
+      desired.normalize();
+      const delta=new T.Quaternion().setFromUnitVectors(rest.direction,desired);
+      const desiredWorld=delta.multiply(rest.worldQuaternion.clone());
+      const parentWorld=bone.parent?bone.parent.getWorldQuaternion(new T.Quaternion()):new T.Quaternion();
+      bone.quaternion.copy(parentWorld.invert().multiply(desiredWorld));
+      bone.updateMatrixWorld(true);applied++;
+    });
+    importedCharacter.updateMatrixWorld(true);
+    $("#pose3DStatus").textContent="Experimental rig preview · "+applied+" mapped bone segments · frame "+(index+1)+" of "+poseSamples.length;
+    return applied>0;
+  }
+  function previewMappedCharacterMotion(){
+    if(!poseSamples.length){notify("Capture movement first.");return;}
+    if(!importedCharacter){notify("Load a rigged GLB or GLTF character first.");return;}
+    if(!importedBoneRest.size)captureImportedBoneRest();
+    const applied=applyMappedCharacterPose(poseReviewIndex||0);
+    if(!applied){notify("No usable mapped bone segments found. Check your bone assignments and character rig.");return;}
+    $("#pose3DStatus").textContent+=" · preview only; check orientation and joint limits";
+  }
+  function renderPose3D(index){if(!pose3D||!poseSamples[index]?.landmarks)return;const T=pose3D.T,points=poseSamples[index].landmarks;const point=i=>{const p=points[i];return new T.Vector3((.5-p.x)*2.15,1.7-p.y*2.05,(p.z||0)*1.2);};pose3D.ids.forEach((id,i)=>pose3D.joints[i].position.copy(point(id)));pose3D.head.position.copy(point(0));pose3D.head.position.y+=.13;const shoulder=point(11).add(point(12)).multiplyScalar(.5),hip=point(23).add(point(24)).multiplyScalar(.5);pose3D.torso.position.copy(shoulder).add(hip).multiplyScalar(.5);pose3D.torso.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),shoulder.clone().sub(hip).normalize());pose3D.torso.scale.y=Math.max(.2,shoulder.distanceTo(hip));pose3D.edges.forEach(([from,to],i)=>{const start=point(from),end=point(to),delta=end.clone().sub(start),length=delta.length();pose3D.bones[i].position.copy(start).add(end).multiplyScalar(.5);pose3D.bones[i].quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());pose3D.bones[i].scale.y=Math.max(.01,length);});if(importedCharacter)applyMappedCharacterPose(index);pose3D.renderer.render(pose3D.scene,pose3D.camera);if(!importedCharacter)$("#pose3DStatus").textContent="3D pose · frame "+(index+1)+" of "+poseSamples.length;}
   function buildPose3D(){if(!poseSamples.length){notify("Capture movement first.");return;}if(!initPose3D())return;renderPose3D(poseReviewIndex||0);$("[data-action=play-3d-pose]").disabled=poseSamples.length<2;$("[data-action=reset-3d-pose]").disabled=false;notify("3D preview built.");}
   function stopPose3D(){pose3DPlaying=false;cancelAnimationFrame(pose3DLoop);pose3DLoop=0;}
   function playPose3D(){if(!poseSamples.length||!initPose3D())return;stopPose3D();pose3DPlaying=true;const startIndex=poseReviewIndex||0,startTime=performance.now(),startMs=poseSamples[startIndex]?.tMs||0,speed=Number($("#poseReviewSpeed").value||1);const tick=now=>{if(!pose3DPlaying)return;const target=startMs+(now-startTime)*speed;let index=startIndex;while(index<poseSamples.length-1&&(poseSamples[index+1].tMs||0)<=target)index++;poseReviewIndex=index;renderPose3D(index);if(index>=poseSamples.length-1){stopPose3D();return;}pose3DLoop=requestAnimationFrame(tick);};pose3DLoop=requestAnimationFrame(tick);}
@@ -925,6 +991,7 @@
     if(action==="export-retarget-profile")exportRetargetProfile();
     if(action==="auto-map-bones")autoMapCharacterBones();
     if(action==="export-character-bone-map")exportCharacterBoneMap();
+    if(action==="preview-mapped-motion")previewMappedCharacterMotion();
     if(action==="build-3d-pose")buildPose3D();
     if(action==="play-3d-pose")playPose3D();
     if(action==="reset-3d-pose"){stopPose3D();pose3DOrbit={theta:0,phi:1.508,radius:4.8};if(pose3D){pose3D.camera.position.set(0,1.25,4.8);pose3D.camera.lookAt(0,.95,0);resizePose3D();}}
