@@ -86,6 +86,14 @@
       <section class="screen" id="screen-productions">
         <div class="page-heading"><div class="eyebrow">YOUR PROJECTS</div><h1>Productions</h1><p>Every film, animation and creative world starts with a production.</p></div>
         <div class="toolbar"><div class="search-wrap"><span>⌕</span><input id="projectSearch" type="search" placeholder="Search productions…" aria-label="Search productions"></div><button class="primary-btn" type="button" data-action="new-project">＋ New production</button></div>
+        <section class="panel readiness-panel" aria-labelledby="readinessTitle">
+          <div class="panel-title"><div><span class="panel-kicker">PRODUCTION CONTROL</span><h2 id="readinessTitle">Readiness checklist</h2></div><span class="panel-symbol">✓</span></div>
+          <p class="settings-help">Track the important steps before a production is ready for its final edit and delivery. Your progress is saved with each production on this device.</p>
+          <label class="readiness-select-label">Production<select id="readinessProject"></select></label>
+          <div class="readiness-meter" role="progressbar" aria-label="Production readiness" aria-valuemin="0" aria-valuemax="100"><span id="readinessProgress"></span></div>
+          <p id="readinessPercent" class="readiness-percent">0% complete</p>
+          <div id="readinessChecklist" class="readiness-checklist"></div>
+        </section>
         <div class="project-grid" id="allProjects"><div class="empty-card"><span class="empty-icon">✧</span><h3>No productions yet</h3><p>Create a production and your creative work will live here.</p><button class="text-button" type="button" data-action="new-project">＋ Start a production</button></div></div>
       </section>
 
