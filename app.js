@@ -591,7 +591,7 @@
     $('[data-action="start-pose"]').disabled=true;
     try{
       const tracker=await loadPoseTracker(),video=$("#motionPreview"),canvas=$("#poseOverlay"),ctx=canvas.getContext("2d");
-      poseSamples=[];poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";
+      poseSamples=[];poseLastSample=0;poseStartedAt=performance.now();$("#poseCount").textContent="0 pose samples captured.";$('[data-action="export-pose"]').disabled=true;$('[data-action="export-bvh"]').disabled=true;
       stopPoseReview();poseReviewIndex=0;$("#poseReviewSeek").disabled=true;$("#poseReviewStatus").textContent="Capturing new movement…";
       const tick=now=>{
         if(!poseLandmarker||!mediaStream)return;
