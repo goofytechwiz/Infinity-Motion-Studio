@@ -68,6 +68,7 @@
     recorder.addEventListener("dataavailable",event=>{if(event.data?.size)chunks.push(event.data);});
     const total=scenes.reduce((sum,scene)=>sum+duration(scene),0),mediaCache=new Map(),audioPlayers=new Map();
     const loadAsset=async asset=>{if(mediaCache.has(asset.id))return mediaCache.get(asset.id);let el;if(asset.type.startsWith("image/")){el=new Image();el.src=asset.url;}else if(asset.type.startsWith("video/")){el=document.createElement("video");el.src=asset.url;el.muted=true;el.playsInline=true;el.preload="auto";}else return null;await waitMedia(el);mediaCache.set(asset.id,el);return el;};
+    const drawSceneBase=async(targetCtx,scene,within)=>{const asset=assets.find(item=>item.id===scene.mediaAssetId),media=asset&&mediaCache.get(asset.id);if(!media)return;if(media.tagName==="VIDEO"){const sourceStart=Math.max(0,Number(scene.trimInSeconds)||0)+Math.max(0,within);if(media.readyState>=2&&Math.abs(media.currentTime-sourceStart)>.25){try{media.currentTime=sourceStart;}catch{}}if(media.paused)await media.play().catch(()=>{});}renderFrameMedia(targetCtx,media,scene.mediaFit||"contain",0,0,canvas.width,canvas.height);};
     try{
       sequenceStatus("Preparing media for a 720p / 24 fps WebM render…");
       const allAssets=new Set(scenes.map(scene=>scene.mediaAssetId).filter(Boolean));
@@ -84,10 +85,24 @@
         if(cancelled)return;
         const elapsed=Math.min(total,(performance.now()-started)/1000);
         while(sceneStart<scenes.length-1&&elapsed>=scenes.slice(0,sceneStart+1).reduce((sum,item)=>sum+duration(item),0))sceneStart++;
-        const localStart=scenes.slice(0,sceneStart).reduce((sum,item)=>sum+duration(item),0),scene=scenes[sceneStart],within=Math.max(0,elapsed-localStart);
+        const localStart=scenes.slice(0,sceneStart).reduce((sum,item)=>sum+duration(item),0),scene=scenes[sceneStart],within=Math.max(0,elapsed-localStart),sceneEnd=localStart+duration(scene),transitionDuration=.8,transition=String(scene.transition||"Cut");
         ctx.fillStyle="#080d14";ctx.fillRect(0,0,canvas.width,canvas.height);
-        const base=assets.find(asset=>asset.id===scene.mediaAssetId),baseMedia=base&&mediaCache.get(base.id);
-        if(baseMedia){if(baseMedia.tagName==="VIDEO"){const sourceStart=Math.max(0,Number(scene.trimInSeconds)||0)+within;if(baseMedia.readyState>=2&&Math.abs(baseMedia.currentTime-sourceStart)>.25){try{baseMedia.currentTime=sourceStart;}catch{}}if(baseMedia.paused)await baseMedia.play().catch(()=>{});}renderFrameMedia(ctx,baseMedia,scene.mediaFit||"contain",0,0,canvas.width,canvas.height);}
+        await drawSceneBase(ctx,scene,within);
+        const nextScene=scenes[sceneStart+1],untilBoundary=sceneEnd-elapsed;
+        if(nextScene&&untilBoundary>=0&&untilBoundary<transitionDuration){
+          const progress=Math.max(0,Math.min(1,(transitionDuration-untilBoundary)/transitionDuration));
+          if(transition==="Dissolve"||transition==="Cross dissolve"){ctx.save();ctx.globalAlpha=progress;await drawSceneBase(ctx,nextScene,0);ctx.restore();}
+          else if(transition==="Fade to black"){ctx.save();ctx.globalAlpha=progress;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+          else if(transition==="Wipe"){ctx.save();ctx.beginPath();ctx.rect(0,0,canvas.width*progress,canvas.height);ctx.clip();await drawSceneBase(ctx,nextScene,0);ctx.restore();}
+          else if(transition==="Dip to white"){ctx.save();ctx.globalAlpha=progress;ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+          else if(transition==="Iris reveal"){ctx.save();ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.hypot(canvas.width,canvas.height)*progress,0,Math.PI*2);ctx.clip();await drawSceneBase(ctx,nextScene,0);ctx.restore();}
+        }
+        if(sceneStart>0&&within<transitionDuration){
+          const incoming=String(scenes[sceneStart-1].transition||"Cut"),progress=Math.max(0,Math.min(1,within/transitionDuration));
+          if(incoming==="Fade from black"){ctx.save();ctx.globalAlpha=1-progress;ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+          else if(incoming==="Dip to white"){ctx.save();ctx.globalAlpha=1-progress;ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+          else if(incoming==="Iris reveal"){ctx.save();ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.beginPath();ctx.arc(canvas.width/2,canvas.height/2,Math.hypot(canvas.width,canvas.height)*progress,0,Math.PI*2);ctx.clip();await drawSceneBase(ctx,scene,within);ctx.restore();}
+        }
         ctx.save();
         for(const {clip} of overlays){const start=Math.max(0,Number(clip.startSeconds)||0),length=Math.max(.1,Number(clip.durationSeconds)||10),age=elapsed-start;if(age<0||age>=length)continue;const asset=assets.find(item=>item.id===clip.assetId),media=asset&&mediaCache.get(asset.id);if(!media||media.tagName!=="VIDEO")continue;const target=Math.max(0,Number(clip.trimInSeconds)||0)+age;if(media.readyState>=2&&Math.abs(media.currentTime-target)>.3){try{media.currentTime=target;}catch{}}if(media.paused)await media.play().catch(()=>{});const fi=Math.max(0,Number(clip.fadeInSeconds)||0),fo=Math.max(0,Number(clip.fadeOutSeconds)||0),fade=Math.min(fi?Math.min(1,age/fi):1,fo?Math.min(1,(length-age)/fo):1);ctx.globalAlpha=Math.max(0,Math.min(1,Number(clip.opacity??1)*fade));renderFrameMedia(ctx,media,clip.mediaFit||"contain",0,0,canvas.width,canvas.height);ctx.globalAlpha=1;}
         ctx.restore();
@@ -98,7 +113,7 @@
         if(performance.now()-lastStatus>1000){sequenceStatus("Rendering WebM · "+Math.round(elapsed/Math.max(.01,total)*100)+"% · 720p / 24 fps");lastStatus=performance.now();}
         if(elapsed<total){await new Promise(resolve=>requestAnimationFrame(resolve));if(!cancelled)return draw();}
       };
-      await draw();for(const media of mediaCache.values())if(media.tagName==="VIDEO")media.pause();for(const entry of audioPlayers.values())entry.player.pause();if(recorder.state==="recording")recorder.stop();await recorderDone;if(cancelled){sequenceStatus("WebM render cancelled. No file was downloaded.");return;}const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(project.name||"infinity-production").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-preview.webm";link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);sequenceStatus("WebM preview render complete. This export has no audio and uses browser-timed frames; it is not a master-quality final render.");
+      await draw();for(const media of mediaCache.values())if(media.tagName==="VIDEO")media.pause();for(const entry of audioPlayers.values())entry.player.pause();if(recorder.state==="recording")recorder.stop();await recorderDone;if(cancelled){sequenceStatus("WebM render cancelled. No file was downloaded.");return;}const blob=new Blob(chunks,{type:mime}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download=(project.name||"infinity-production").replace(/[^a-z0-9]+/gi,"-").toLowerCase()+"-preview.webm";link.click();setTimeout(()=>URL.revokeObjectURL(url),60000);sequenceStatus("WebM preview render complete with timeline audio and supported scene transitions. Browser-timed 720p frames; not a master-quality final render.");
     }catch(error){sequenceStatus(error?.message||"Render failed. Check imported media and try again.");}finally{cancelWebMRender=null;const cancelButton=$("[data-sequence='cancel-render']");if(cancelButton)cancelButton.disabled=true;for(const entry of audioPlayers.values()){entry.player.pause();entry.player.removeAttribute("src");entry.player.load();}stream.getTracks().forEach(track=>track.stop());if(audioContext)await audioContext.close().catch(()=>{});}
   }
   function sequenceScenes(){return current().project?.scenes||[];}
