@@ -20,6 +20,8 @@ on:
       - "generator-hub.js"
       - "integration.js"
       - "timeline.js"
+      - "install.js"
+      - "service-worker.js"
       - "index.html"
       - ".github/workflows/backend-tests.yml"
 
