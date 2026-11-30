@@ -175,3 +175,10 @@
 .picture-track-clip.drop-target{outline:2px dashed rgba(130,220,255,.95);outline-offset:-3px}
 .picture-track-clip:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:3}
 @media(max-width:640px){.picture-track-clip{min-width:128px;gap:5px;padding:5px}.picture-clip-thumb{width:48px;height:44px;flex-basis:48px}}
+
+/* Touch-friendly scene reorder controls */
+.picture-clip-reorder{display:flex;flex:0 0 auto;flex-direction:column;gap:3px;margin-left:auto;position:relative;z-index:2}
+.picture-clip-reorder button{width:27px;height:23px;min-height:23px;padding:0;border:1px solid rgba(180,225,255,.3);border-radius:6px;background:rgba(9,22,34,.88);color:#e8fbff;font-size:13px;line-height:1;touch-action:manipulation}
+.picture-clip-reorder button:disabled{opacity:.28;cursor:not-allowed}
+.picture-clip-reorder button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:640px){.picture-clip-reorder button{width:30px;height:26px;min-height:26px}}
