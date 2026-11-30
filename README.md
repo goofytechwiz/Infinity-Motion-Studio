@@ -3,6 +3,8 @@
 A fresh, responsive creative-production workspace for planning films, animations, characters, scenes, motion references and sound.
 
 ## Current foundation
+- Per-production readiness checklist with eight persistent milestones covering creative brief, storyboard, cast continuity, visual assets, motion, sound, rights and delivery planning. Progress is saved with the production in this browser; it is a planning aid, not a certification or export validation.
+
 
 - Responsive studio shell with desktop sidebar and compact mobile navigation.
 - Production creation and local project storage.
