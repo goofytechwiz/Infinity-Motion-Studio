@@ -165,3 +165,7 @@ Video Studio includes editable quick-note presets for fog, sparks/embers, rain, 
 - Video overlay clips can store time-based keyframes for zoom, horizontal/vertical position, rotation and opacity. Add a keyframe at a chosen clip-local time using the clip's current transform values; duplicate timestamps are replaced.
 - Values interpolate linearly between keyframes and are applied in the sequence preview and experimental WebM renderer. Before the first keyframe and after the last, the nearest keyframe value is held.
 - Keyframes are per clip and saved in the local production data. This is an experimental transform/opacity animation system, not a full keyframe graph, audio automation engine, motion tracking system or frame-accurate NLE.
+
+### Keyframe easing
+- Each transform keyframe can choose the interpolation curve leading into it: linear, ease-in, ease-out or ease-in-out.
+- Easing is applied to interpolated zoom, position, rotation and opacity during sequence preview and experimental WebM preview rendering.
