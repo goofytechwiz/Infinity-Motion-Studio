@@ -60,3 +60,10 @@
 .cost-preview p{font-size:10px;color:#c1d2d7;line-height:1.6;margin:0}
 .cost-preview small{font-size:9px;color:#91a8b0;line-height:1.55}
 .cost-preview button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Production dossier actions */
+.project-card-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px}
+.project-card-actions .project-open{width:100%}
+.project-export{width:100%;border:1px solid #3b5961;border-radius:8px;background:#142630;color:#a9e6df;padding:10px 12px;font:600 10px "DM Sans",sans-serif;cursor:pointer;transition:border-color .18s,background .18s}
+.project-export:hover{border-color:var(--mint);background:#1a343a}
+.settings-help{max-width:760px;color:var(--muted);font-size:10px;line-height:1.65}
