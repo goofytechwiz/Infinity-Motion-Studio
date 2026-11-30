@@ -9,8 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=cost-preview-20261129">
-  <script src="app.js?v=cost-preview-duration-sync-20261129" defer></script>
+  <link rel="stylesheet" href="styles.css?v=production-dossier-restore-20261129">
+  <script src="app.js?v=production-dossier-restore-20261129" defer></script>
   <script src="generator-hub.js?v=model-specific-controls-20261129" defer></script>
   <script src="integration.js?v=save-and-verify-catalog-20261129" defer></script>
 </head>
@@ -65,10 +65,10 @@
           <a href="#storyboard" class="pipeline-step"><span class="step-number">02</span><span class="step-icon">▧</span><b>Develop</b><small>Build the story</small><i>↗</i></a>
           <a href="#image-studio" class="pipeline-step"><span class="step-number">03</span><span class="step-icon">▧</span><b>Image</b><small>Direct the frame</small><i>↗</i></a>
           <a href="#video-studio" class="pipeline-step"><span class="step-number">04</span><span class="step-icon">▶</span><b>Video</b><small>Design the shot</small><i>↗</i></a>
-          <a href="#characters" class="pipeline-step"><span class="step-number">03</span><span class="step-icon">♙</span><b>Design</b><small>Define your cast</small><i>↗</i></a>
-          <a href="#motion" class="pipeline-step"><span class="step-number">04</span><span class="step-icon">◉</span><b>Animate</b><small>Capture movement</small><i>↗</i></a>
-          <a href="#sound" class="pipeline-step"><span class="step-number">05</span><span class="step-icon">♫</span><b>Sound</b><small>Give it a voice</small><i>↗</i></a>
-          <a href="#library" class="pipeline-step"><span class="step-number">06</span><span class="step-icon">▣</span><b>Produce</b><small>Gather your assets</small><i>↗</i></a>
+          <a href="#characters" class="pipeline-step"><span class="step-number">05</span><span class="step-icon">♙</span><b>Design</b><small>Define your cast</small><i>↗</i></a>
+          <a href="#motion" class="pipeline-step"><span class="step-number">06</span><span class="step-icon">◉</span><b>Animate</b><small>Capture movement</small><i>↗</i></a>
+          <a href="#sound" class="pipeline-step"><span class="step-number">07</span><span class="step-icon">♫</span><b>Sound</b><small>Give it a voice</small><i>↗</i></a>
+          <a href="#library" class="pipeline-step"><span class="step-number">08</span><span class="step-icon">▣</span><b>Produce</b><small>Gather your assets</small><i>↗</i></a>
         </div>
       </section>
 
@@ -235,7 +235,7 @@
       <section class="screen" id="screen-settings">
         <div class="page-heading"><div class="eyebrow">STUDIO PREFERENCES</div><h1>Settings</h1><p>Manage your local workspace and understand where your work is stored.</p></div>
         <div class="panel settings-panel"><h2>Secure generation connection</h2><p>Infinity Motion Studio is currently a static website. A secure server endpoint is required before provider accounts can be connected. Provider API keys must stay on that server — never in this page, browser storage, or public GitHub files.</p><div class="integration-status" id="integrationStatus" role="status"><span class="status-dot"></span><div><b>Backend not configured</b><small>No generation server endpoint has been saved in this browser.</small></div></div><label>Backend endpoint URL<input id="backendEndpoint" type="url" inputmode="url" placeholder="https://your-secure-api.example.com"></label><div class="button-row"><button class="secondary-btn" type="button" id="saveBackendEndpoint">Save endpoint</button><button class="primary-btn" type="button" id="testBackendEndpoint">Test connection</button></div><p class="settings-help">This saves only the endpoint address locally. It does not save API keys, connect a provider, or start a paid generation. The endpoint must implement both the health and read-only catalog contracts documented in the repository.</p><div class="note-rule"></div><h2>Provider integration status</h2><ul class="integration-list"><li><span>Kling AI</span><small>Not connected</small></li><li><span>Runway</span><small>Not connected</small></li><li><span>Luma</span><small>Not connected</small></li><li><span>MiniMax</span><small>Not connected</small></li><li><span>FLUX / fal.ai</span><small>Not connected</small></li><li><span>Ideogram · Recraft · Pika</span><small>Not connected</small></li></ul></div>
-        <div class="panel settings-panel"><h2>Workspace storage</h2><p>Production details are saved in this browser on this device. They are not synced to GitHub or a cloud account.</p><button class="secondary-btn" type="button" data-action="export-backup">Export workspace backup</button><div class="note-rule"></div><h2>About this build</h2><p>This is a fresh, functional foundation. Actual AI image/video generation, advanced 3D animation, pose retargeting and AI voice generation require separate integrations and are not represented as working features here.</p><span class="status-label">Fresh foundation · Version 1</span></div>
+        <div class="panel settings-panel"><h2>Workspace storage</h2><p>Production details are saved in this browser on this device. They are not synced to GitHub or a cloud account.</p><button class="secondary-btn" type="button" data-action="export-backup">Export workspace backup</button> <button class="secondary-btn" type="button" data-action="import-backup">Restore workspace backup</button><input id="backupImportInput" type="file" accept="application/json,.json" hidden><p class="settings-help">Restore replaces the productions saved in this browser after a confirmation. Export your current backup first if you need to preserve it. Imported backup files are validated before restoring.</p><div class="note-rule"></div><h2>About this build</h2><p>This is a fresh, functional foundation. Actual AI image/video generation, advanced 3D animation, pose retargeting and AI voice generation require separate integrations and are not represented as working features here.</p><span class="status-label">Fresh foundation · Version 1</span></div>
       </section>
 
       <footer class="main-footer"><span>∞ INFINITY MOTION STUDIO</span><span>CREATE THE IMPOSSIBLE.</span></footer>
