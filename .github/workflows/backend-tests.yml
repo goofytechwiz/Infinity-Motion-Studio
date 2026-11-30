@@ -13,6 +13,10 @@ on:
   pull_request:
     paths:
       - "backend/**"
+      - "app.js"
+      - "generator-hub.js"
+      - "integration.js"
+      - "index.html"
       - ".github/workflows/backend-tests.yml"
 
 jobs:
