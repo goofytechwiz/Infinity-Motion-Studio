@@ -44,3 +44,11 @@ These adapters are scaffolds, not connected to the API. Actual charges must come
 ## Next engineering gate
 
 Choose a no-cost or already available database/identity setup before writing a production adapter. Do not place database service-role keys, provider keys, or shared API tokens in GitHub Pages, browser storage, or client-side JavaScript. Once a database and identity provider are deliberately selected, implement real integration tests and a worker that claims outbox events with row locking/leases, then connect job submission behind explicit quote confirmation and operational spend controls.
+
+## Cloud workspace schema (migration template)
+
+- `004_cloud_workspace.sql` adds owner-scoped projects, immutable project revisions, private asset metadata and an ordered per-owner sync event feed.
+- The project row is the concurrency lock; every write must compare the expected head revision and return a conflict rather than silently overwrite another device.
+- Revision snapshots include a schema version and server-computed content hash. Asset rows contain private object keys, not public URLs.
+- RLS is enabled and no browser policies are created. Apply only with a private backend role after adapting the identity mapping and testing against the chosen PostgreSQL host.
+- This migration is not applied. No cloud workspace API, account login, object storage or sync worker is connected.
