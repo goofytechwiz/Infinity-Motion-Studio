@@ -17,6 +17,13 @@
 - Unknown identities return no account and fail authentication with 403. This helper never silently provisions or links accounts; a separately reviewed onboarding flow must create the internal account after successful provider verification.
 - The helper expects a trusted server-side query function and is not connected to a database or HTTP route.
 
+## Account provisioning
+
+- `postgres-account-provisioner.mjs` creates an internal UUID account or returns the existing account for the same verified `(issuer, subject)` pair inside a trusted database transaction.
+- The unique identity constraint makes repeated sign-in idempotent and prevents duplicate internal accounts. The helper never uses email as an account key.
+- This helper does not verify the identity itself and is not an HTTP route. Call it only after the configured provider adapter has cryptographically verified the access token. The transaction callback must use a private server-side database connection.
+- Account linking is a separate explicit flow requiring recent authentication of both identities and user confirmation; same-email identities must never be merged automatically.
+
 ## Required provider implementation safeguards
 
 - Use the provider's maintained server SDK or a vetted JOSE/JWT library; never implement cryptographic verification by hand.
