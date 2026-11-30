@@ -17,6 +17,7 @@ on:
       - "app.js"
       - "generator-hub.js"
       - "integration.js"
+      - "timeline.js"
       - "index.html"
       - ".github/workflows/backend-tests.yml"
 
@@ -37,6 +38,7 @@ jobs:
         run: |
           node --check ../app.js
           node --check ../generator-hub.js
-          node --check ../integration.js\n          node --check ../timeline.js
+          node --check ../integration.js
+          node --check ../timeline.js
       - name: Run backend tests
         run: npm test
