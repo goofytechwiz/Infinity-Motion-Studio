@@ -4,11 +4,14 @@
   const $=s=>document.querySelector(s);
   const read=()=>{try{const value=JSON.parse(localStorage.getItem(STORE)||"[]");return Array.isArray(value)?value:[];}catch{return[];}};
   let persistedSnapshot=localStorage.getItem(STORE)||"[]";
-  const undoHistory=[],redoHistory=[];
-  const HISTORY_LIMIT=60;
-  const refreshHistoryButtons=()=>{const undo=$("#timelineUndo"),redo=$("#timelineRedo");if(undo)undo.disabled=!undoHistory.length;if(redo)redo.disabled=!redoHistory.length;};
-  const write=projects=>{try{const next=JSON.stringify(projects);if(next!==persistedSnapshot){undoHistory.push(persistedSnapshot);if(undoHistory.length>HISTORY_LIMIT)undoHistory.shift();redoHistory.length=0;}localStorage.setItem(STORE,next);persistedSnapshot=next;refreshHistoryButtons();return true;}catch{alert("Browser storage is full. Export a workspace backup before continuing.");return false;}};
-  function restoreHistory(source,target){if(!source.length)return;const snapshot=source.pop();target.push(persistedSnapshot);try{localStorage.setItem(STORE,snapshot);persistedSnapshot=snapshot;refreshHistoryButtons();render();}catch{source.push(snapshot);alert("Could not restore this edit. Browser storage may be full.");}}
+  const HISTORY_KEY=STORE+":timeline-history",HISTORY_LIMIT=12,HISTORY_BUDGET=900000;
+  const loadHistory=()=>{try{const value=JSON.parse(localStorage.getItem(HISTORY_KEY)||"{}");const clean=items=>Array.isArray(items)?items.filter(item=>typeof item==="string").slice(-HISTORY_LIMIT):[];return{undo:clean(value.undo),redo:clean(value.redo)};}catch{return{undo:[],redo:[]};}};
+  const savedHistory=loadHistory(),undoHistory=savedHistory.undo,redoHistory=savedHistory.redo;
+  const trimHistory=items=>{const result=items.slice(-HISTORY_LIMIT);while(result.reduce((sum,item)=>sum+item.length,0)>HISTORY_BUDGET)result.shift();return result;};
+  const persistHistory=()=>{try{const value={undo:trimHistory(undoHistory),redo:trimHistory(redoHistory)};undoHistory.splice(0,undoHistory.length,...value.undo);redoHistory.splice(0,redoHistory.length,...value.redo);localStorage.setItem(HISTORY_KEY,JSON.stringify(value));}catch{try{localStorage.removeItem(HISTORY_KEY);}catch{}}};
+  const refreshHistoryButtons=()=>{const undo=$("#timelineUndo"),redo=$("#timelineRedo");if(undo){undo.disabled=!undoHistory.length;undo.title=undoHistory.length+" saved undo step(s)";}if(redo){redo.disabled=!redoHistory.length;redo.title=redoHistory.length+" saved redo step(s)";}};
+  const write=projects=>{try{const next=JSON.stringify(projects);if(next!==persistedSnapshot){undoHistory.push(persistedSnapshot);redoHistory.length=0;}localStorage.setItem(STORE,next);persistedSnapshot=next;persistHistory();refreshHistoryButtons();return true;}catch{alert("Browser storage is full. Export a workspace backup before continuing.");return false;}};
+  function restoreHistory(source,target){if(!source.length)return;const snapshot=source.pop();target.push(persistedSnapshot);try{localStorage.setItem(STORE,snapshot);persistedSnapshot=snapshot;persistHistory();refreshHistoryButtons();render();}catch{source.push(snapshot);alert("Could not restore this edit. Browser storage may be full.");}}
   const esc=value=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
   const duration=scene=>{const value=Number(scene.durationSeconds);return Number.isFinite(value)&&value>0?Math.min(3600,value):5;};
   const fmt=seconds=>{const s=Math.max(0,Math.round(seconds));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");};
