@@ -37,7 +37,9 @@ The fal pricing adapter performs read-only price lookups. The separate fal queue
 - `storage/003_generation_job_outbox.sql` adds a durable worker handoff table. The quote reservation transaction inserts the pending outbox event atomically with the job and spend reservation.
 - `storage/postgres-outbox-store.mjs` claims rows with `FOR UPDATE SKIP LOCKED`, reclaims expired leases, fences acknowledgements with lease tokens, and can park ambiguous submissions for manual review.
 - `workers/generation-outbox-worker.mjs` retries only errors explicitly declared safe to retry. Unclassified failures are parked as `submission_unknown`; they are not automatically resubmitted.
-- `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It is not a JWT signature verifier by itself and is not mounted in the server.
+- `auth/authenticate.mjs` defines a provider-neutral verified-token boundary. It independently checks issuer, audience, expiry, optional not-before/issued-at claims and bounded subject; the provider adapter must still verify JWT signatures with trusted keys. It is not mounted in the server.
+- `auth/README.md` documents the identity-provider adapter contract, key rotation, session policy, immutable issuer/subject mapping and per-resource authorization requirements.
+- `test/authenticate.test.mjs` covers malformed/oversized tokens, claim validation, editable-metadata isolation, unprovisioned users, lookup outages and fail-closed behavior. Its verifier is mocked; it does not prove a live provider integration.
 - `storage/postgres-generation-store.mjs` reserves a quote and creates a job, spend reservation and outbox event transactionally.
 - `storage/postgres-generation-settlement-store.mjs` reconciles a completed or failed job exactly once by releasing the original reservation and recording actual charge (if any).
 - `providers/request-fingerprint.mjs` computes a canonical SHA-256 digest. The future quote-issuance path must calculate and persist it server-side; the browser must never be trusted to supply it.
