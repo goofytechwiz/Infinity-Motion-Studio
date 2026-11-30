@@ -67,3 +67,25 @@
 .project-export{width:100%;border:1px solid #3b5961;border-radius:8px;background:#142630;color:#a9e6df;padding:10px 12px;font:600 10px "DM Sans",sans-serif;cursor:pointer;transition:border-color .18s,background .18s}
 .project-export:hover{border-color:var(--mint);background:#1a343a}
 .settings-help{max-width:760px;color:var(--muted);font-size:10px;line-height:1.65}
+
+
+/* Timeline & shot planner */
+.timeline-summary{display:grid;grid-template-columns:repeat(3,minmax(110px,1fr)) minmax(180px,2fr);gap:10px;margin:0 0 16px}
+.timeline-summary>div,.timeline-summary>p{margin:0;padding:15px;border:1px solid var(--line);border-radius:10px;background:#172630}
+.timeline-summary small{display:block;color:#8ca5af;font-size:8px;letter-spacing:1.1px}
+.timeline-summary b{display:block;margin-top:5px;color:var(--mint);font:600 22px "Space Grotesk"}
+.timeline-summary p{align-self:stretch;color:var(--muted);font-size:10px;line-height:1.6;display:flex;align-items:center}
+.timeline-ruler{display:flex;gap:4px;min-height:72px;overflow:hidden;padding:9px;margin-bottom:16px;border:1px solid var(--line);border-radius:12px;background:#101d26}
+.timeline-block{min-width:24px;display:flex;align-items:flex-end;justify-content:center;padding:8px 5px;border:1px solid #47727b;border-radius:7px;background:linear-gradient(155deg,#28515a,#1a3540);color:#e6ffff;font-size:9px;overflow:hidden}
+.timeline-block span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline-scene-list{display:grid;gap:12px}
+.timeline-scene{padding:15px;border:1px solid var(--line);border-radius:11px;background:#14232c}
+.timeline-scene-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.timeline-scene-head b{font:600 13px "Space Grotesk"}
+.timeline-scene-head small{color:var(--cyan);font-size:9px}
+.timeline-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.timeline-fields label{display:grid;gap:6px;color:#c6d7dc;font-size:9px}
+.timeline-fields input,.timeline-fields select{width:100%;min-width:0;border:1px solid #344b56;border-radius:7px;background:#111e27;color:#e8f2f4;padding:9px;font-size:10px}
+.timeline-fields .wide-field{grid-column:span 2}
+.timeline-foot{margin-top:10px;color:#8ca5af;font-size:9px}
+@media(max-width:760px){.timeline-summary{grid-template-columns:repeat(3,minmax(0,1fr))}.timeline-summary>p{grid-column:1/-1}.timeline-fields{grid-template-columns:1fr 1fr}.timeline-fields .wide-field{grid-column:1/-1}.timeline-scene-head{align-items:flex-start;flex-direction:column}.timeline-ruler{min-height:62px}}
