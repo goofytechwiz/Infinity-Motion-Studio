@@ -59,5 +59,9 @@ Generation remains disabled. Do not connect the fal queue adapter until provider
 - `storage/postgres-workspace-store.mjs` implements owner-scoped project listing/reading and optimistic, immutable revision saves. It derives ownership only from a trusted internal owner ID, locks the project row, rejects stale revisions, and commits the snapshot, head update and sync event together.
 - `test/postgres-workspace-store.test.mjs` verifies owner-scoped queries, atomic revision writes, cross-account/missing/archived/stale rejection and document limits.
 - `cloud/WORKSPACE_STORE.md` documents the adapter contract and explicitly records that it is not mounted or connected to a live database.
+- `storage/private-asset-store.mjs` implements a provider-neutral private asset lifecycle: owner-scoped upload initiation, short-lived signed URLs, server-side object size/MIME/checksum verification, owner-scoped downloads and safe deletion. It is not connected to a storage vendor or HTTP route.
+- `test/private-asset-store.test.mjs` covers project ownership, MIME/size validation, upload verification, private download authorization and deletion ordering.
+- `storage/006_asset_event_multiplicity.sql` allows multiple asset events at one project revision; apply after migrations 004 and 005 in a reviewed database migration.
+- `cloud/PRIVATE_MEDIA_STORAGE.md` describes the private bucket contract, security controls and remaining malware-scanning/deployment requirements.
 - This is schema/design scaffolding only. It has not been applied to PostgreSQL, is not mounted in the HTTP API, and does not create user accounts or cloud sync. The existing local browser workspace remains unchanged.
 - A production identity provider, verified token adapter, database host/connection, private object storage, migration runner, API handlers and real integration tests are still required. Do not expose database or identity-provider service keys to the browser.
