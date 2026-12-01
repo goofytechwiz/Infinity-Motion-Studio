@@ -22,9 +22,9 @@ function setup({ authenticated = true, allowed = true } = {}) {
   const calls = [];
   const workspaceStore = {
     async listProjects(args) { calls.push({ method: "listProjects", args }); return []; },
-    async getProject(args) { calls.push({ method: "getProject", args }); return { id: project }; }
+    async getProject(args) { calls.push({ method: "getProject", args }); return { id: project, head_revision: 5, document: { title: "Server", shots: [{ id: "a", name: "changed" }] } }; }
   };
-  const syncStore = Object.fromEntries(["registerDevice", "pullEvents", "acknowledgeDevice", "applyProjectMutation"].map(method => [
+  const syncStore = Object.fromEntries(["registerDevice", "pullEvents", "acknowledgeDevice", "applyProjectMutation", "listProjectRevisions", "getProjectRevision", "restoreProjectRevision"].map(method => [
     method, async args => { calls.push({ method, args }); return { ok: true }; }
   ]));
   const handle = createCloudSyncRoutes({
@@ -104,4 +104,32 @@ test("malformed sync cursors and extra mutation fields fail closed", async () =>
     clientMutationId: mutation, expectedHeadRevision: 0, schemaVersion: 1, document: {}, arbitrary: "not allowed"
   }), body);
   assert.equal(body.status, 400);
+});
+
+
+test("revision history and restore are owner-scoped and restore as a new mutation", async () => {
+  const s = setup();
+  const history = res();
+  await s.handle(req("GET", `/v1/projects/${project}/revisions?limit=20&before=9`), history);
+  assert.equal(history.status, 200);
+  assert.deepEqual(s.calls.find(x => x.method === "listProjectRevisions").args, { ownerId: owner, projectId: project, limit: 20, beforeRevision: 9 });
+  const restore = res();
+  await s.handle(req("POST", `/v1/projects/${project}/restore`, { sourceRevision: 2, expectedHeadRevision: 5, clientMutationId: mutation }), restore);
+  assert.equal(restore.status, 200);
+  assert.deepEqual(s.calls.find(x => x.method === "restoreProjectRevision").args, { ownerId: owner, projectId: project, sourceRevision: 2, expectedHeadRevision: 5, clientMutationId: mutation });
+});
+
+test("conflict comparison reports overlapping paths without auto-merging", async () => {
+  const s = setup();
+  const compared = res();
+  await s.handle(req("POST", `/v1/projects/${project}/compare`, {
+    baseRevision: 2, document: { title: "Base", shots: [{ id: "a", name: "incoming" }] }
+  }), compared);
+  const body = JSON.parse(compared.body);
+  assert.equal(compared.status, 200);
+  assert.equal(body.currentRevision, 5);
+  assert.equal(body.autoMerged, false);
+  assert.equal(body.requiresUserResolution, true);
+  assert.ok(body.conflictingPaths.includes("/shots"));
+  assert.equal(s.calls.find(x => x.method === "getProjectRevision").args.ownerId, owner);
 });
