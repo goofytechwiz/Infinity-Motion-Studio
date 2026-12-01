@@ -91,6 +91,8 @@ function setMode(nextMode) {
   modeSwitch.textContent = isSignup ? "Already have an account? Sign in" : "New to Infinity Motion? Create an account";
   submit.textContent = isSignup ? "Create account" : isForgot ? "Send reset link" : isRecovery ? "Save new password" : "Sign in";
   recoveryNote.hidden = !isRecovery;
+  nameInput.required = isSignup;
+  password.autocomplete = isSignup || isRecovery ? "new-password" : "current-password";
   emailInput.required = !isRecovery;
   password.required = !isForgot;
   confirmPassword.required = isSignup || isRecovery;
