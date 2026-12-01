@@ -10,7 +10,7 @@
 4. Completion checks actual stored size, content type and optional SHA-256 against the pending record. A mismatch stays pending and is not downloadable.
 5. A verified object moves into quarantine before the injected malware scanner inspects it. Only an explicit clean verdict promotes it to available. A malicious, missing or ambiguous verdict stays quarantined; a scanner outage returns a retryable service error while the object remains unavailable.
 6. Only available assets receive short-lived HTTPS download URLs (two minutes). Deletion first moves metadata into a non-downloadable deleting state, then removes the object and marks metadata deleted. If object deletion fails, retry the idempotent delete operation; the asset stays unavailable.
-7. The adapter never returns raw object keys as public URLs. It requires a storage implementation with signUpload, signDownload, headObject and deleteObject methods.
+7. The adapter never returns raw object keys as public URLs. Successful additions and removals append owner-scoped `asset_added` / `asset_removed` events to the ordered sync feed in the same transaction as the availability/deletion metadata transition. It requires a storage implementation with signUpload, signDownload, headObject and deleteObject methods.
 
 The MIME allowlist is intentionally narrow. Extend it only with a deliberate security review. The asset store now requires an injected `scanner.scanObject()` adapter and fails closed if one is absent. The actual scanner service, signature updates, archive/decompression limits, false-positive review and operational quarantine workflow remain deployment-specific work; do not treat the interface or MIME/checksum validation as proof that a real scanner is operating.
 
