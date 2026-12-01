@@ -6,6 +6,7 @@
 .account-mark{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,rgba(68,223,223,.2),rgba(142,107,255,.22));border:1px solid rgba(106,231,234,.35);font-size:32px;color:#9ff8f1}
 .account-card h2{font:700 28px/1.15 'Space Grotesk',sans-serif;margin:0}
 .account-card p{color:#a9bbc8;line-height:1.55;margin:0}
+.account-card form{display:grid;gap:13px}
 .account-card label{display:grid;gap:7px;color:#c7d9e3;font-size:13px;font-weight:650}
 .account-card input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(155,190,208,.22);border-radius:12px;background:#0d1721;color:#fff;font:500 15px 'DM Sans',sans-serif;outline:none}
 .account-card input:focus{border-color:#67e2df;box-shadow:0 0 0 3px rgba(103,226,223,.12)}
