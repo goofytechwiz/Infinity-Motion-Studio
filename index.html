@@ -15,14 +15,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=retarget-profile-20261130">
+  <link rel="stylesheet" href="styles.css?v=retarget-profile-20261130">\n  <link rel="stylesheet" href="auth.css?v=supabase-account-20261130">
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
   <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
   <script src="app.js?v=retarget-profile-20261130" defer></script>
   <script src="generator-hub.js?v=model-specific-controls-20261129" defer></script>
   <script src="integration.js?v=save-and-verify-catalog-20261129" defer></script>
   <script src="timeline.js?v=keyframe-easing-20261130" defer></script>
-  <script src="install.js?v=pwa-install-20261130" defer></script>
+  <script src="install.js?v=pwa-install-20261130" defer></script>\n  <script type="module" src="auth.js?v=supabase-account-20261130"></script>
 </head>
 <body>
   <div class="app-shell">
@@ -56,7 +56,7 @@
       <header class="topbar">
         <div class="mobile-brand"><span class="brand-mark">∞</span><b>INFINITY MOTION</b></div>
         <div class="breadcrumb"><span>STUDIO</span><i>/</i><b id="currentSection">Overview</b></div>
-        <div class="top-actions"><span class="autosave"><span class="live-dot"></span> Local workspace</span><button class="avatar" type="button" aria-label="Profile">IM</button></div>
+        <div class="top-actions"><span class="autosave"><span class="live-dot"></span> Local workspace</span><button class="avatar" id="accountButton" type="button" aria-label="Sign in or create an account"><span id="accountButtonText">Sign in</span></button></div>
       </header>
 
       <section class="screen active" id="screen-home">
@@ -299,6 +299,35 @@
       <div class="button-row"><button class="secondary-btn" value="cancel">Cancel</button><button class="primary-btn" id="createProjectConfirm" value="default">Create production ↗</button></div>
     </form>
   </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="accountDialog" class="account-dialog">
+    <div class="account-card">
+      <button class="account-close" id="accountClose" type="button" aria-label="Close account window">×</button>
+      <div class="account-mark" aria-hidden="true">∞</div>
+      <div><div class="eyebrow">YOUR CREATIVE IDENTITY</div><h2 id="accountTitle">Welcome back</h2><p id="accountIntro">Sign in to manage your studio account.</p></div>
+      <div id="accountFormPanel">
+        <form id="accountForm">
+          <label id="accountDisplayNameField" hidden>Display name<input id="accountDisplayName" type="text" maxlength="60" autocomplete="name" placeholder="How should we address you?"></label>
+          <label>Email address<input id="accountEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required></label>
+          <label id="accountPasswordField">Password<input id="accountPassword" type="password" autocomplete="current-password" minlength="8" required></label>
+          <label id="accountConfirmField" hidden>Confirm password<input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8"></label>
+          <label id="accountConfirmPasswordField" hidden>Confirm new password<input id="accountConfirmPassword" type="password" autocomplete="new-password" minlength="8"></label>
+          <label class="account-password-toggle"><input id="accountShowPassword" type="checkbox"> Show password</label>
+          <p id="accountRecoveryNote" class="account-small" hidden>Choose a new password you have not used elsewhere.</p>
+          <div class="account-actions"><button class="primary-btn" id="accountSubmit" type="submit">Sign in</button><button class="account-link" id="accountForgot" type="button">Forgot password?</button><button class="account-link" id="accountModeSwitch" type="button">New to Infinity Motion? Create an account</button></div>
+        </form>
+      </div>
+      <div id="accountSignedIn" class="account-profile" hidden>
+        <strong id="accountSignedInName">Your account</strong>
+        <span id="accountSignedInEmail"></span>
+        <em id="accountVerifiedStatus">Email status</em>
+        <p class="account-small">Your current productions and media remain stored locally on this device. Account sign-in does not yet sync or upload them.</p>
+        <button class="secondary-btn" id="accountSignOut" type="button">Sign out</button>
+      </div>
+      <div id="accountMessage" class="account-message" role="status" aria-live="polite" hidden></div>
+      <p class="account-small">Secure account authentication is provided by Supabase. Never share your password or verification links.</p>
+    </div>
+  </dialog>
+\n  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
