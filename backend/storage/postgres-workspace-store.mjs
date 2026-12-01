@@ -40,6 +40,7 @@ export function createPostgresWorkspaceStore(pool, { makeId = randomUUID } = {})
       requireIds(ownerId, projectId);
       if (!Number.isSafeInteger(expectedHeadRevision) || expectedHeadRevision < 0) throw problem("A valid expected project revision is required.", 400);
       if (!Number.isSafeInteger(schemaVersion) || schemaVersion < 1) throw problem("A valid project schema version is required.", 400);
+      if (!document || typeof document !== "object" || Array.isArray(document) || Object.getPrototypeOf(document) !== Object.prototype) throw problem("Project document must be a plain JSON object.", 400);
       const serialized = canonical(document);
       if (Buffer.byteLength(serialized, "utf8") > MAX_DOCUMENT_BYTES) throw problem("Project document exceeds the 2 MB limit.", 413);
       const digest = createHash("sha256").update(serialized).digest("hex");
