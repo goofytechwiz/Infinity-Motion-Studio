@@ -60,6 +60,8 @@ export function createCloudSyncRoutes({ authenticate, workspaceStore, syncStore,
     const path = url.pathname;
     const projectMatch = /^\/v1\/projects\/([0-9a-f-]{36})$/.exec(path);
     const revisionMatch = /^\/v1\/projects\/([0-9a-f-]{36})\/revisions$/.exec(path);
+    const restoreMatch = /^\/v1\/projects\/([0-9a-f-]{36})\/restore$/.exec(path);
+    const compareMatch = /^\/v1\/projects\/([0-9a-f-]{36})\/compare$/.exec(path);
     const deviceAckMatch = /^\/v1\/sync\/devices\/([0-9a-f-]{36})\/ack$/.exec(path);
     const recognized = ["/v1/projects", "/v1/sync/events", "/v1/sync/devices"].includes(path) || !!projectMatch || !!revisionMatch || !!restoreMatch || !!compareMatch || !!deviceAckMatch;
     if (!recognized) return false;
