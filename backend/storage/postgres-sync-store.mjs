@@ -68,6 +68,42 @@ export function createPostgresSyncStore(pool, { makeId = randomUUID } = {}) {
       });
     },
 
+
+    async listProjectRevisions({ ownerId, projectId, limit = 50, beforeRevision = null }) {
+      ids(ownerId, projectId);
+      if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw problem("Revision page size must be between 1 and 100.", 400);
+      if (beforeRevision !== null && (!Number.isSafeInteger(beforeRevision) || beforeRevision < 1)) throw problem("A valid revision cursor is required.", 400);
+      const project = await pool.query("SELECT id FROM studio_projects WHERE id = $1 AND owner_id = $2 AND archived_at IS NULL", [projectId, ownerId]);
+      if (!project.rows[0]) throw problem("Project not found.", 404);
+      const result = await pool.query(
+        "SELECT revision, parent_revision, schema_version, content_sha256, created_at FROM studio_project_revisions WHERE project_id = $1 AND owner_id = $2 AND ($3::bigint IS NULL OR revision < $3) ORDER BY revision DESC LIMIT $4",
+        [projectId, ownerId, beforeRevision, limit]
+      );
+      return { revisions: result.rows, nextBeforeRevision: result.rows.length === limit ? Number(result.rows[result.rows.length - 1].revision) : null };
+    },
+
+    async getProjectRevision({ ownerId, projectId, revision }) {
+      ids(ownerId, projectId);
+      if (!Number.isSafeInteger(revision) || revision < 1) throw problem("A valid project revision is required.", 400);
+      const result = await pool.query(
+        "SELECT revision, parent_revision, schema_version, document, content_sha256, created_at FROM studio_project_revisions WHERE project_id = $1 AND owner_id = $2 AND revision = $3",
+        [projectId, ownerId, revision]
+      );
+      if (!result.rows[0]) throw problem("Project revision not found.", 404);
+      return result.rows[0];
+    },
+
+    async restoreProjectRevision({ ownerId, projectId, sourceRevision, clientMutationId, expectedHeadRevision }) {
+      const source = await this.getProjectRevision({ ownerId, projectId, revision: sourceRevision });
+      const current = await pool.query("SELECT schema_version FROM studio_projects WHERE id = $1 AND owner_id = $2 AND archived_at IS NULL", [projectId, ownerId]);
+      if (!current.rows[0]) throw problem("Project not found.", 404);
+      return this.applyProjectMutation({
+        ownerId, projectId, clientMutationId, expectedHeadRevision,
+        schemaVersion: Number(source.schema_version || current.rows[0].schema_version),
+        document: source.document
+      });
+    },
+
     async applyProjectMutation({ ownerId, projectId, clientMutationId, expectedHeadRevision, schemaVersion, document }) {
       ids(ownerId, projectId);
       if (!UUID.test(clientMutationId || "")) throw problem("A valid client mutation ID is required.", 400);
