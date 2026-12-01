@@ -16,3 +16,16 @@ The MIME allowlist is intentionally narrow. Extend it only with a deliberate sec
 ## Required deployment work
 
 Choose and configure a private object-storage provider, implement its adapter, enforce signed upload content-length and content-type constraints at the provider, apply reviewed SQL migrations, add malware scanning/quarantine, add API routes with verified authentication and per-user rate limits, and test with real private buckets. None of these services is provisioned or connected by this module.
+
+## HTTP route boundary
+
+`routes/private-assets.mjs` supplies a route handler factory with these intended endpoints:
+
+- `POST /v1/projects/:projectId/assets` — begin a private upload.
+- `POST /v1/projects/:projectId/assets/:assetId/complete` — verify and promote a completed upload.
+- `POST /v1/projects/:projectId/assets/:assetId/download` — issue a short-lived private download URL.
+- `DELETE /v1/projects/:projectId/assets/:assetId` — remove an asset.
+
+Every request passes through the injected verified authenticator. The owner ID is taken only from that authenticated result; owner IDs, object keys and arbitrary fields are not accepted from request JSON. The factory also requires an injected per-account rate-limit guard and caps JSON bodies at 8 KiB. Its tests use fake authentication and storage and do not establish production integration.
+
+The route factory is deliberately not mounted in `server.mjs`. Mounting it is gated on a real signature-verifying identity-provider adapter, a live database, a private storage implementation, durable rate limits, malware scanning/quarantine and end-to-end integration tests. The existing shared development token is not a substitute for user authentication.
