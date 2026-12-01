@@ -20,7 +20,6 @@ const submit = document.querySelector("#accountSubmit");
 const modeSwitch = document.querySelector("#accountModeSwitch");
 const forgot = document.querySelector("#accountForgot");
 const displayNameField = document.querySelector("#accountDisplayNameField");
-const confirmField = document.querySelector("#accountConfirmField");
 const passwordField = document.querySelector("#accountPasswordField");
 const confirmPasswordField = document.querySelector("#accountConfirmPasswordField");
 const password = document.querySelector("#accountPassword");
@@ -84,7 +83,6 @@ function setMode(nextMode) {
         ? "Set a new password for your account."
         : "Sign in to manage your studio account.";
   displayNameField.hidden = !isSignup;
-  confirmField.hidden = !isSignup;
   passwordField.hidden = isForgot;
   confirmPasswordField.hidden = !(isSignup || isRecovery);
   emailInput.closest("label").hidden = isRecovery;
@@ -93,6 +91,9 @@ function setMode(nextMode) {
   modeSwitch.textContent = isSignup ? "Already have an account? Sign in" : "New to Infinity Motion? Create an account";
   submit.textContent = isSignup ? "Create account" : isForgot ? "Send reset link" : isRecovery ? "Save new password" : "Sign in";
   recoveryNote.hidden = !isRecovery;
+  emailInput.required = !isRecovery;
+  password.required = !isForgot;
+  confirmPassword.required = isSignup || isRecovery;
   showMessage("");
   password.value = "";
   confirmPassword.value = "";
@@ -151,8 +152,8 @@ form.addEventListener("submit", async event => {
         updateAccountUI(data.user);
         showMessage("Your account is ready. Your email has been confirmed.", "success");
       } else {
-        showMessage("Account created. Check your inbox for the verification email, then return here to sign in.", "success");
         setMode("signin");
+        showMessage("Account created. Check your inbox for the verification email, then return here to sign in.", "success");
       }
     } else if (mode === "signin") {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password: password.value });
