@@ -18,3 +18,15 @@ The postgres-workspace-store.mjs module is a server-side repository adapter for 
 - saveProjectRevision({ ownerId, projectId, expectedHeadRevision, schemaVersion, document })
 
 This is an adapter and testable security boundary, not a connected cloud service. The SQL migration still must be deliberately applied to a database, and the API must derive owner IDs from verified tokens before invoking it.
+
+## Incremental sync and mutation receipts
+
+`storage/postgres-sync-store.mjs` adds the sync protocol primitives:
+
+- Device IDs are account-scoped. A device ID already owned by another account cannot be claimed.
+- Event pulls use the server-generated monotonically increasing `studio_sync_events.sequence`, never client timestamps.
+- Device acknowledgements are monotonic and cannot advance beyond the highest event sequence belonging to that account.
+- Project mutations claim a unique `(owner_id, client_mutation_id)` receipt and, in one PostgreSQL transaction, lock the owner-scoped project, compare the expected head revision, insert the immutable snapshot, advance the head, append the event and complete the receipt.
+- A matching completed retry returns the saved result without a second revision. Reusing a mutation ID with different content is rejected. An uncertain/non-completed receipt returns a conflict requiring reconciliation, not blind replay.
+
+`routes/cloud-sync.mjs` defines authenticated HTTP endpoints for project list/detail, revision mutation, device registration, event pull and device acknowledgement. The owner ID is always taken from the injected verified authentication result. Both route and store layers require explicit rate limiting. The route factory is deliberately not mounted in `server.mjs`; production activation still requires the real identity verifier, PostgreSQL connection, reviewed migrations, durable rate limiting, and end-to-end tests across multiple devices. No cloud account or device has been connected by this code change.
