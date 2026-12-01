@@ -1,0 +1,28 @@
+/* Account and authentication dialog */
+.account-dialog{width:min(480px,calc(100% - 28px));max-width:480px;padding:0;border:1px solid rgba(110,221,232,.28);border-radius:24px;background:linear-gradient(145deg,#172433,#101923 72%);color:#edf7fb;box-shadow:0 28px 100px rgba(0,0,0,.62),0 0 55px rgba(48,202,218,.12)}
+.account-dialog::backdrop{background:rgba(3,8,14,.78);backdrop-filter:blur(12px)}
+.account-card{position:relative;padding:30px;display:grid;gap:15px}
+.account-close{position:absolute;right:17px;top:13px;width:38px;height:38px;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font-size:25px;cursor:pointer}
+.account-mark{width:52px;height:52px;display:grid;place-items:center;border-radius:16px;background:linear-gradient(135deg,rgba(68,223,223,.2),rgba(142,107,255,.22));border:1px solid rgba(106,231,234,.35);font-size:32px;color:#9ff8f1}
+.account-card h2{font:700 28px/1.15 'Space Grotesk',sans-serif;margin:0}
+.account-card p{color:#a9bbc8;line-height:1.55;margin:0}
+.account-card label{display:grid;gap:7px;color:#c7d9e3;font-size:13px;font-weight:650}
+.account-card input{width:100%;box-sizing:border-box;padding:13px 14px;border:1px solid rgba(155,190,208,.22);border-radius:12px;background:#0d1721;color:#fff;font:500 15px 'DM Sans',sans-serif;outline:none}
+.account-card input:focus{border-color:#67e2df;box-shadow:0 0 0 3px rgba(103,226,223,.12)}
+.account-card [hidden]{display:none!important}
+.account-password-toggle{display:flex!important;align-items:center;gap:9px!important;font-weight:500!important}
+.account-password-toggle input{width:17px;height:17px;accent-color:#65e3dc}
+.account-actions{display:grid;gap:10px}
+.account-actions button{width:100%;justify-content:center}
+.account-link{border:0;background:none;color:#8fe9e4;padding:7px;cursor:pointer;font:600 13px 'DM Sans',sans-serif}
+.account-message{padding:12px 13px;border-radius:12px;background:rgba(90,180,205,.1);border:1px solid rgba(90,180,205,.24);color:#c6f4f2;font-size:13px;line-height:1.5}
+.account-message[data-kind="error"]{background:rgba(245,92,112,.1);border-color:rgba(245,92,112,.28);color:#ffc1c9}
+.account-message[data-kind="success"]{background:rgba(66,208,156,.1);border-color:rgba(66,208,156,.28);color:#b8f8dc}
+.account-small{font-size:12px!important;color:#8fa6b4!important}
+.account-profile{padding:18px;border:1px solid rgba(155,190,208,.18);border-radius:16px;background:rgba(255,255,255,.035);display:grid;gap:7px}
+.account-profile strong{font-size:17px}
+.account-profile span{color:#a9bbc8;font-size:13px;overflow-wrap:anywhere}
+.account-profile em{color:#8fe9e4;font-size:12px;font-style:normal}
+.avatar{min-width:42px}
+.top-actions .avatar{cursor:pointer}
+@media(max-width:600px){.account-card{padding:25px 21px}.account-card h2{font-size:25px}}
