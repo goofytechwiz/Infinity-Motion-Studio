@@ -48,7 +48,8 @@ const friendlyError = error => {
   if (/email not confirmed/i.test(text)) return "Please verify your email address before signing in.";
   if (/user already registered/i.test(text)) return "An account already exists for this email. Try signing in instead.";
   if (/password should be at least/i.test(text)) return "Choose a longer password (at least 8 characters).";
-  if (/email address not authorized/i.test(text)) return "Supabase’s default email service only sends to addresses on the project team. Public sign-ups need a custom SMTP email provider configured in Supabase.";\n  if (/rate limit/i.test(text)) return "Too many requests. Please wait a little before trying again.";
+  if (/email address not authorized/i.test(text)) return "Supabase’s default email service only sends to addresses on the project team. Public sign-ups need a custom SMTP email provider configured in Supabase.";
+  if (/rate limit/i.test(text)) return "Too many requests. Please wait a little before trying again.";
   return text;
 };
 const initials = user => {
