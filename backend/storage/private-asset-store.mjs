@@ -92,12 +92,15 @@ export function createPrivateAssetStore(pool, storage, { makeId = randomUUID, up
 
     async deleteAsset({ ownerId, projectId, assetId }) {
       if (!validId(ownerId) || !validId(projectId) || !validId(assetId)) throw fail("Valid account, project and asset IDs are required.", 400);
-      const found = await pool.query("SELECT object_key, status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
-      const asset = found.rows[0];
-      if (!asset) throw fail("Asset not found.", 404);
-      if (asset.status === "deleted") return { assetId, status: "deleted" };
-      await storage.deleteObject({ objectKey: asset.object_key });
-      await pool.query("UPDATE studio_assets SET status = 'deleted', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
+      const claimed = await pool.query("UPDATE studio_assets SET status = 'quarantined', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3 AND status IN ('pending','available') RETURNING object_key", [assetId, projectId, ownerId]);
+      if (!claimed.rows[0]) {
+        const existing = await pool.query("SELECT status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
+        if (!existing.rows[0]) throw fail("Asset not found.", 404);
+        if (existing.rows[0].status === "deleted") return { assetId, status: "deleted" };
+        throw fail("This asset is already being processed.", 409);
+      }
+      await storage.deleteObject({ objectKey: claimed.rows[0].object_key });
+      await pool.query("UPDATE studio_assets SET status = 'deleted', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3 AND status = 'quarantined'", [assetId, projectId, ownerId]);
       return { assetId, status: "deleted" };
     }
   };
