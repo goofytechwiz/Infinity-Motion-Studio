@@ -93,6 +93,8 @@ function setMode(nextMode) {
   recoveryNote.hidden = !isRecovery;
   nameInput.required = isSignup;
   password.autocomplete = isSignup || isRecovery ? "new-password" : "current-password";
+  nameInput.required = isSignup;
+  password.autocomplete = isSignup || isRecovery ? "new-password" : "current-password";
   emailInput.required = !isRecovery;
   password.required = !isForgot;
   confirmPassword.required = isSignup || isRecovery;
