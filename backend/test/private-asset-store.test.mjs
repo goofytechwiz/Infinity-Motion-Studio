@@ -4,7 +4,7 @@ import { createPrivateAssetStore } from "../storage/private-asset-store.mjs";
 const owner = "11111111-1111-4111-8111-111111111111";
 const project = "22222222-2222-4222-8222-222222222222";
 const asset = "33333333-3333-4333-8333-333333333333";
-function setup({ projectExists = true, head = { byteSize: 1024, contentType: "image/png", sha256: "a".repeat(64) } = {}) {
+function setup({ projectExists = true, head = { byteSize: 1024, contentType: "image/png", sha256: "a".repeat(64) } } = {}) {
  const calls=[];
  const rows=[];
  const client={async query(sql,params=[]){calls.push({sql,params});if(sql.includes("SELECT status FROM studio_assets"))return {rows:[{status:"pending"}]};if(sql.includes("SELECT head_revision"))return {rows:[{head_revision:0}]};return {rows:[],rowCount:1};},release(){calls.push({sql:"RELEASE"});}};
