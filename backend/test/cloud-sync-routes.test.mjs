@@ -25,7 +25,7 @@ function setup({ authenticated = true, allowed = true } = {}) {
     async getProject(args) { calls.push({ method: "getProject", args }); return { id: project, head_revision: 5, document: { title: "Server", shots: [{ id: "a", name: "changed" }] } }; }
   };
   const syncStore = Object.fromEntries(["registerDevice", "pullEvents", "acknowledgeDevice", "applyProjectMutation", "listProjectRevisions", "getProjectRevision", "restoreProjectRevision"].map(method => [
-    method, async args => { calls.push({ method, args }); return { ok: true }; }
+    method, async args => { calls.push({ method, args }); if (method === "getProjectRevision") return { revision: args.revision, document: { title: "Base", shots: [{ id: "a", name: "old" }] } }; return { ok: true }; }
   ]));
   const handle = createCloudSyncRoutes({
     authenticate: async () => { if (!authenticated) throw new Error("no session"); return { id: owner }; },
