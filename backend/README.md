@@ -56,5 +56,8 @@ Generation remains disabled. Do not connect the fal queue adapter until provider
 - `storage/004_cloud_workspace.sql` defines owner-scoped projects, immutable JSON revisions, private asset metadata and an ordered sync event feed.
 - `storage/005_cloud_sync_safety.sql` adds per-device acknowledged cursors and idempotent mutation receipts to prevent duplicate writes after interrupted network requests.
 - `docs/CLOUD_SYNC_ARCHITECTURE.md` defines opt-in privacy boundaries, conflict handling, rollout gates and the two-device test plan.
+- `storage/postgres-workspace-store.mjs` implements owner-scoped project listing/reading and optimistic, immutable revision saves. It derives ownership only from a trusted internal owner ID, locks the project row, rejects stale revisions, and commits the snapshot, head update and sync event together.
+- `test/postgres-workspace-store.test.mjs` verifies owner-scoped queries, atomic revision writes, cross-account/missing/archived/stale rejection and document limits.
+- `cloud/WORKSPACE_STORE.md` documents the adapter contract and explicitly records that it is not mounted or connected to a live database.
 - This is schema/design scaffolding only. It has not been applied to PostgreSQL, is not mounted in the HTTP API, and does not create user accounts or cloud sync. The existing local browser workspace remains unchanged.
 - A production identity provider, verified token adapter, database host/connection, private object storage, migration runner, API handlers and real integration tests are still required. Do not expose database or identity-provider service keys to the browser.
