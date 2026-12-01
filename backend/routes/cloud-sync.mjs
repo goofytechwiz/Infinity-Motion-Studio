@@ -24,15 +24,20 @@ async function readJson(req) {
   return value;
 }
 function onlyKeys(body, keys) { return Object.keys(body).every(key => keys.includes(key)); }
+function stableJson(value) {
+  if (Array.isArray(value)) return "[" + value.map(stableJson).join(",") + "]";
+  if (value && typeof value === "object") return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stableJson(value[key])).join(",") + "}";
+  return JSON.stringify(value);
+}
 function changedPaths(a, b, path = "") {
-  if (JSON.stringify(a) === JSON.stringify(b)) return [];
+  if (stableJson(a) === stableJson(b)) return [];
   const plainA = a && typeof a === "object" && !Array.isArray(a);
   const plainB = b && typeof b === "object" && !Array.isArray(b);
   if (!plainA || !plainB) return [path || "/"];
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   const changed = [];
   for (const key of keys) {
-    const escaped = key.replace(/~/g, "~0").replace(/\\//g, "~1");
+    const escaped = key.replaceAll("~", "~0").replaceAll("/", "~1");
     const next = path + "/" + escaped;
     if (!Object.hasOwn(a, key) || !Object.hasOwn(b, key)) changed.push(next);
     else changed.push(...changedPaths(a[key], b[key], next));
