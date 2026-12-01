@@ -44,5 +44,6 @@ test("unsafe data, oversized payloads and invalid owner IDs are rejected", async
   const store = createPostgresWorkspaceStore(pool);
   await assert.rejects(store.listProjects({ ownerId: "not-an-id" }), { status: 400 });
   await assert.rejects(store.saveProjectRevision({ ownerId: owner, projectId: project, expectedHeadRevision: 0, schemaVersion: 1, document: { bad: Number.NaN } }), { status: 400 });
+  await assert.rejects(store.saveProjectRevision({ ownerId: owner, projectId: project, expectedHeadRevision: 0, schemaVersion: 1, document: [] }), { status: 400 });
   await assert.rejects(store.saveProjectRevision({ ownerId: owner, projectId: project, expectedHeadRevision: 0, schemaVersion: 1, document: { data: "x".repeat(2 * 1024 * 1024) } }), { status: 413 });
 });
