@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { createPostgresSyncStore } from "../storage/postgres-sync-store.mjs";
 
 const owner = "11111111-1111-4111-8111-111111111111";
@@ -65,12 +66,16 @@ test("project mutation commits snapshot, head, event and idempotency receipt tog
 });
 
 test("matching completed mutation retries return the saved result without another revision", async () => {
+  const document = { title: "Same" };
+  const serialized = JSON.stringify(document);
+  const requestHash = createHash("sha256").update(JSON.stringify({ projectId: project, expectedHeadRevision: 3, schemaVersion: 1, document: serialized })).digest("hex");
   const resultPayload = { projectId: project, revision: 4, parentRevision: 3, contentSha256: "a".repeat(64) };
-  const pool = poolFactory({ prior: { project_id: project, request_sha256: null, state: "completed", result_payload: resultPayload } });
+  const pool = poolFactory({ prior: { project_id: project, request_sha256: requestHash, state: "completed", result_payload: resultPayload } });
   const store = createPostgresSyncStore(pool);
-  const first = await store.applyProjectMutation({ ownerId: owner, projectId: project, clientMutationId: mutation, expectedHeadRevision: 3, schemaVersion: 1, document: { title: "Same" } });
-  // A receipt with a mismatched digest is never replayed.
-  assert.equal(first.replayed, undefined);
+  const result = await store.applyProjectMutation({ ownerId: owner, projectId: project, clientMutationId: mutation, expectedHeadRevision: 3, schemaVersion: 1, document });
+  assert.equal(result.replayed, true);
+  assert.equal(result.revision, 4);
+  assert.equal(pool.calls.some(call => call.sql.includes("INSERT INTO studio_project_revisions")), false);
 });
 
 test("reused mutation ID with different request hash is rejected", async () => {
