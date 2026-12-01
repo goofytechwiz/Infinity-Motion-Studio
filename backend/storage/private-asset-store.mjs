@@ -33,9 +33,10 @@ async function transaction(pool, work) {
   catch (error) { try { await client.query("ROLLBACK"); } catch {} throw error; }
   finally { client.release(); }
 }
-export function createPrivateAssetStore(pool, storage, { makeId = randomUUID, uploadTtlSeconds = 300, downloadTtlSeconds = 120 } = {}) {
+export function createPrivateAssetStore(pool, storage, scanner, { makeId = randomUUID, uploadTtlSeconds = 300, downloadTtlSeconds = 120 } = {}) {
   if (!pool || typeof pool.query !== "function" || typeof pool.connect !== "function") throw new TypeError("A PostgreSQL pool is required.");
   for (const method of ["signUpload", "signDownload", "headObject", "deleteObject"]) if (typeof storage?.[method] !== "function") throw new TypeError("A private object-storage adapter with " + method + "() is required.");
+  if (typeof scanner?.scanObject !== "function") throw new TypeError("A malware scanner with scanObject() is required; assets must fail closed until scanning is configured.");
   if (typeof makeId !== "function" || !Number.isInteger(uploadTtlSeconds) || uploadTtlSeconds < 30 || uploadTtlSeconds > 300 || !Number.isInteger(downloadTtlSeconds) || downloadTtlSeconds < 30 || downloadTtlSeconds > 300) throw new TypeError("Asset IDs and short signed-URL lifetimes are required.");
   return {
     async beginUpload({ ownerId, projectId, originalName, mediaType, contentType, byteSize, sha256 }) {
@@ -60,16 +61,34 @@ export function createPrivateAssetStore(pool, storage, { makeId = randomUUID, up
       const asset = found.rows[0];
       if (!asset) throw fail("Asset not found.", 404);
       if (asset.status === "available") return { assetId, status: "available" };
-      if (asset.status !== "pending") throw fail("This asset cannot be completed.", 409);
+      if (!["pending", "quarantined"].includes(asset.status)) throw fail("This asset cannot be completed.", 409);
       const head = await storage.headObject({ objectKey: asset.object_key });
       if (!head || Number(head.byteSize) !== Number(asset.byte_size) || head.contentType !== asset.content_type || (asset.sha256 && String(head.sha256 || "").toLowerCase() !== asset.sha256)) {
         throw fail("Uploaded file verification failed. The asset remains private and unavailable.", 422);
       }
+
+      // Quarantine before scanning. Scanner outages and ambiguous verdicts fail closed.
+      await transaction(pool, async client => {
+        const locked = await client.query("SELECT status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3 FOR UPDATE", [assetId, projectId, ownerId]);
+        if (!locked.rows[0]) throw fail("Asset not found.", 404);
+        if (locked.rows[0].status === "available") return;
+        if (!["pending", "quarantined"].includes(locked.rows[0].status)) throw fail("This asset cannot be completed.", 409);
+        await client.query("UPDATE studio_assets SET status = 'quarantined', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
+      });
+
+      let verdict;
+      try {
+        verdict = await scanner.scanObject({ objectKey: asset.object_key, contentType: asset.content_type, byteSize: Number(asset.byte_size), sha256: head.sha256 || asset.sha256 || null });
+      } catch {
+        throw fail("Security scanning is temporarily unavailable. The asset remains quarantined.", 503);
+      }
+      if (!verdict || verdict.clean !== true) throw fail("The asset did not pass security scanning and remains quarantined.", 422);
+
       return transaction(pool, async client => {
         const locked = await client.query("SELECT status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3 FOR UPDATE", [assetId, projectId, ownerId]);
         if (!locked.rows[0]) throw fail("Asset not found.", 404);
         if (locked.rows[0].status === "available") return { assetId, status: "available" };
-        if (locked.rows[0].status !== "pending") throw fail("This asset cannot be completed.", 409);
+        if (locked.rows[0].status !== "quarantined") throw fail("This asset cannot be promoted.", 409);
         await client.query("UPDATE studio_assets SET status = 'available', sha256 = COALESCE(sha256, $4), updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId, head.sha256 || null]);
         const current = await client.query("SELECT head_revision FROM studio_projects WHERE id = $1 AND owner_id = $2 AND archived_at IS NULL FOR UPDATE", [projectId, ownerId]);
         if (!current.rows[0]) throw fail("Project not found.", 404);
@@ -92,7 +111,7 @@ export function createPrivateAssetStore(pool, storage, { makeId = randomUUID, up
 
     async deleteAsset({ ownerId, projectId, assetId }) {
       if (!validId(ownerId) || !validId(projectId) || !validId(assetId)) throw fail("Valid account, project and asset IDs are required.", 400);
-      const claimed = await pool.query("UPDATE studio_assets SET status = 'deleting', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3 AND status IN ('pending','available','deleting') RETURNING object_key", [assetId, projectId, ownerId]);
+      const claimed = await pool.query("UPDATE studio_assets SET status = 'deleting', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3 AND status IN ('pending','quarantined','available','deleting') RETURNING object_key", [assetId, projectId, ownerId]);
       if (!claimed.rows[0]) {
         const existing = await pool.query("SELECT status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
         if (!existing.rows[0]) throw fail("Asset not found.", 404);
