@@ -119,7 +119,17 @@ export function createPrivateAssetStore(pool, storage, scanner, { makeId = rando
         throw fail("This asset is already being processed.", 409);
       }
       await storage.deleteObject({ objectKey: claimed.rows[0].object_key });
-      await pool.query("UPDATE studio_assets SET status = 'deleted', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3 AND status = 'deleting'", [assetId, projectId, ownerId]);
+      await transaction(pool, async client => {
+        const locked = await client.query("SELECT status FROM studio_assets WHERE id = $1 AND project_id = $2 AND owner_id = $3 FOR UPDATE", [assetId, projectId, ownerId]);
+        if (!locked.rows[0]) throw fail("Asset not found.", 404);
+        if (locked.rows[0].status === "deleted") return;
+        if (locked.rows[0].status !== "deleting") throw fail("Asset deletion state changed. Retry safely.", 409);
+        await client.query("UPDATE studio_assets SET status = 'deleted', updated_at = now() WHERE id = $1 AND project_id = $2 AND owner_id = $3", [assetId, projectId, ownerId]);
+        const current = await client.query("SELECT head_revision FROM studio_projects WHERE id = $1 AND owner_id = $2 FOR UPDATE", [projectId, ownerId]);
+        if (!current.rows[0]) throw fail("Project not found.", 404);
+        const revision = Math.max(1, Number(current.rows[0].head_revision));
+        await client.query("INSERT INTO studio_sync_events (owner_id, project_id, revision, event_type) VALUES ($1,$2,$3,'asset_removed')", [ownerId, projectId, revision]);
+      });
       return { assetId, status: "deleted" };
     }
   };
