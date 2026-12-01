@@ -67,3 +67,7 @@ Generation remains disabled. Do not connect the fal queue adapter until provider
 - `cloud/PRIVATE_MEDIA_STORAGE.md` describes the private bucket contract, security controls and remaining malware-scanning/deployment requirements.
 - This is schema/design scaffolding only. It has not been applied to PostgreSQL, is not mounted in the HTTP API, and does not create user accounts or cloud sync. The existing local browser workspace remains unchanged.
 - A production identity provider, verified token adapter, database host/connection, private object storage, migration runner, API handlers and real integration tests are still required. Do not expose database or identity-provider service keys to the browser.
+
+- `storage/postgres-sync-store.mjs` implements owner-scoped device registration, server-sequence event pulls, monotonic device acknowledgements, and transactional idempotent project mutations. A matching retry returns its stored result; reusing a mutation ID for different content or an uncertain receipt is rejected for reconciliation.
+- `routes/cloud-sync.mjs` exposes a provider-neutral authenticated route factory for project reads, project revision writes, device registration/acknowledgement and incremental event pulls. It derives owner identity only from the verified auth adapter and rejects extra fields. It is not mounted in the public server.
+- `test/postgres-sync-store.test.mjs` and `test/cloud-sync-routes.test.mjs` cover transaction boundaries, idempotent retries, cursor/ack behavior, owner scoping, unauthenticated denial and malformed input.
