@@ -1,12 +1,14 @@
 "use strict";
 
-const CACHE_NAME = "infinity-motion-shell-v1";
+const CACHE_NAME = "infinity-motion-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icons/infinity-motion.svg",
-  "./styles.css?v=timeline-shot-planner-20261130",
+  "./styles.css?v=retarget-profile-20261130",
+  "./auth.css?v=supabase-account-20261130",
+  "./auth.js?v=supabase-account-20261130",
   "./app.js?v=timeline-shot-planner-20261130",
   "./generator-hub.js?v=model-specific-controls-20261129",
   "./integration.js?v=save-and-verify-catalog-20261129",
